@@ -1245,21 +1245,26 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
 
                 const savedLinkCfg = JSON.parse(localStorage.getItem(STUDIO_LINK_CONFIG_KEY) || 'null');
                 if (savedLinkCfg && typeof savedLinkCfg === 'object') {
+                    const migrateOldDomain = (str) => String(str || '').replace(/https?:\/\/(?:dn5\.github\.io\/tv|tutv-xd\.github\.io\/DNPlus-iptv-m3u4)\/?/gi, 'https://dnplustv.github.io/C5/');
                     if (savedLinkCfg.user && document.getElementById('accUser')) document.getElementById('accUser').value = savedLinkCfg.user;
                     if (savedLinkCfg.pass && document.getElementById('accPass')) document.getElementById('accPass').value = savedLinkCfg.pass;
                     if (savedLinkCfg.exp && document.getElementById('accExpiry')) document.getElementById('accExpiry').value = savedLinkCfg.exp;
                     if (savedLinkCfg.maxConn && document.getElementById('accMaxConn')) document.getElementById('accMaxConn').value = savedLinkCfg.maxConn;
-                    if (savedLinkCfg.baseUrl && document.getElementById('accBaseUrl')) document.getElementById('accBaseUrl').value = savedLinkCfg.baseUrl;
-                    updateAccountLink(savedLinkCfg.generatedUrl || null);
+                    if (savedLinkCfg.baseUrl && document.getElementById('accBaseUrl')) document.getElementById('accBaseUrl').value = migrateOldDomain(savedLinkCfg.baseUrl);
+                    updateAccountLink(savedLinkCfg.generatedUrl ? migrateOldDomain(savedLinkCfg.generatedUrl) : null);
                 } else {
                     updateAccountLink();
                 }
 
                 const savedShort = JSON.parse(localStorage.getItem(STUDIO_SHORT_CURRENT_KEY) || 'null');
                 if (savedShort && typeof savedShort === 'object') {
+                    const migrateOldDomain = (str) => String(str || '').replace(/https?:\/\/(?:dn5\.github\.io\/tv|tutv-xd\.github\.io\/DNPlus-iptv-m3u4)\/?/gi, 'https://dnplustv.github.io/C5/');
                     if (savedShort.rawInput && document.getElementById('base64InputBox')) document.getElementById('base64InputBox').value = savedShort.rawInput;
                     if (savedShort.shortCode && document.getElementById('shortCodeOutputBox')) document.getElementById('shortCodeOutputBox').value = savedShort.shortCode;
-                    if (savedShort.formattedShortUrl && document.getElementById('generatedShortM3u8Url')) document.getElementById('generatedShortM3u8Url').value = savedShort.formattedShortUrl;
+                    if (savedShort.formattedShortUrl && document.getElementById('generatedShortM3u8Url')) {
+                        document.getElementById('generatedShortM3u8Url').value = migrateOldDomain(savedShort.formattedShortUrl);
+                        saveShortState();
+                    }
                 }
             } catch (e) {
                 updateAccountLink();
