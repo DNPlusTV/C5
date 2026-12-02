@@ -68,6 +68,9 @@
             width: 100vw !important;
             height: 100vh !important;
             height: 100dvh !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
         }
         body.direct-tv-mode main > section:nth-child(1) > div:nth-child(3) {
             position: fixed !important;
@@ -78,21 +81,35 @@
             border-radius: 0 !important;
             border: none !important;
             z-index: 9999 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
             justify-content: center !important;
             padding: 0 !important;
+            background: #000000 !important;
         }
         body.direct-tv-mode main > section:nth-child(1) > div:nth-child(3) > div:nth-child(1),
         body.direct-tv-mode main > section:nth-child(1) > div:nth-child(3) > p {
             display: none !important;
         }
-        body.direct-tv-mode #studioTestVideo {
+        body.direct-tv-mode main > section:nth-child(1) > div:nth-child(3) > div:nth-child(2) {
             width: 100vw !important;
             height: 100vh !important;
             height: 100dvh !important;
+            max-width: none !important;
             max-height: none !important;
             aspect-ratio: auto !important;
             border-radius: 0 !important;
             border: none !important;
+        }
+        body.direct-tv-mode #studioTestVideo {
+            width: 100% !important;
+            height: 100% !important;
+            max-height: none !important;
+            aspect-ratio: auto !important;
+            border-radius: 0 !important;
+            border: none !important;
+            display: block !important;
         }
     </style>
 </head>
@@ -300,11 +317,34 @@
                     <h2 class="text-xs font-black text-fuchsia-300 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="fa-solid fa-hashtag text-pink-400"></i> Acortador Numérico Corto
                     </h2>
-                    <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 font-bold">N° 1 a 200 (Máx 999)</span>
+                    <span id="githubSyncBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 font-bold">N° 1 a 200 (Máx 999)</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-snug">
-                    Pega un enlace <code class="text-purple-300">.m3u8</code> y conviértelo en un <strong class="text-white">número corto del 1 al 200</strong> (ej. <code class="text-emerald-300">1</code>, <code class="text-emerald-300">21</code>, <code class="text-emerald-300">169</code>) sin números largos.
+                    Pega un enlace <code class="text-purple-300">.m3u8</code> y conviértelo en un <strong class="text-white">número corto del 1 al 200</strong> (ej. <code class="text-emerald-300">1</code>, <code class="text-emerald-300">21</code>, <code class="text-emerald-300">169</code>). Si pegas tu Token de GitHub, guarda directo en <code class="text-emerald-300">tv.json</code>.
                 </p>
+
+                <!-- Conexión Automática con GitHub tv.json -->
+                <div class="bg-[#080612] border border-purple-500/25 rounded-xl p-2 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                        <label class="text-[9px] font-black text-purple-300 uppercase">Token GitHub (Auto-Guardar en tv.json)</label>
+                        <button
+                            type="button"
+                            onclick="syncAllShortMapToGithub()"
+                            class="px-2 py-0.5 rounded bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white text-[9px] font-black cursor-pointer transition"
+                        >
+                            Subir Todo Ahora
+                        </button>
+                    </div>
+                    <input
+                        id="githubTokenInput"
+                        type="password"
+                        value=""
+                        oninput="saveGithubConfig()"
+                        placeholder="Pega aquí tu token github_pat_... o ghp_..."
+                        class="w-full bg-[#120f22] border border-purple-500/20 focus:border-emerald-400 rounded-lg px-2.5 py-1.5 text-[10px] font-mono text-emerald-300 outline-none"
+                    >
+                </div>
+
                 <textarea
                     id="base64InputBox"
                     rows="2"
@@ -611,6 +651,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
         const STUDIO_LINK_CONFIG_KEY = 'dnplus_studio_link_config_v1';
         const STUDIO_SHORT_MAP_KEY = 'dnplus_studio_short_map_v1';
         const STUDIO_SHORT_CURRENT_KEY = 'dnplus_studio_short_current_v1';
+        const STUDIO_GH_TOKEN_KEY = 'dnplus_studio_gh_token_v1';
 
         let myPlaylist = [
             {
@@ -660,6 +701,112 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             temp.select();
             try { document.execCommand('copy'); } catch (e) {}
             document.body.removeChild(temp);
+        }
+
+        function saveGithubConfig() {
+            const token = String(document.getElementById('githubTokenInput')?.value || '').trim();
+            try {
+                localStorage.setItem(STUDIO_GH_TOKEN_KEY, token);
+            } catch (e) {}
+        }
+
+        function parseRepoOwnerAndName() {
+            const baseVal = String(document.getElementById('accBaseUrl')?.value || 'https://dnplustv.github.io/C5/').trim();
+            const match = baseVal.match(/https?:\/\/([^.]+)\.github\.io\/([^/?#]+)/i);
+            if (match && match[1] && match[2]) {
+                return { owner: match[1], repo: match[2].replace(/\/+$/, '') };
+            }
+            return { owner: 'DNPlusTV', repo: 'C5' };
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin);
+        }
+
+        function base64ToUtf8(b64) {
+            const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        async function pushShortMapToGithub(entriesToMerge = null) {
+            const token = String(document.getElementById('githubTokenInput')?.value || '').trim();
+            const badge = document.getElementById('githubSyncBadge');
+            if (!token) return false;
+
+            const { owner, repo } = parseRepoOwnerAndName();
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/tv.json`;
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            try {
+                if (badge) badge.textContent = 'Guardando en GitHub...';
+                let currentSha = null;
+                let remoteMap = {};
+
+                const getRes = await fetch(`${apiUrl}?ref=main`, { headers, cache: 'no-store' });
+                if (getRes.ok) {
+                    const fileJson = await getRes.json();
+                    currentSha = fileJson.sha || null;
+                    if (fileJson.content) {
+                        const decoded = base64ToUtf8(fileJson.content);
+                        const parsed = JSON.parse(decoded);
+                        if (parsed && typeof parsed === 'object') {
+                            remoteMap = parsed;
+                        }
+                    }
+                }
+
+                const merged = Object.assign({}, remoteMap, shortCodeMap, entriesToMerge || {});
+                shortCodeMap = merged;
+                try { localStorage.setItem(STUDIO_SHORT_MAP_KEY, JSON.stringify(shortCodeMap)); } catch (e) {}
+
+                const bodyObj = {
+                    message: 'Actualizar tv.json desde DNPlus IPTV Studio',
+                    content: utf8ToBase64(JSON.stringify(merged, null, 2) + '\n'),
+                    branch: 'main'
+                };
+                if (currentSha) bodyObj.sha = currentSha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(bodyObj)
+                });
+
+                if (putRes.ok) {
+                    if (badge) badge.textContent = '● tv.json Guardado en GitHub';
+                    showToast('Guardado automáticamente en tv.json de GitHub');
+                    return true;
+                } else {
+                    if (badge) badge.textContent = 'Revisar Token GitHub';
+                    showToast('No se pudo actualizar tv.json en GitHub');
+                    return false;
+                }
+            } catch (e) {
+                if (badge) badge.textContent = 'Sin conexión con GitHub';
+                return false;
+            }
+        }
+
+        async function syncAllShortMapToGithub() {
+            const token = String(document.getElementById('githubTokenInput')?.value || '').trim();
+            if (!token) {
+                showToast('Pega primero tu Token de GitHub');
+                return;
+            }
+            await pushShortMapToGithub(shortCodeMap);
         }
 
         function generate4DigitCodeForUrl(url) {
@@ -734,7 +881,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             saveShortState();
         }
 
-        function convertToShortNumber() {
+        async function convertToShortNumber() {
             const raw = document.getElementById('base64InputBox')?.value.trim() || '';
             const codeBox = document.getElementById('shortCodeOutputBox');
             if (!raw || !codeBox) {
@@ -752,10 +899,13 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             codeBox.value = code;
             shortCodeMap[code] = raw;
             refreshShortNumericUrl();
-            showToast(`Número corto ${code} generado y guardado`);
+            const synced = await pushShortMapToGithub({ [code]: raw });
+            if (!synced) {
+                showToast(`Número corto ${code} generado y guardado local`);
+            }
         }
 
-        function onManualShortCodeChange() {
+        async function onManualShortCodeChange() {
             const raw = document.getElementById('base64InputBox')?.value.trim() || '';
             const codeBox = document.getElementById('shortCodeOutputBox');
             const code = sanitizeShortCodeLimit999(codeBox?.value || '');
@@ -764,8 +914,11 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             }
             if (code && /^https?:\/\//i.test(raw)) {
                 shortCodeMap[code] = raw;
+                refreshShortNumericUrl();
+                await pushShortMapToGithub({ [code]: raw });
+            } else {
+                refreshShortNumericUrl();
             }
-            refreshShortNumericUrl();
         }
 
         function decodeFromShortNumber() {
@@ -1271,27 +1424,47 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
 
         async function handleDirectM3uQueryMode() {
             const params = new URLSearchParams(window.location.search);
-            const shortCodeParam = (params.get('c') || params.get('id') || params.get('ch') || '').replace(/\.m3u8$/i, '').trim();
+            let shortCodeParam = (params.get('c') || params.get('id') || params.get('ch') || '').replace(/\.m3u8$/i, '').trim();
+
+            if (!shortCodeParam) {
+                const cleanPath = (window.location.pathname || '').replace(/\/+$/, '');
+                const pathMatch = cleanPath.match(/\/([a-zA-Z0-9_-]+)$/);
+                if (pathMatch && pathMatch[1] && !/^index\.html$/i.test(pathMatch[1]) && !/^404\.html$/i.test(pathMatch[1]) && !/^C5$/i.test(pathMatch[1])) {
+                    shortCodeParam = pathMatch[1].replace(/\.m3u8$/i, '').trim();
+                }
+            }
+
             if (shortCodeParam) {
                 let targetUrl = shortCodeMap[shortCodeParam];
                 if (!targetUrl) {
-                    try {
-                        const res = await fetch('./tv.json?t=' + Date.now());
-                        if (res.ok) {
-                            const remoteMap = await res.json();
-                            if (remoteMap && remoteMap[shortCodeParam]) {
-                                targetUrl = remoteMap[shortCodeParam];
-                                shortCodeMap[shortCodeParam] = targetUrl;
-                                saveShortState();
+                    const pathname = window.location.pathname || '/';
+                    const c5Idx = pathname.toLowerCase().indexOf('/c5');
+                    const repoBase = c5Idx >= 0 ? pathname.slice(0, c5Idx + 3) + '/' : './';
+                    const tvJsonSources = [
+                        `${repoBase}tv.json?t=${Date.now()}`,
+                        `./tv.json?t=${Date.now()}`,
+                        `https://dnplustv.github.io/C5/tv.json?t=${Date.now()}`
+                    ];
+
+                    for (let i = 0; i < tvJsonSources.length; i++) {
+                        try {
+                            const res = await fetch(tvJsonSources[i], { cache: 'no-store' });
+                            if (res.ok) {
+                                const remoteMap = await res.json();
+                                if (remoteMap && remoteMap[shortCodeParam]) {
+                                    targetUrl = String(remoteMap[shortCodeParam]).trim();
+                                    shortCodeMap[shortCodeParam] = targetUrl;
+                                    saveShortState();
+                                    break;
+                                }
                             }
-                        }
-                    } catch (e) {}
+                        } catch (e) {}
+                    }
                 }
                 if (targetUrl && /^https?:\/\//i.test(targetUrl)) {
                     // Activar modo reproductor directo cuando se abre desde editor/reproductor externo
                     const forceStudio = params.get('studio') === '1';
-                    const isExternalRef = document.referrer && !document.referrer.includes(window.location.host);
-                    if (!forceStudio && (isExternalRef || params.get('tv') === '1' || params.get('play') === '1' || window.self !== window.top || isExternalRef || true)) {
+                    if (!forceStudio) {
                         document.body.classList.add('direct-tv-mode');
                     }
 
@@ -1350,6 +1523,11 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                 if (Array.isArray(savedAcc)) savedAccounts = savedAcc;
                 const savedMap = JSON.parse(localStorage.getItem(STUDIO_SHORT_MAP_KEY) || 'null');
                 if (savedMap && typeof savedMap === 'object') shortCodeMap = savedMap;
+
+                const savedGhToken = localStorage.getItem(STUDIO_GH_TOKEN_KEY);
+                if (savedGhToken && document.getElementById('githubTokenInput')) {
+                    document.getElementById('githubTokenInput').value = savedGhToken;
+                }
 
                 const savedLinkCfg = JSON.parse(localStorage.getItem(STUDIO_LINK_CONFIG_KEY) || 'null');
                 if (savedLinkCfg && typeof savedLinkCfg === 'object') {
