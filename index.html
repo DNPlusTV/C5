@@ -403,14 +403,14 @@
                             onchange="refreshShortNumericUrl()"
                             class="bg-[#120f22] border border-emerald-500/35 text-emerald-200 text-[9px] font-bold rounded-lg px-1.5 py-0.5 outline-none cursor-pointer"
                         >
-                            <option value="numeric_path">Terminación Numérica (/index.html/1)</option>
-                            <option value="query_m3u8">Con .m3u8 (?c=8848.m3u8)</option>
+                            <option value="query_m3u8">Con .m3u8 (?c=2.m3u8)</option>
+                            <option value="numeric_path">Terminación Numérica (/2)</option>
                         </select>
                     </div>
                     <input
                         id="generatedShortM3u8Url"
                         type="text"
-                        placeholder="Ej: https://dnplustv.github.io/C5/index.html/1"
+                        placeholder="Ej: https://dnplustv.github.io/C5/?c=2.m3u8"
                         class="w-full bg-[#120f22] border border-emerald-500/30 focus:border-emerald-400 rounded-xl px-2.5 py-2 text-[11px] font-mono text-emerald-300 outline-none"
                     >
                     <div class="grid grid-cols-3 gap-1.5">
@@ -860,7 +860,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
         function refreshShortNumericUrl(customFormattedUrl = null) {
             const code = document.getElementById('shortCodeOutputBox')?.value.trim() || '';
             const outUrlEl = document.getElementById('generatedShortM3u8Url');
-            const formatMode = document.getElementById('shortUrlFormatSelect')?.value || 'numeric_path';
+            const formatMode = document.getElementById('shortUrlFormatSelect')?.value || 'query_m3u8';
             if (!outUrlEl) return;
 
             if (typeof customFormattedUrl === 'string' && customFormattedUrl.trim() !== '') {
@@ -871,12 +871,13 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
 
             if (!code) return;
             let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/C5/');
+            base = base.replace(/https?:\/\/tutv-xd\.github\.io\/DNPlus-iptv-m3u4\/?/gi, 'https://dnplustv.github.io/C5/');
             base = base.replace(/index\.html$/i, '');
             if (!base.endsWith('/')) base += '/';
-            if (formatMode === 'query_m3u8') {
-                outUrlEl.value = `${base}?c=${encodeURIComponent(code)}.m3u8`;
+            if (formatMode === 'numeric_path') {
+                outUrlEl.value = `${base}${encodeURIComponent(code)}`;
             } else {
-                outUrlEl.value = `${base}index.html/${encodeURIComponent(code)}`;
+                outUrlEl.value = `${base}?c=${encodeURIComponent(code)}.m3u8`;
             }
             saveShortState();
         }
@@ -1019,6 +1020,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             const exp = document.getElementById('accExpiry')?.value || 'never';
             const maxConn = document.getElementById('accMaxConn')?.value || 'unlimited';
             let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/C5/');
+            base = base.replace(/https?:\/\/tutv-xd\.github\.io\/DNPlus-iptv-m3u4\/?/gi, 'https://dnplustv.github.io/C5/');
             base = base.replace(/index\.html$/i, '');
             if (!base.endsWith('/')) {
                 base += '/';
