@@ -247,7 +247,7 @@
                     <input
                         id="accBaseUrl"
                         type="url"
-                        value="https://dnplustv.github.io/C5/"
+                        value="https://dnplustv.github.io/megapro-336/"
                         oninput="updateAccountLink(); refreshShortNumericUrl();"
                         class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs text-fuchsia-300 outline-none"
                     >
@@ -410,7 +410,7 @@
                     <input
                         id="generatedShortM3u8Url"
                         type="text"
-                        placeholder="Ej: https://dnplustv.github.io/C5/?c=2.m3u8"
+                        placeholder="Ej: https://dnplustv.github.io/megapro-336/?c=1.m3u8"
                         class="w-full bg-[#120f22] border border-emerald-500/30 focus:border-emerald-400 rounded-xl px-2.5 py-2 text-[11px] font-mono text-emerald-300 outline-none"
                     >
                     <div class="grid grid-cols-3 gap-1.5">
@@ -711,12 +711,12 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
         }
 
         function parseRepoOwnerAndName() {
-            const baseVal = String(document.getElementById('accBaseUrl')?.value || 'https://dnplustv.github.io/C5/').trim();
+            const baseVal = String(document.getElementById('accBaseUrl')?.value || 'https://dnplustv.github.io/megapro-336/').trim();
             const match = baseVal.match(/https?:\/\/([^.]+)\.github\.io\/([^/?#]+)/i);
             if (match && match[1] && match[2]) {
                 return { owner: match[1], repo: match[2].replace(/\/+$/, '') };
             }
-            return { owner: 'DNPlusTV', repo: 'C5' };
+            return { owner: 'DNPlusTV', repo: 'megapro-336' };
         }
 
         function utf8ToBase64(str) {
@@ -870,8 +870,8 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             }
 
             if (!code) return;
-            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/C5/');
-            base = base.replace(/https?:\/\/tutv-xd\.github\.io\/DNPlus-iptv-m3u4\/?/gi, 'https://dnplustv.github.io/C5/');
+            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/megapro-336/');
+            base = base.replace(/https?:\/\/(?:tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
             base = base.replace(/index\.html$/i, '');
             if (!base.endsWith('/')) base += '/';
             if (formatMode === 'numeric_path') {
@@ -1019,8 +1019,8 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             const safeUser = rawUser.replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
             const exp = document.getElementById('accExpiry')?.value || 'never';
             const maxConn = document.getElementById('accMaxConn')?.value || 'unlimited';
-            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/C5/');
-            base = base.replace(/https?:\/\/tutv-xd\.github\.io\/DNPlus-iptv-m3u4\/?/gi, 'https://dnplustv.github.io/C5/');
+            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/megapro-336/');
+            base = base.replace(/https?:\/\/(?:tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
             base = base.replace(/index\.html$/i, '');
             if (!base.endsWith('/')) {
                 base += '/';
@@ -1431,7 +1431,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             if (!shortCodeParam) {
                 const cleanPath = (window.location.pathname || '').replace(/\/+$/, '');
                 const pathMatch = cleanPath.match(/\/([a-zA-Z0-9_-]+)$/);
-                if (pathMatch && pathMatch[1] && !/^(?:index\.html|404\.html|C5|transmisor|transmisor\.html|panel|panel\.html|tv|tv\.html)$/i.test(pathMatch[1])) {
+                if (pathMatch && pathMatch[1] && !/^(?:index\.html|404\.html|C5|megapro-336|transmisor|transmisor\.html|panel|panel\.html|tv|tv\.html)$/i.test(pathMatch[1])) {
                     shortCodeParam = pathMatch[1].replace(/\.m3u8$/i, '').trim();
                 }
             }
@@ -1440,12 +1440,12 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                 let targetUrl = shortCodeMap[shortCodeParam];
                 if (!targetUrl) {
                     const pathname = window.location.pathname || '/';
-                    const c5Idx = pathname.toLowerCase().indexOf('/c5');
-                    const repoBase = c5Idx >= 0 ? pathname.slice(0, c5Idx + 3) + '/' : './';
+                    const repoMatch = pathname.match(/^(\/[^/]+\/)/);
+                    const repoBase = repoMatch ? repoMatch[1] : './';
                     const tvJsonSources = [
                         `${repoBase}tv.json?t=${Date.now()}`,
                         `./tv.json?t=${Date.now()}`,
-                        `https://dnplustv.github.io/C5/tv.json?t=${Date.now()}`
+                        `https://dnplustv.github.io/megapro-336/tv.json?t=${Date.now()}`
                     ];
 
                     for (let i = 0; i < tvJsonSources.length; i++) {
@@ -1533,7 +1533,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
 
                 const savedLinkCfg = JSON.parse(localStorage.getItem(STUDIO_LINK_CONFIG_KEY) || 'null');
                 if (savedLinkCfg && typeof savedLinkCfg === 'object') {
-                    const migrateOldDomain = (str) => String(str || '').replace(/https?:\/\/(?:dn5\.github\.io\/tv|tutv-xd\.github\.io\/DNPlus-iptv-m3u4)\/?/gi, 'https://dnplustv.github.io/C5/');
+                    const migrateOldDomain = (str) => String(str || '').replace(/https?:\/\/(?:dn5\.github\.io\/tv|tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
                     if (savedLinkCfg.user && document.getElementById('accUser')) document.getElementById('accUser').value = savedLinkCfg.user;
                     if (savedLinkCfg.pass && document.getElementById('accPass')) document.getElementById('accPass').value = savedLinkCfg.pass;
                     if (savedLinkCfg.exp && document.getElementById('accExpiry')) document.getElementById('accExpiry').value = savedLinkCfg.exp;
@@ -1546,7 +1546,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
 
                 const savedShort = JSON.parse(localStorage.getItem(STUDIO_SHORT_CURRENT_KEY) || 'null');
                 if (savedShort && typeof savedShort === 'object') {
-                    const migrateOldDomain = (str) => String(str || '').replace(/https?:\/\/(?:dn5\.github\.io\/tv|tutv-xd\.github\.io\/DNPlus-iptv-m3u4)\/?/gi, 'https://dnplustv.github.io/C5/');
+                    const migrateOldDomain = (str) => String(str || '').replace(/https?:\/\/(?:dn5\.github\.io\/tv|tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
                     if (savedShort.rawInput && document.getElementById('base64InputBox')) document.getElementById('base64InputBox').value = savedShort.rawInput;
                     if (savedShort.shortCode && document.getElementById('shortCodeOutputBox')) document.getElementById('shortCodeOutputBox').value = savedShort.shortCode;
                     if (savedShort.formattedShortUrl && document.getElementById('generatedShortM3u8Url')) {
