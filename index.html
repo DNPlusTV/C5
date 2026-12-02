@@ -176,11 +176,11 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1">Tu Dominio Corto de GitHub (Ej: https://dn5.github.io/tv/)</label>
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1">Tu Dominio Corto de GitHub</label>
                     <input
                         id="accBaseUrl"
                         type="url"
-                        value="https://dn5.github.io/tv/"
+                        value="https://dnplustv.github.io/C5/"
                         oninput="updateAccountLink(); refreshShortNumericUrl();"
                         class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs text-fuchsia-300 outline-none"
                     >
@@ -199,7 +199,7 @@
                         class="w-full bg-[#120f22] border border-purple-500/20 focus:border-fuchsia-400 rounded-xl px-2.5 py-2 text-[11px] font-mono text-emerald-300 outline-none"
                     >
                     <p class="text-[10px] text-slate-400 leading-snug">
-                        Descarga <strong id="hintM3uFilename" class="text-white">dn5.m3u</strong> y súbelo a tu repo corto <code class="text-fuchsia-300">tv</code>: ese enlace corto terminado en <strong>.m3u</strong> funciona en cualquier IPTV.
+                        Descarga <strong id="hintM3uFilename" class="text-white">dn5.m3u</strong> y súbelo a tu repo corto <code class="text-fuchsia-300">C5</code>: ese enlace corto terminado en <strong>.m3u</strong> funciona en cualquier IPTV.
                     </p>
                     <div class="grid grid-cols-2 gap-2">
                         <button
@@ -253,7 +253,7 @@
                     <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 font-bold">4 Dígitos Pro</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-snug">
-                    Pega un enlace <code class="text-purple-300">.m3u8</code> largo y conviértelo en un <strong class="text-white">número corto de 4 dígitos</strong> (ej. <code class="text-emerald-300">4821</code>) sin códigos largos.
+                    Pega un enlace <code class="text-purple-300">.m3u8</code> largo y conviértelo en un <strong class="text-white">número corto de 4 dígitos</strong> (ej. <code class="text-emerald-300">8848</code>) sin códigos largos.
                 </p>
                 <textarea
                     id="base64InputBox"
@@ -288,7 +288,7 @@
                             id="shortCodeOutputBox"
                             type="text"
                             maxlength="8"
-                            placeholder="Ej: 4821"
+                            placeholder="Ej: 8848"
                             oninput="onManualShortCodeChange()"
                             class="w-full bg-transparent text-sm font-mono font-black text-amber-300 outline-none tracking-widest"
                         >
@@ -313,7 +313,7 @@
                     <input
                         id="generatedShortM3u8Url"
                         type="text"
-                        placeholder="Ej: https://dn5.github.io/tv/?c=4821.m3u8"
+                        placeholder="Ej: https://dnplustv.github.io/C5/?c=8848.m3u8"
                         class="w-full bg-[#120f22] border border-emerald-500/30 focus:border-emerald-400 rounded-xl px-2.5 py-2 text-[11px] font-mono text-emerald-300 outline-none"
                     >
                     <div class="grid grid-cols-3 gap-1.5">
@@ -646,7 +646,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             }
 
             if (!code) return;
-            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dn5.github.io/tv/');
+            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/C5/');
             base = base.replace(/index\.html$/i, '');
             if (!base.endsWith('/')) base += '/';
             outUrlEl.value = `${base}?c=${encodeURIComponent(code)}.m3u8`;
@@ -780,7 +780,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             const safeUser = rawUser.replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
             const exp = document.getElementById('accExpiry')?.value || 'never';
             const maxConn = document.getElementById('accMaxConn')?.value || 'unlimited';
-            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dn5.github.io/tv/');
+            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/C5/');
             base = base.replace(/index\.html$/i, '');
             if (!base.endsWith('/')) {
                 base += '/';
