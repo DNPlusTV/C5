@@ -470,6 +470,99 @@
                 </div>
             </div>
 
+            <!-- Decodificador & Extractor de URL con Token -->
+            <div class="bg-[#0d0b18]/95 border border-purple-500/25 rounded-3xl p-4 flex flex-col gap-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)]">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-black text-fuchsia-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-pink-400"></i> Decodificar URL con Token
+                    </h2>
+                    <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 font-bold">Base64 • URL • Token</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-snug">
+                    Pega un enlace codificado (Base64 / <code class="text-purple-300">%3A%2F%2F</code> / <code class="text-purple-300">?url=...</code>) o une una <strong class="text-white">URL Base + Token</strong> para extraer el stream real sin romper su token.
+                </p>
+
+                <textarea
+                    id="tokenEncodedInput"
+                    rows="2"
+                    placeholder="Pega enlace codificado en Base64, %2F%2F, ?url=... o con ?token=..."
+                    class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none resize-none"
+                ></textarea>
+
+                <div class="grid grid-cols-2 gap-1.5">
+                    <input
+                        id="tokenBaseJoinInput"
+                        type="text"
+                        placeholder="Base (ej: https://tv.mitvparaguay.com)"
+                        class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-2.5 py-2 text-[11px] text-white placeholder-slate-500 outline-none"
+                    >
+                    <input
+                        id="tokenPathJoinInput"
+                        type="text"
+                        placeholder="Token (ej: /hls?id=trece&type=hls)"
+                        class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-2.5 py-2 text-[11px] text-white placeholder-slate-500 outline-none"
+                    >
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button
+                        type="button"
+                        onclick="decodeTokenizedStreamUrl()"
+                        class="py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                    >
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Decodificar URL</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="combineBaseAndTokenUrl()"
+                        class="py-2 px-3 rounded-xl bg-purple-500/25 hover:bg-purple-600 border border-purple-400/35 text-purple-200 hover:text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                    >
+                        <i class="fa-solid fa-link"></i>
+                        <span>Unir Base + Token</span>
+                    </button>
+                </div>
+
+                <div class="bg-[#080612] border border-emerald-500/35 rounded-2xl p-2.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[9px] font-black text-emerald-300 uppercase">URL Decodificada con Token Listo</span>
+                        <span id="tokenDetectedBadge" class="text-[9px] font-mono text-slate-400">En espera</span>
+                    </div>
+                    <input
+                        id="tokenDecodedOutput"
+                        type="text"
+                        placeholder="Aquí aparecerá la URL limpia con su token..."
+                        class="w-full bg-[#120f22] border border-emerald-500/25 focus:border-emerald-400 rounded-xl px-2.5 py-2 text-[11px] font-mono text-emerald-300 outline-none"
+                    >
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button
+                            type="button"
+                            onclick="copyTokenDecodedUrl()"
+                            class="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition"
+                        >
+                            <i class="fa-solid fa-copy"></i>
+                            <span>Copiar</span>
+                        </button>
+                        <button
+                            type="button"
+                            onclick="testTokenDecodedUrl()"
+                            class="py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition"
+                        >
+                            <i class="fa-solid fa-play"></i>
+                            <span>Probar</span>
+                        </button>
+                        <button
+                            type="button"
+                            onclick="sendTokenUrlToShortenerAndList()"
+                            class="py-1.5 px-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition"
+                        >
+                            <i class="fa-solid fa-hashtag"></i>
+                            <span>Acortar / Lista</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Monitor Probador de Enlaces M3U8 -->
             <div class="bg-[#0d0b18]/95 border border-purple-500/25 rounded-3xl p-4 flex flex-col gap-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)]">
                 <div class="flex items-center justify-between">
@@ -1087,6 +1180,154 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             myPlaylist.unshift({ title, group: 'TV en Vivo', url });
             saveAndRenderPlaylist();
             showToast(`Agregado a tu lista: ${title}`);
+        }
+
+        function tryDecodeBase64Url(candidate) {
+            const clean = String(candidate || '').trim();
+            if (!clean || /^https?:\/\//i.test(clean)) return '';
+            try {
+                const normalized = clean.replace(/-/g, '+').replace(/_/g, '/');
+                const padLen = (4 - (normalized.length % 4)) % 4;
+                const padded = normalized + '='.repeat(padLen);
+                const decoded = atob(padded).trim();
+                if (/^https?:\/\//i.test(decoded)) return decoded;
+                const innerMatch = decoded.match(/https?:\/\/[^\s"'<>]+/i);
+                if (innerMatch) return innerMatch[0];
+            } catch (e) {}
+            return '';
+        }
+
+        function extractStreamUrlWithToken(rawInput) {
+            let text = String(rawInput || '').trim();
+            if (!text) return '';
+
+            // 1. Si viene en Base64 completo
+            const b64Direct = tryDecodeBase64Url(text);
+            if (b64Direct) return b64Direct;
+
+            // 2. Decodificar %3A%2F%2F si está URL-encoded (hasta 2 niveles)
+            for (let pass = 0; pass < 2; pass++) {
+                if (/%3A%2F%2F|%2F|%3F|%3D|%26/i.test(text)) {
+                    try {
+                        const dec = decodeURIComponent(text);
+                        if (dec === text) break;
+                        text = dec;
+                    } catch (e) {
+                        break;
+                    }
+                }
+            }
+
+            // 3. Revisar parámetros comunes que envuelven otra URL con token (?url=, ?stream=, ?src=, ?link=, ?u=, ?data=)
+            if (/^https?:\/\//i.test(text)) {
+                try {
+                    const parsed = new URL(text);
+                    const wrapperKeys = ['url', 'stream', 'src', 'link', 'file', 'source', 'u', 'data', 'id'];
+                    for (let i = 0; i < wrapperKeys.length; i++) {
+                        const paramVal = parsed.searchParams.get(wrapperKeys[i]);
+                        if (!paramVal) continue;
+                        const trimmedParam = paramVal.trim();
+                        if (/^https?:\/\//i.test(trimmedParam)) {
+                            return trimmedParam;
+                        }
+                        const decodedParamB64 = tryDecodeBase64Url(trimmedParam);
+                        if (decodedParamB64) {
+                            return decodedParamB64;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            // 4. Extraer cualquier URL http(s) embebida dentro de texto/HTML/JSON manteniendo todos sus parámetros de token
+            const urlMatch = text.match(/https?:\/\/[^\s"'<>\\]+/i);
+            if (urlMatch) {
+                return urlMatch[0].replace(/\\u0026/gi, '&').replace(/\\\//g, '/');
+            }
+
+            return text;
+        }
+
+        function setTokenDecoderOutput(finalUrl, modeLabel = 'Token detectado') {
+            const outEl = document.getElementById('tokenDecodedOutput');
+            const badgeEl = document.getElementById('tokenDetectedBadge');
+            if (outEl) outEl.value = finalUrl;
+            if (badgeEl) {
+                const hasTokenParam = /[?&](?:token|hdnts|wmsAuthSign|auth|key|sig|signature|hash|exp|expires|id)=/i.test(finalUrl);
+                badgeEl.textContent = hasTokenParam ? `● ${modeLabel} (Con Token)` : `● ${modeLabel}`;
+                badgeEl.className = 'text-[9px] font-mono text-emerald-300 font-bold';
+            }
+        }
+
+        function decodeTokenizedStreamUrl() {
+            const raw = document.getElementById('tokenEncodedInput')?.value.trim() || '';
+            if (!raw) {
+                showToast('Pega un enlace codificado o con token primero');
+                return;
+            }
+            const decoded = extractStreamUrlWithToken(raw);
+            if (!/^https?:\/\//i.test(decoded)) {
+                showToast('No se detectó una URL http/https válida');
+                return;
+            }
+            setTokenDecoderOutput(decoded, 'Decodificado');
+            showToast('URL con token decodificada lista');
+        }
+
+        function combineBaseAndTokenUrl() {
+            let base = document.getElementById('tokenBaseJoinInput')?.value.trim() || '';
+            let pathOrToken = document.getElementById('tokenPathJoinInput')?.value.trim() || '';
+            if (!base || !pathOrToken) {
+                showToast('Escribe la URL Base y el Token / Ruta');
+                return;
+            }
+            if (!/^https?:\/\//i.test(base)) {
+                base = 'https://' + base;
+            }
+            base = base.replace(/\/+$/, '');
+            if (!pathOrToken.startsWith('/') && !pathOrToken.startsWith('?')) {
+                pathOrToken = '/' + pathOrToken;
+            }
+            const combined = `${base}${pathOrToken}`;
+            setTokenDecoderOutput(combined, 'Base + Token');
+            showToast('URL Base + Token unida correctamente');
+        }
+
+        function copyTokenDecodedUrl() {
+            const val = document.getElementById('tokenDecodedOutput')?.value.trim() || '';
+            if (!val) {
+                showToast('Primero decodifica o une una URL con token');
+                return;
+            }
+            copyToClipboardSafe(val);
+            showToast('URL con token copiada');
+        }
+
+        function testTokenDecodedUrl() {
+            const val = document.getElementById('tokenDecodedOutput')?.value.trim() || '';
+            if (!/^https?:\/\//i.test(val)) {
+                showToast('Primero decodifica una URL válida');
+                return;
+            }
+            testStreamInMonitor({ title: 'Stream con Token DNPlus', url: val, status: 'unknown' });
+            showToast('Probando stream con token en monitor');
+        }
+
+        async function sendTokenUrlToShortenerAndList() {
+            const val = document.getElementById('tokenDecodedOutput')?.value.trim() || '';
+            if (!/^https?:\/\//i.test(val)) {
+                showToast('Primero decodifica una URL válida');
+                return;
+            }
+            const inBox = document.getElementById('base64InputBox');
+            if (inBox) inBox.value = val;
+            await convertToShortNumber();
+
+            const customTitle = document.getElementById('shortChannelCustomTitle')?.value.trim() || '';
+            const code = document.getElementById('shortCodeOutputBox')?.value.trim() || 'TV';
+            const title = customTitle || `Canal ${code} DNPlus`;
+            myPlaylist.unshift({ title, group: 'TV en Vivo', url: val });
+            saveAndRenderPlaylist();
+            showToast(`Enviado al acortador y agregado: ${title}`);
         }
 
         function updateAccountLink(forceCustomUrl = null) {
