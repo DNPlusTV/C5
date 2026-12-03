@@ -320,13 +320,13 @@
                     <span id="githubSyncBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 font-bold">N° 1 a 200 (Máx 999)</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-snug">
-                    Pega un enlace <code class="text-purple-300">.m3u8</code> y conviértelo en un <strong class="text-white">número corto del 1 al 200</strong> (ej. <code class="text-emerald-300">1</code>, <code class="text-emerald-300">21</code>, <code class="text-emerald-300">169</code>). Si pegas tu Token de GitHub, guarda directo en <code class="text-emerald-300">tv.json</code>.
+                    Pega un enlace <code class="text-purple-300">.m3u8</code> y conviértelo en un <strong class="text-white">número corto del 1 al 200</strong>. Con tu Token de GitHub, crea el manifiesto directo <code class="text-emerald-300">#EXTM3U</code> para <strong class="text-white">ExoPlayer</strong> en <code class="text-emerald-300">/1</code> y <code class="text-emerald-300">/1.m3u8</code>.
                 </p>
 
-                <!-- Conexión Automática con GitHub tv.json -->
+                <!-- Conexión Automática con GitHub tv.json + Archivos Directos ExoPlayer -->
                 <div class="bg-[#080612] border border-purple-500/25 rounded-xl p-2 flex flex-col gap-1.5">
                     <div class="flex items-center justify-between gap-1">
-                        <label class="text-[9px] font-black text-purple-300 uppercase">Token GitHub (Auto-Guardar en tv.json)</label>
+                        <label class="text-[9px] font-black text-purple-300 uppercase">Token GitHub (Auto-Guardar ExoPlayer + tv.json)</label>
                         <button
                             type="button"
                             onclick="syncAllShortMapToGithub()"
@@ -344,6 +344,13 @@
                         class="w-full bg-[#120f22] border border-purple-500/20 focus:border-emerald-400 rounded-lg px-2.5 py-1.5 text-[10px] font-mono text-emerald-300 outline-none"
                     >
                 </div>
+
+                <input
+                    id="shortChannelCustomTitle"
+                    type="text"
+                    placeholder="Nombre del canal (opcional, ej: Unicanal HD)"
+                    class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
+                >
 
                 <textarea
                     id="base64InputBox"
@@ -403,14 +410,15 @@
                             onchange="refreshShortNumericUrl()"
                             class="bg-[#120f22] border border-emerald-500/35 text-emerald-200 text-[9px] font-bold rounded-lg px-1.5 py-0.5 outline-none cursor-pointer"
                         >
+                            <option value="numeric_path">Terminación /1 (ExoPlayer)</option>
+                            <option value="numeric_m3u8">Terminación /1.m3u8 (ExoPlayer)</option>
                             <option value="query_m3u8">Formato ?c=1.m3u8</option>
-                            <option value="numeric_path">Terminación /1</option>
                         </select>
                     </div>
                     <input
                         id="generatedShortM3u8Url"
                         type="text"
-                        placeholder="Ej: https://dnplustv.github.io/megapro-336/?c=1.m3u8"
+                        placeholder="Ej: https://dnplustv.github.io/megapro-336/1"
                         class="w-full bg-[#120f22] border border-emerald-500/30 focus:border-emerald-400 rounded-xl px-2.5 py-2 text-[11px] font-mono text-emerald-300 outline-none"
                     >
                     <div class="grid grid-cols-3 gap-1.5">
@@ -703,38 +711,63 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             document.body.removeChild(temp);
         }
 
-        function saveGithubConfig() {
-            const token = String(document.getElementById('githubTokenInput')?.value || '').trim();
-            try {
-                localStorage.setItem(STUDIO_GH_TOKEN_KEY, token);
-            } catch (e) {}
+        function utf8ToBase64(str) {
+            return btoa(unescape(encodeURIComponent(str)));
+        }
+
+        function base64ToUtf8(b64) {
+            return decodeURIComponent(escape(atob(String(b64 || '').replace(/\s+/g, ''))));
         }
 
         function parseRepoOwnerAndName() {
-            const baseVal = String(document.getElementById('accBaseUrl')?.value || 'https://dnplustv.github.io/megapro-336/').trim();
-            const match = baseVal.match(/https?:\/\/([^.]+)\.github\.io\/([^/?#]+)/i);
+            const rawBase = String(document.getElementById('accBaseUrl')?.value || 'https://dnplustv.github.io/megapro-336/').trim();
+            const match = rawBase.match(/^https?:\/\/([a-zA-Z0-9_-]+)\.github\.io\/([a-zA-Z0-9_.-]+)/i);
             if (match && match[1] && match[2]) {
                 return { owner: match[1], repo: match[2].replace(/\/+$/, '') };
             }
             return { owner: 'DNPlusTV', repo: 'megapro-336' };
         }
 
-        function utf8ToBase64(str) {
-            const bytes = new TextEncoder().encode(str);
-            let bin = '';
-            for (let i = 0; i < bytes.length; i++) {
-                bin += String.fromCharCode(bytes[i]);
-            }
-            return btoa(bin);
+        function saveGithubConfig() {
+            const token = String(document.getElementById('githubTokenInput')?.value || '').trim();
+            try {
+                if (token) {
+                    localStorage.setItem(STUDIO_GH_TOKEN_KEY, token);
+                } else {
+                    localStorage.removeItem(STUDIO_GH_TOKEN_KEY);
+                }
+            } catch (e) {}
         }
 
-        function base64ToUtf8(b64) {
-            const bin = atob(String(b64 || '').replace(/\s+/g, ''));
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) {
-                bytes[i] = bin.charCodeAt(i);
-            }
-            return new TextDecoder().decode(bytes);
+        async function upsertGithubFile(owner, repo, filePath, rawContent, commitMsg, headers) {
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}`;
+            let currentSha = null;
+            try {
+                const getRes = await fetch(`${apiUrl}?ref=main`, { headers, cache: 'no-store' });
+                if (getRes.ok) {
+                    const fileJson = await getRes.json();
+                    currentSha = fileJson.sha || null;
+                }
+            } catch (e) {}
+
+            const bodyObj = {
+                message: commitMsg,
+                content: utf8ToBase64(rawContent),
+                branch: 'main'
+            };
+            if (currentSha) bodyObj.sha = currentSha;
+
+            const putRes = await fetch(apiUrl, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify(bodyObj)
+            });
+            return putRes.ok;
+        }
+
+        function buildExoPlayerHlsWrapper(realStreamUrl) {
+            const clean = String(realStreamUrl || '').trim();
+            return `#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-STREAM-INF:BANDWIDTH=1280000\n${clean}\n`;
         }
 
         async function pushShortMapToGithub(entriesToMerge = null) {
@@ -751,7 +784,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             };
 
             try {
-                if (badge) badge.textContent = 'Guardando en GitHub...';
+                if (badge) badge.textContent = 'Guardando ExoPlayer + tv.json...';
                 let currentSha = null;
                 let remoteMap = {};
 
@@ -785,9 +818,21 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                     body: JSON.stringify(bodyObj)
                 });
 
+                // Publicar archivos directos /1 y /1.m3u8 con #EXTM3U puro para ExoPlayer
+                const targetEntries = entriesToMerge || merged;
+                const keys = Object.keys(targetEntries);
+                for (let i = 0; i < keys.length; i++) {
+                    const codeKey = String(keys[i]).trim();
+                    const streamTarget = String(targetEntries[codeKey] || '').trim();
+                    if (!codeKey || !/^https?:\/\//i.test(streamTarget)) continue;
+                    const hlsManifest = buildExoPlayerHlsWrapper(streamTarget);
+                    await upsertGithubFile(owner, repo, `${encodeURIComponent(codeKey)}`, hlsManifest, `Canal corto #${codeKey} (ExoPlayer)`, headers);
+                    await upsertGithubFile(owner, repo, `${encodeURIComponent(codeKey)}.m3u8`, hlsManifest, `Canal corto #${codeKey}.m3u8 (ExoPlayer)`, headers);
+                }
+
                 if (putRes.ok) {
-                    if (badge) badge.textContent = '● tv.json Guardado en GitHub';
-                    showToast('Guardado automáticamente en tv.json de GitHub');
+                    if (badge) badge.textContent = '● Listo para ExoPlayer + tv.json';
+                    showToast('Guardado en GitHub: compatible con ExoPlayer (/1 y /1.m3u8)');
                     return true;
                 } else {
                     if (badge) badge.textContent = 'Revisar Token GitHub';
@@ -860,7 +905,7 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
         function refreshShortNumericUrl(customFormattedUrl = null) {
             const code = document.getElementById('shortCodeOutputBox')?.value.trim() || '';
             const outUrlEl = document.getElementById('generatedShortM3u8Url');
-            const formatMode = document.getElementById('shortUrlFormatSelect')?.value || 'query_m3u8';
+            const formatMode = document.getElementById('shortUrlFormatSelect')?.value || 'numeric_path';
             if (!outUrlEl) return;
 
             if (typeof customFormattedUrl === 'string' && customFormattedUrl.trim() !== '') {
@@ -874,10 +919,12 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             base = base.replace(/https?:\/\/(?:tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
             base = base.replace(/index\.html$/i, '');
             if (!base.endsWith('/')) base += '/';
-            if (formatMode === 'numeric_path') {
-                outUrlEl.value = `${base}${encodeURIComponent(code)}`;
-            } else {
+            if (formatMode === 'numeric_m3u8') {
+                outUrlEl.value = `${base}${encodeURIComponent(code)}.m3u8`;
+            } else if (formatMode === 'query_m3u8') {
                 outUrlEl.value = `${base}?c=${encodeURIComponent(code)}.m3u8`;
+            } else {
+                outUrlEl.value = `${base}${encodeURIComponent(code)}`;
             }
             saveShortState();
         }
@@ -966,11 +1013,12 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
         function addGeneratedShortUrlToStudioList() {
             const formattedUrl = document.getElementById('generatedShortM3u8Url')?.value.trim() || '';
             const code = document.getElementById('shortCodeOutputBox')?.value.trim() || 'TV';
+            const customTitle = document.getElementById('shortChannelCustomTitle')?.value.trim() || '';
             if (!formattedUrl) {
-                showToast('Primero genera el URL corto');
+                showToast('Primero genera un número corto');
                 return;
             }
-            const title = `Canal ${code} DNPlus`;
+            const title = customTitle || `Canal ${code} DNPlus`;
             myPlaylist.unshift({ title, group: 'TV en Vivo', url: formattedUrl });
             saveAndRenderPlaylist();
             showToast(`${title} agregado a tu lista`);
@@ -997,7 +1045,8 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                 return;
             }
             const code = document.getElementById('shortCodeOutputBox')?.value.trim() || 'DNPlus';
-            testStreamInMonitor({ title: `Canal ${code} DNPlus`, url, status: 'unknown' });
+            const customTitle = document.getElementById('shortChannelCustomTitle')?.value.trim() || '';
+            testStreamInMonitor({ title: customTitle || `Canal ${code} DNPlus`, url, status: 'unknown' });
             showToast('Enviado al Probador de Señal M3U8');
         }
 
@@ -1008,7 +1057,8 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                 return;
             }
             const code = document.getElementById('shortCodeOutputBox')?.value.trim() || 'VIP';
-            const title = `Canal ${code} DNPlus`;
+            const customTitle = document.getElementById('shortChannelCustomTitle')?.value.trim() || '';
+            const title = customTitle || `Canal ${code} DNPlus`;
             myPlaylist.unshift({ title, group: 'TV en Vivo', url });
             saveAndRenderPlaylist();
             showToast(`Agregado a tu lista: ${title}`);
@@ -1247,7 +1297,9 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                 row.querySelector('.btn-add').onclick = () => {
                     myPlaylist.unshift({ title: ch.title, group: ch.group || 'TV en Vivo', url: ch.url });
                     saveAndRenderPlaylist();
-                    showToast(`Agregado: ${ch.title}`);
+                    const codeBox = document.getElementById('extm3uCodeBox');
+                    if (codeBox) codeBox.scrollTop = 0;
+                    showToast(`Agregado (${myPlaylist.length}): ${ch.title}`);
                 };
                 listEl.appendChild(row);
             });
@@ -1464,10 +1516,20 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                     }
                 }
                 if (targetUrl && /^https?:\/\//i.test(targetUrl)) {
-                    // Activar modo reproductor directo cuando se abre desde editor/reproductor externo
+                    // Si se solicita formato ?raw=1, entrega manifiesto #EXTM3U limpio
+                    if (params.get('raw') === '1') {
+                        const manifest = buildExoPlayerHlsWrapper(targetUrl);
+                        document.open('text/plain', 'replace');
+                        document.write(manifest);
+                        document.close();
+                        return;
+                    }
+
+                    // Redirigir directo al stream real sin quedarse en una página intermedia
                     const forceStudio = params.get('studio') === '1';
                     if (!forceStudio) {
-                        document.body.classList.add('direct-tv-mode');
+                        window.location.replace(targetUrl);
+                        return;
                     }
 
                     const inBox = document.getElementById('base64InputBox');
@@ -1475,21 +1537,6 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                     if (inBox) inBox.value = targetUrl;
                     if (codeBox) codeBox.value = shortCodeParam;
                     refreshShortNumericUrl();
-
-                    const video = document.getElementById('studioTestVideo');
-                    if (video) {
-                        video.muted = true;
-                        video.play().catch(() => {});
-                        const unmuteOnInteract = () => {
-                            video.muted = false;
-                            video.volume = 1;
-                            video.play().catch(() => {});
-                            document.removeEventListener('click', unmuteOnInteract);
-                            document.removeEventListener('touchstart', unmuteOnInteract);
-                        };
-                        document.addEventListener('click', unmuteOnInteract, { once: true });
-                        document.addEventListener('touchstart', unmuteOnInteract, { once: true });
-                    }
 
                     testStreamInMonitor({ title: `Canal ${shortCodeParam} DNPlus`, url: targetUrl, status: 'unknown' });
                     return;
