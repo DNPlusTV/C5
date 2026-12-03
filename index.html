@@ -841,13 +841,17 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                     const streamTarget = String(targetEntries[codeKey] || '').trim();
                     if (!codeKey || !/^https?:\/\//i.test(streamTarget)) continue;
                     const hlsManifest = buildExoPlayerHlsWrapper(streamTarget);
+                    const safeUser = (document.getElementById('accUser')?.value.trim() || 'dn5').replace(/[^a-zA-Z0-9_-]/g, '_');
+                    const safePass = (document.getElementById('accPass')?.value.trim() || '202655').replace(/[^a-zA-Z0-9_-]/g, '_');
                     await upsertGithubFile(owner, repo, `${encodeURIComponent(codeKey)}`, hlsManifest, `Canal corto #${codeKey} (ExoPlayer)`, headers);
                     await upsertGithubFile(owner, repo, `${encodeURIComponent(codeKey)}.m3u8`, hlsManifest, `Canal corto #${codeKey}.m3u8 (ExoPlayer)`, headers);
+                    await upsertGithubFile(owner, repo, `live/${encodeURIComponent(safeUser)}/${encodeURIComponent(safePass)}/${encodeURIComponent(codeKey)}`, hlsManifest, `AppCreator24 #${codeKey}`, headers);
+                    await upsertGithubFile(owner, repo, `live/${encodeURIComponent(safeUser)}/${encodeURIComponent(safePass)}/${encodeURIComponent(codeKey)}.m3u8`, hlsManifest, `AppCreator24 #${codeKey}.m3u8`, headers);
                 }
 
                 if (putRes.ok) {
-                    if (badge) badge.textContent = '● Listo para ExoPlayer + tv.json';
-                    showToast('Guardado en GitHub: compatible con ExoPlayer (/1 y /1.m3u8)');
+                    if (badge) badge.textContent = '● Listo AppCreator24 + ExoPlayer';
+                    showToast('Guardado en GitHub: compatible con AppCreator24 y ExoPlayer');
                     return true;
                 } else {
                     if (badge) badge.textContent = 'Revisar Token GitHub';
@@ -934,7 +938,13 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
             base = base.replace(/https?:\/\/(?:tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
             base = base.replace(/index\.html$/i, '');
             if (!base.endsWith('/')) base += '/';
-            if (formatMode === 'numeric_m3u8') {
+            const safeUser = (document.getElementById('accUser')?.value.trim() || 'dn5').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safePass = (document.getElementById('accPass')?.value.trim() || '202655').replace(/[^a-zA-Z0-9_-]/g, '_');
+            if (formatMode === 'xtream_m3u8') {
+                outUrlEl.value = `${base}live/${encodeURIComponent(safeUser)}/${encodeURIComponent(safePass)}/${encodeURIComponent(code)}.m3u8`;
+            } else if (formatMode === 'xtream_num') {
+                outUrlEl.value = `${base}live/${encodeURIComponent(safeUser)}/${encodeURIComponent(safePass)}/${encodeURIComponent(code)}`;
+            } else if (formatMode === 'numeric_m3u8') {
                 outUrlEl.value = `${base}${encodeURIComponent(code)}.m3u8`;
             } else if (formatMode === 'query_m3u8') {
                 outUrlEl.value = `${base}?c=${encodeURIComponent(code)}.m3u8`;
@@ -1159,18 +1169,13 @@ https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
                 return;
             }
             list.innerHTML = '';
-            const avatarColors = ['bg-indigo-400', 'bg-rose-400', 'bg-fuchsia-400', 'bg-violet-400'];
             savedAccounts.forEach((acc, idx) => {
-                const avatarClass = avatarColors[idx % avatarColors.length];
                 const row = document.createElement('div');
                 row.className = 'p-2.5 rounded-2xl bg-[#120f22] border border-purple-500/20 flex items-center justify-between gap-2';
                 row.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-full ${avatarClass} shrink-0 shadow-inner"></span>
-                        <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-white truncate">${acc.user}</p>
-                            <p class="text-[10px] text-slate-400 truncate">Clave: ${acc.pass}</p>
-                        </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-extrabold text-white truncate">${acc.user} <span class="text-slate-400 font-mono text-[10px]">/ ${acc.pass}</span></p>
+                        <p class="text-[10px] font-mono text-fuchsia-300 truncate">${acc.url}</p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-[10px] font-bold text-purple-200">${acc.exp === 'never' ? 'Premium' : acc.exp}</span>
