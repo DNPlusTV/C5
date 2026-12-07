@@ -3,1893 +3,1129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DNPlus IPTV Studio • Creador de Cuentas M3U y Buscador M3U8</title>
-    <!-- Tailwind CSS -->
+    <title>Canal 5 DNPlus TV • Panel de Emisión</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuente Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- HLS.js para probar y reproducir canales .m3u8 -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mpegts.js@latest/dist/mpegts.min.js"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at top center, #1b0d2e 0%, #07050f 45%, #05040a 100%);
+            background-color: #030712;
             color: #f8fafc;
         }
         .custom-scroll::-webkit-scrollbar {
             width: 6px;
         }
         .custom-scroll::-webkit-scrollbar-track {
-            background: rgba(13, 11, 24, 0.85);
+            background: rgba(15, 23, 42, 0.7);
             border-radius: 9999px;
         }
         .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(192, 132, 252, 0.45);
+            background: rgba(56, 189, 248, 0.35);
             border-radius: 9999px;
         }
-        .neon-cta-btn {
-            background: linear-gradient(90deg, #9333ea 0%, #c026d3 50%, #ec4899 100%);
-            box-shadow: 0 10px 28px rgba(217, 70, 239, 0.35);
-        }
-        .neon-cta-btn:hover {
-            background: linear-gradient(90deg, #a855f7 0%, #d946ef 50%, #f43f5e 100%);
-            box-shadow: 0 12px 34px rgba(236, 72, 153, 0.48);
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Modo reproductor directo cuando se abre desde editor/reproductor con ?c=8848.m3u8 */
-        body.direct-tv-mode header,
-        body.direct-tv-mode main > section:nth-child(2),
-        body.direct-tv-mode main > section:nth-child(3),
-        body.direct-tv-mode footer {
-            display: none !important;
-        }
-        body.direct-tv-mode main > section:nth-child(1) > div:nth-child(1),
-        body.direct-tv-mode main > section:nth-child(1) > div:nth-child(2) {
-            display: none !important;
-        }
-        body.direct-tv-mode main {
-            max-width: 100vw !important;
-            width: 100vw !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            display: block !important;
-        }
-        body.direct-tv-mode main > section:nth-child(1) {
-            padding: 0 !important;
-            margin: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            height: 100dvh !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-        }
-        body.direct-tv-mode main > section:nth-child(1) > div:nth-child(3) {
+        #monitorContainer.tv-expanded-fs {
             position: fixed !important;
             inset: 0 !important;
             width: 100vw !important;
             height: 100vh !important;
-            height: 100dvh !important;
+            aspect-ratio: auto !important;
             border-radius: 0 !important;
             border: none !important;
             z-index: 9999 !important;
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            justify-content: center !important;
-            padding: 0 !important;
-            background: #000000 !important;
-        }
-        body.direct-tv-mode main > section:nth-child(1) > div:nth-child(3) > div:nth-child(1),
-        body.direct-tv-mode main > section:nth-child(1) > div:nth-child(3) > p {
-            display: none !important;
-        }
-        body.direct-tv-mode main > section:nth-child(1) > div:nth-child(3) > div:nth-child(2) {
-            width: 100vw !important;
-            height: 100vh !important;
-            height: 100dvh !important;
-            max-width: none !important;
-            max-height: none !important;
-            aspect-ratio: auto !important;
-            border-radius: 0 !important;
-            border: none !important;
-        }
-        body.direct-tv-mode #studioTestVideo {
-            width: 100% !important;
-            height: 100% !important;
-            max-height: none !important;
-            aspect-ratio: auto !important;
-            border-radius: 0 !important;
-            border: none !important;
-            display: block !important;
+            background-color: #000000 !important;
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#07050f] text-slate-100 flex flex-col justify-between selection:bg-fuchsia-500 selection:text-white">
+<body class="min-h-screen flex flex-col justify-between bg-[#030712] text-slate-100 overflow-x-hidden selection:bg-sky-500 selection:text-white">
 
-    <!-- Cabecera Principal Estilo Neón Púrpura / Fucsia -->
-    <header class="sticky top-0 z-30 bg-[#090714]/90 backdrop-blur-xl border-b border-purple-500/25 shadow-[0_8px_30px_rgba(0,0,0,0.75)]">
-        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600/30 to-pink-500/30 border border-purple-400/40 p-1 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(168,85,247,0.3)]">
+    <header class="sticky top-0 z-30 bg-[#07122b]/95 backdrop-blur-md border-b border-blue-900/70">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1 flex items-center justify-center shrink-0">
                     <img
                         src="https://i.postimg.cc/LXRZWmVc/Picsart-26-11-16-18-48-31-391.jpg"
-                        alt="DNPlus IPTV Studio"
-                        onerror="this.onerror=null;this.src='https://placehold.co/80x80/120c24/e879f9?text=DN5';"
-                        class="w-full h-full object-contain rounded-xl"
+                        alt="Logo Canal 5 DNPlus TV"
+                        onerror="this.onerror=null;this.src='https://placehold.co/80x80/0f172a/38bdf8?text=DN5';"
+                        class="w-full h-full object-contain rounded-lg"
                     >
                 </div>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-base sm:text-lg font-black text-white tracking-tight">
-                            DNPlus <span class="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">IPTV Studio</span>
-                        </h1>
-                        <span class="px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200 text-[10px] font-bold flex items-center gap-1">
-                            <i class="fa-solid fa-sparkles text-fuchsia-400 text-[9px]"></i>
-                            <span>PRO M3U / M3U8</span>
-                        </span>
-                    </div>
-                    <p class="text-[11px] text-slate-400">
-                        Generador de Cuentas M3U • Canales Estables en Español • Editor #EXTM3U
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-black text-white truncate">
+                        Panel Emisor • <span class="text-sky-400">Canal 5 DNPlus TV</span>
+                    </h1>
+                    <p id="mqttPanelStatus" class="text-[11px] text-white font-semibold truncate">
+                        Conectando con espectadores...
                     </p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <span class="px-3 py-1.5 rounded-full bg-[#12101f] border border-purple-500/30 text-xs font-bold text-purple-200">
-                    Canales: <strong id="headerChannelCount" class="text-white">0</strong>
-                </span>
-                <button
-                    type="button"
-                    onclick="downloadM3uFile()"
-                    class="neon-cta-btn text-white font-black px-4 py-2 rounded-2xl text-xs flex items-center gap-1.5 cursor-pointer transition"
+                <a
+                    href="https://dnplustv.github.io/C5/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="px-2.5 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600 border border-purple-400/40 text-purple-200 hover:text-white text-xs font-extrabold flex items-center gap-1 transition"
                 >
-                    <i class="fa-solid fa-sparkles"></i>
-                    <span>Descargar .M3U</span>
-                </button>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Studio C5</span>
+                </a>
+                <span id="viewerCountBadge" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>En Línea</span>
+                </span>
             </div>
         </div>
     </header>
 
-    <!-- Notificación Flotante -->
-    <div id="studioToast" class="hidden fixed bottom-5 right-5 z-50 bg-[#141026] border border-fuchsia-400/60 text-white px-4 py-2.5 rounded-2xl shadow-[0_10px_30px_rgba(217,70,239,0.35)] text-xs font-bold flex items-center gap-2">
-        <i class="fa-solid fa-sparkles text-fuchsia-400"></i>
-        <span id="studioToastText">Listo</span>
-    </div>
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-    <!-- Contenido Principal en 3 Bloques -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-        <!-- COLUMNA 1 (4 cols): GENERADOR DE CUENTAS M3U (USUARIO + CONTRASEÑA + VENCIMIENTO) -->
-        <section class="lg:col-span-4 flex flex-col gap-4">
-
-            <!-- Tarjeta Generador de Cuenta IPTV -->
-            <div class="bg-[#0d0b18]/95 border border-purple-500/25 rounded-3xl p-4 flex flex-col gap-3 shadow-[0_16px_40px_rgba(0,0,0,0.65)]">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-black text-fuchsia-300 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-key text-pink-400"></i> 1. Crear Cuenta & Enlace M3U
-                    </h2>
-                    <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 font-bold">Xtream / M3U</span>
+        <section class="lg:col-span-6 flex flex-col gap-3">
+            <div id="monitorContainer" class="relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-sky-500/40 shadow-2xl flex items-center justify-center">
+                <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-slate-950/85 px-2.5 py-1 rounded-xl border border-white/10 pointer-events-none">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                    <span class="text-[10px] font-black text-white uppercase">MONITOR EMISOR</span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1">Usuario</label>
-                        <input
-                            id="accUser"
-                            type="text"
-                            value="dn5"
-                            oninput="updateAccountLink()"
-                            class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs text-white outline-none transition"
-                        >
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1">Contraseña</label>
-                        <div class="flex gap-1">
-                            <input
-                                id="accPass"
-                                type="text"
-                                value="202655"
-                                oninput="updateAccountLink()"
-                                class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs text-white outline-none transition"
-                            >
-                            <button
-                                type="button"
-                                onclick="generateRandomCreds()"
-                                title="Generar aleatorio"
-                                class="px-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/30 text-purple-200 text-xs cursor-pointer transition"
-                            >
-                                <i class="fa-solid fa-dice"></i>
-                            </button>
-                        </div>
-                    </div>
+                <div id="panelNotice" class="hidden absolute top-3 right-3 z-20 bg-slate-950/90 border border-sky-500/40 text-sky-200 px-2.5 py-1 rounded-xl text-[10px] font-bold">
+                    <span id="panelNoticeText">Listo</span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1">Caducidad / Plan</label>
-                        <select
-                            id="accExpiry"
-                            onchange="updateAccountLink()"
-                            class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-2.5 py-2 text-xs text-white outline-none"
-                        >
-                            <option value="never">Never (Nunca caduca)</option>
-                            <option value="30d">30 Días (Mensual)</option>
-                            <option value="90d">90 Días (Trimestral)</option>
-                            <option value="365d">1 Año (Anual)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 mb-1">Conexiones Máx.</label>
-                        <select
-                            id="accMaxConn"
-                            onchange="updateAccountLink()"
-                            class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-2.5 py-2 text-xs text-white outline-none"
-                        >
-                            <option value="unlimited">Ilimitadas (Miles)</option>
-                            <option value="1">1 Dispositivo</option>
-                            <option value="3">3 Dispositivos</option>
-                            <option value="5">5 Dispositivos</option>
-                        </select>
-                    </div>
-                </div>
+                <video
+                    id="previewVideo"
+                    class="w-full h-full object-contain bg-black"
+                    autoplay
+                    playsinline
+                    preload="auto"
+                    controls
+                ></video>
 
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-400 mb-1">Tu Dominio Corto de GitHub</label>
-                    <input
-                        id="accBaseUrl"
-                        type="url"
-                        value="https://dnplustv.github.io/megapro-336/"
-                        oninput="updateAccountLink(); refreshShortNumericUrl();"
-                        class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs text-fuchsia-300 outline-none"
-                    >
-                </div>
+                <iframe
+                    id="previewWebFrame"
+                    class="hidden w-full h-full border-0 bg-black"
+                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                    allowfullscreen
+                ></iframe>
 
-                <!-- Enlace M3U Generado con Usuario y Contraseña -->
-                <div class="bg-[#080612] border border-fuchsia-500/35 rounded-2xl p-3 flex flex-col gap-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black text-fuchsia-300 uppercase">Enlace Corto .M3U Universal</span>
-                        <span id="accStatusPill" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">EXP: NEVER</span>
-                    </div>
-                    <input
-                        id="generatedM3uUrl"
-                        type="text"
-                        placeholder="Aquí aparecerá tu URL .M3U generado..."
-                        class="w-full bg-[#120f22] border border-purple-500/20 focus:border-fuchsia-400 rounded-xl px-2.5 py-2 text-[11px] font-mono text-emerald-300 outline-none"
-                    >
-                    <p class="text-[10px] text-slate-400 leading-snug">
-                        Descarga <strong id="hintM3uFilename" class="text-white">dn5.m3u</strong> y súbelo a tu repo corto <code class="text-fuchsia-300">C5</code>: ese enlace corto terminado en <strong>.m3u</strong> funciona en cualquier IPTV.
-                    </p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button
-                            type="button"
-                            onclick="copyGeneratedLink()"
-                            class="py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-copy"></i>
-                            <span>Copiar URL .M3U</span>
-                        </button>
-                        <button
-                            type="button"
-                            onclick="downloadAccountM3uFile()"
-                            class="py-2 px-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-file-arrow-down"></i>
-                            <span>Bajar .M3U</span>
-                        </button>
-                    </div>
-                    <button
-                        type="button"
-                        onclick="openRawM3uView()"
-                        class="w-full py-2 px-3 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/35 text-purple-200 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
-                    >
-                        <i class="fa-solid fa-file-code"></i>
-                        <span>Ver / Descargar Lista RAW (#EXTM3U)</span>
-                    </button>
-                    <button
-                        type="button"
-                        onclick="saveClientAccount()"
-                        class="neon-cta-btn w-full py-2.5 px-3 rounded-2xl text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
-                    >
-                        <i class="fa-solid fa-sparkles"></i>
-                        <span>Guardar Cuenta en Panel</span>
-                    </button>
-                </div>
-
-                <!-- Cuentas Creadas Guardadas -->
-                <div class="flex flex-col gap-1.5 pt-1 border-t border-purple-500/20">
-                    <span class="text-[10px] font-black text-slate-400 uppercase">Cuentas Activas Guardadas (<span id="savedAccountsCount">0</span>)</span>
-                    <div id="savedAccountsList" class="flex flex-col gap-2 max-h-44 overflow-y-auto pr-1 custom-scroll"></div>
-                </div>
+                <button
+                    type="button"
+                    onclick="togglePanelFullscreen()"
+                    class="absolute bottom-3 right-3 z-20 h-9 px-2.5 rounded-xl bg-slate-950/85 hover:bg-sky-600 text-white border border-white/15 text-[11px] font-black flex items-center gap-1 cursor-pointer transition"
+                >
+                    <i id="panelFsIcon" class="fa-solid fa-expand"></i>
+                    <span>TV</span>
+                </button>
             </div>
 
-            <!-- Acortador Numérico Corto para Enlaces M3U / M3U8 (Celular y PC) -->
-            <div class="bg-[#0d0b18]/95 border border-purple-500/25 rounded-3xl p-4 flex flex-col gap-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)]">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-black text-fuchsia-300 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-hashtag text-pink-400"></i> Acortador Numérico Corto
-                    </h2>
-                    <span id="githubSyncBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 font-bold">N° 1 a 200 (Máx 999)</span>
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                    <p class="text-[10px] font-black text-sky-400 uppercase">Vista Previa del Panel</p>
+                    <p id="previewTitle" class="text-xs sm:text-sm font-black text-white truncate">Sin canal seleccionado</p>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-snug">
-                    Pega un enlace <code class="text-purple-300">.m3u8</code> y conviértelo en un <strong class="text-white">número corto del 1 al 200</strong>. Con tu Token de GitHub, crea el manifiesto directo <code class="text-emerald-300">#EXTM3U</code> para <strong class="text-white">ExoPlayer</strong> en <code class="text-emerald-300">/1</code> y <code class="text-emerald-300">/1.m3u8</code>.
-                </p>
+                <button
+                    type="button"
+                    onclick="emitMqttState(true)"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition"
+                >
+                    <i class="fa-solid fa-tower-broadcast"></i>
+                    <span>Enviar a Espectadores</span>
+                </button>
+            </div>
 
-                <!-- Conexión Automática con GitHub tv.json + Archivos Directos ExoPlayer -->
-                <div class="bg-[#080612] border border-purple-500/25 rounded-xl p-2 flex flex-col gap-1.5">
-                    <div class="flex items-center justify-between gap-1">
-                        <label class="text-[9px] font-black text-purple-300 uppercase">Token GitHub (Auto-Guardar ExoPlayer + tv.json)</label>
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-3.5 flex flex-col gap-2.5 shadow-xl">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check"></i> Canales y Películas en Catálogo (<span id="savedCountText">0</span>)
+                    </h2>
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <button
                             type="button"
-                            onclick="syncAllShortMapToGithub()"
-                            class="px-2 py-0.5 rounded bg-emerald-600/30 hover:bg-emerald-600 text-emerald-200 hover:text-white text-[9px] font-black cursor-pointer transition"
+                            onclick="loadFullBundleToCatalog()"
+                            class="px-2.5 py-1 rounded-xl bg-violet-600/25 hover:bg-violet-600 border border-violet-400/40 text-violet-200 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
                         >
-                            Subir Todo Ahora
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>Cargar Paquete Completo</span>
+                        </button>
+                        <button
+                            type="button"
+                            onclick="downloadSavedAsM3u()"
+                            class="px-2.5 py-1 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-500/40 text-emerald-300 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
+                        >
+                            <i class="fa-solid fa-file-arrow-down"></i>
+                            <span>Descargar .M3U</span>
+                        </button>
+                        <button
+                            type="button"
+                            onclick="clearAllSavedChannels()"
+                            class="px-2.5 py-1 rounded-xl bg-red-600/20 hover:bg-red-600 border border-red-500/40 text-red-300 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
+                        >
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Borrar Todos</span>
                         </button>
                     </div>
+                </div>
+
+                <div id="savedChannelsList" class="flex flex-col gap-1.5 max-h-72 overflow-y-auto pr-1 custom-scroll"></div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-6 flex flex-col gap-4">
+
+            <form onsubmit="addSingleChannel(event)" class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus-circle"></i> Agregar y Enviar al Catálogo
+                    </h2>
+                    <span class="text-[10px] text-slate-400">8 Categorías • Todos los Países</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <button type="button" onclick="setFormCategory('tv')" id="catBtn-tv" class="py-2 px-2 rounded-xl bg-sky-600 text-white text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-tv"></i>
+                        <span>TV en Vivo</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('peliculas')" id="catBtn-peliculas" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-film"></i>
+                        <span>Películas</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('deportes')" id="catBtn-deportes" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-futbol"></i>
+                        <span>Deportes</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('novelas')" id="catBtn-novelas" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-heart"></i>
+                        <span>Novelas</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('247')" id="catBtn-247" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-infinity"></i>
+                        <span>TV 24/7</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('musica')" id="catBtn-musica" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-music"></i>
+                        <span>Música</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('cultura')" id="catBtn-cultura" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-landmark"></i>
+                        <span>Cultura</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('animados')" id="catBtn-animados" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-wand-sparkles"></i>
+                        <span>Animados</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
-                        id="githubTokenInput"
-                        type="password"
-                        value=""
-                        oninput="saveGithubConfig()"
-                        placeholder="Pega aquí tu token github_pat_... o ghp_..."
-                        class="w-full bg-[#120f22] border border-purple-500/20 focus:border-emerald-400 rounded-lg px-2.5 py-1.5 text-[10px] font-mono text-emerald-300 outline-none"
+                        id="inputChannelTitle"
+                        type="text"
+                        required
+                        placeholder="Nombre del canal o película (.mp4)"
+                        class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
                     >
+                    <select
+                        id="selectChannelCountry"
+                        class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none"
+                    >
+                        <option value="py">Paraguay</option>
+                        <option value="ar">Argentina</option>
+                        <option value="mx">México</option>
+                        <option value="co">Colombia</option>
+                        <option value="pe">Perú</option>
+                        <option value="uy">Uruguay</option>
+                        <option value="cl">Chile</option>
+                        <option value="bo">Bolivia</option>
+                        <option value="ve">Venezuela</option>
+                        <option value="ec">Ecuador</option>
+                        <option value="br">Brasil</option>
+                        <option value="it">Italia</option>
+                        <option value="otro">Otro</option>
+                    </select>
                 </div>
 
                 <input
-                    id="shortChannelCustomTitle"
-                    type="text"
-                    placeholder="Nombre del canal (opcional, ej: Unicanal HD)"
-                    class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
+                    id="inputChannelUrl"
+                    type="url"
+                    required
+                    placeholder="Enlace (.m3u8, .mp4, /index.html/1, ?c=1.m3u8 o página web)"
+                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
                 >
 
-                <textarea
-                    id="base64InputBox"
-                    rows="2"
-                    placeholder="Pega aquí tu enlace https://...m3u8 largo o escribe un número corto (1 a 200)..."
-                    class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none resize-none"
-                ></textarea>
-                <div class="grid grid-cols-2 gap-2">
-                    <button
-                        type="button"
-                        onclick="convertToShortNumber()"
-                        class="py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
-                    >
-                        <i class="fa-solid fa-bolt"></i>
-                        <span>Generar Número Corto</span>
-                    </button>
-                    <button
-                        type="button"
-                        onclick="decodeFromShortNumber()"
-                        class="py-2 px-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
-                    >
-                        <i class="fa-solid fa-unlock"></i>
-                        <span>Ver Enlace Real</span>
-                    </button>
-                </div>
+                <button
+                    type="submit"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+                >
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Agregar y Enviar Directo a Espectadores</span>
+                </button>
+            </form>
 
-                <!-- Número Corto Corto (1 a 200) -->
-                <div class="bg-[#080612] border border-purple-500/20 rounded-xl p-2.5 flex flex-col gap-1">
-                    <span class="text-[9px] font-black text-slate-400 uppercase">Número Corto Asignado (1 a 200 • Máx 999)</span>
-                    <div class="flex items-center justify-between gap-2">
-                        <input
-                            id="shortCodeOutputBox"
-                            type="text"
-                            maxlength="3"
-                            placeholder="Ej: 1"
-                            oninput="onManualShortCodeChange()"
-                            class="w-full bg-transparent text-sm font-mono font-black text-white outline-none tracking-widest"
-                        >
-                        <button
-                            type="button"
-                            onclick="copyShortCodeOnly()"
-                            class="px-3 py-1.5 rounded-lg bg-purple-500/25 hover:bg-fuchsia-600 text-white text-[11px] font-black shrink-0 cursor-pointer transition"
-                        >
-                            Copiar N°
-                        </button>
-                    </div>
-                </div>
-
-                <!-- URL Corto Listo para Copiar, Usar y Guardado -->
-                <div class="bg-[#080612] border border-emerald-500/40 rounded-2xl p-2.5 flex flex-col gap-1.5">
-                    <div class="flex items-center justify-between gap-1">
-                        <span class="text-[10px] font-black text-emerald-300 uppercase flex items-center gap-1">
-                            <i class="fa-solid fa-link"></i> URL Corto Listo (Guardado)
-                        </span>
-                        <select
-                            id="shortUrlFormatSelect"
-                            onchange="refreshShortNumericUrl()"
-                            class="bg-[#120f22] border border-emerald-500/35 text-emerald-200 text-[9px] font-bold rounded-lg px-1.5 py-0.5 outline-none cursor-pointer"
-                        >
-                            <option value="numeric_path">Terminación /1 (ExoPlayer)</option>
-                            <option value="numeric_m3u8">Terminación /1.m3u8 (ExoPlayer)</option>
-                            <option value="query_m3u8">Formato ?c=1.m3u8</option>
-                        </select>
-                    </div>
-                    <input
-                        id="generatedShortM3u8Url"
-                        type="text"
-                        placeholder="Ej: https://dnplustv.github.io/megapro-336/1"
-                        class="w-full bg-[#120f22] border border-emerald-500/30 focus:border-emerald-400 rounded-xl px-2.5 py-2 text-[11px] font-mono text-emerald-300 outline-none"
-                    >
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button
-                            type="button"
-                            onclick="copyGeneratedShortM3u8Url()"
-                            class="py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-copy"></i>
-                            <span>Copiar URL</span>
-                        </button>
-                        <button
-                            type="button"
-                            onclick="addGeneratedShortUrlToStudioList()"
-                            class="py-1.5 px-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-plus"></i>
-                            <span>A Mi Lista</span>
-                        </button>
-                        <button
-                            type="button"
-                            onclick="downloadShortMapJson()"
-                            title="Sube este tv.json a tu nuevo GitHub corto"
-                            class="py-1.5 px-2 rounded-xl bg-white/15 hover:bg-white border border-white/40 text-white hover:text-slate-950 font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-file-export"></i>
-                            <span>tv.json</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
+            <!-- Catálogo Listo: Películas MP4 Español, 24/7, Novelas, Deportes, Premium y TV en Vivo -->
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-xs font-black text-violet-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-film"></i> Películas, 24/7, Novelas, Deportes y TV Listos
+                    </h2>
                     <button
                         type="button"
-                        onclick="sendDecodedToTester()"
-                        class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                        onclick="sendAllBundleToTv()"
+                        class="px-2.5 py-1 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-black cursor-pointer transition"
                     >
-                        <i class="fa-solid fa-play"></i>
-                        <span>Probar Enlace</span>
-                    </button>
-                    <button
-                        type="button"
-                        onclick="addDecodedToStudioList()"
-                        class="py-2 px-3 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
-                    >
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Agregar Real</span>
+                        Enviar Todo a DNPlus TV
                     </button>
                 </div>
+                <div id="readySpanishMediaList" class="flex flex-col gap-1.5 max-h-52 overflow-y-auto pr-1 custom-scroll"></div>
             </div>
 
-            <!-- Decodificador & Extractor de URL con Token -->
-            <div class="bg-[#0d0b18]/95 border border-purple-500/25 rounded-3xl p-4 flex flex-col gap-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)]">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-black text-fuchsia-300 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-shield-halved text-pink-400"></i> Decodificar URL con Token
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrows-rotate"></i> Actualizar URLs en Todos los Canales
                     </h2>
-                    <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 font-bold">Base64 • URL • Token</span>
+                    <span class="text-[10px] text-slate-400">1 Solo Toque</span>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-snug">
-                    Pega un enlace codificado (Base64 / <code class="text-purple-300">%3A%2F%2F</code> / <code class="text-purple-300">?url=...</code>) o une una <strong class="text-white">URL Base + Token</strong> para extraer el stream real sin romper su token.
+                <input
+                    id="bulkOldUrlInput"
+                    type="text"
+                    placeholder="URL actual / servidor viejo (ej: https://dnplustv.github.io/C5/)"
+                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none"
+                >
+                <input
+                    id="bulkNewUrlInput"
+                    type="text"
+                    placeholder="URL nuevo / servidor nuevo (ej: https://dnplustv.github.io/megapro-336/)"
+                    class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-emerald-300 placeholder-slate-500 outline-none"
+                >
+                <button
+                    type="button"
+                    onclick="bulkReplaceChannelUrls()"
+                    class="w-full bg-sky-600 hover:bg-sky-500 text-white font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+                >
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Actualizar Todo y Enviar a Espectadores</span>
+                </button>
+            </div>
+
+            <!-- Extractor IPTV con Lista Incluida + Países -->
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Lista IPTV Incluida y por País
+                    </h2>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button
+                            type="button"
+                            onclick="loadBuiltInIptvPlaylist()"
+                            class="px-2.5 py-1 rounded-xl bg-emerald-600/25 hover:bg-emerald-600 border border-emerald-400/40 text-emerald-200 hover:text-white text-[11px] font-extrabold cursor-pointer transition"
+                        >
+                            Cargar Lista IPTV Incluida
+                        </button>
+                        <select
+                            id="iptvCountryPlaylistSelect"
+                            onchange="loadSelectedCountryPlaylist()"
+                            class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-sky-300 outline-none"
+                        >
+                            <option value="spa">Español (General)</option>
+                            <option value="py">Paraguay</option>
+                            <option value="ar">Argentina</option>
+                            <option value="mx">México</option>
+                            <option value="co">Colombia</option>
+                            <option value="pe">Perú</option>
+                            <option value="uy">Uruguay</option>
+                            <option value="cl">Chile</option>
+                            <option value="bo">Bolivia</option>
+                            <option value="ve">Venezuela</option>
+                            <option value="ec">Ecuador</option>
+                            <option value="br">Brasil</option>
+                            <option value="it">Italia</option>
+                            <option value="free_tv">Free-TV (Global)</option>
+                        </select>
+                        <label class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer flex items-center gap-1 transition">
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                            <span>Subir .M3U</span>
+                            <input type="file" accept=".m3u,.m3u8,.txt" onchange="handleM3uFileUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    Los canales que agregues irán directo a la categoría seleccionada arriba (<strong id="currentSelectedCatLabel" class="text-sky-300">TV en Vivo</strong>).
                 </p>
 
                 <textarea
-                    id="tokenEncodedInput"
-                    rows="2"
-                    placeholder="Pega enlace codificado en Base64, %2F%2F, ?url=... o con ?token=..."
-                    class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none resize-none"
+                    id="iptvRawInput"
+                    rows="3"
+                    placeholder="Usa 'Cargar Lista IPTV Incluida' o pega aquí un enlace / texto #EXTM3U..."
+                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl p-3 text-xs text-white placeholder-slate-500 outline-none resize-none"
                 ></textarea>
 
-                <div class="grid grid-cols-2 gap-1.5">
-                    <input
-                        id="tokenBaseJoinInput"
-                        type="text"
-                        placeholder="Base (ej: https://tv.mitvparaguay.com)"
-                        class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-2.5 py-2 text-[11px] text-white placeholder-slate-500 outline-none"
-                    >
-                    <input
-                        id="tokenPathJoinInput"
-                        type="text"
-                        placeholder="Token (ej: /hls?id=trece&type=hls)"
-                        class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-2.5 py-2 text-[11px] text-white placeholder-slate-500 outline-none"
-                    >
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button
                         type="button"
-                        onclick="decodeTokenizedStreamUrl()"
-                        class="py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                        onclick="extractM3uChannels()"
+                        class="bg-white hover:bg-slate-200 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
                     >
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>Decodificar URL</span>
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Extraer y Elegir Uno a Uno</span>
                     </button>
                     <button
                         type="button"
-                        onclick="combineBaseAndTokenUrl()"
-                        class="py-2 px-3 rounded-xl bg-purple-500/25 hover:bg-purple-600 border border-purple-400/35 text-purple-200 hover:text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                        onclick="importAllIptvChannels()"
+                        class="bg-sky-600 hover:bg-sky-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
                     >
-                        <i class="fa-solid fa-link"></i>
-                        <span>Unir Base + Token</span>
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Sumar Toda la Lista</span>
                     </button>
                 </div>
 
-                <div class="bg-[#080612] border border-emerald-500/35 rounded-2xl p-2.5 flex flex-col gap-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[9px] font-black text-emerald-300 uppercase">URL Decodificada con Token Listo</span>
-                        <span id="tokenDetectedBadge" class="text-[9px] font-mono text-slate-400">En espera</span>
+                <div id="m3uExtractorBox" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-800">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-slate-300">
+                            Encontrados: <strong id="extractedTotalCount" class="text-white">0</strong>
+                        </span>
+                        <button type="button" onclick="closeExtractorBox()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">
+                            Cerrar
+                        </button>
                     </div>
                     <input
-                        id="tokenDecodedOutput"
+                        id="m3uSearchInput"
                         type="text"
-                        placeholder="Aquí aparecerá la URL limpia con su token..."
-                        class="w-full bg-[#120f22] border border-emerald-500/25 focus:border-emerald-400 rounded-xl px-2.5 py-2 text-[11px] font-mono text-emerald-300 outline-none"
+                        oninput="renderExtractedM3uList()"
+                        placeholder="Buscar canal o película por nombre..."
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
                     >
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button
-                            type="button"
-                            onclick="copyTokenDecodedUrl()"
-                            class="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-copy"></i>
-                            <span>Copiar</span>
-                        </button>
-                        <button
-                            type="button"
-                            onclick="testTokenDecodedUrl()"
-                            class="py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-play"></i>
-                            <span>Probar</span>
-                        </button>
-                        <button
-                            type="button"
-                            onclick="sendTokenUrlToShortenerAndList()"
-                            class="py-1.5 px-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-hashtag"></i>
-                            <span>Acortar / Lista</span>
-                        </button>
-                    </div>
+                    <div id="extractedM3uList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1 custom-scroll"></div>
                 </div>
-            </div>
-
-            <!-- Monitor Probador de Enlaces M3U8 -->
-            <div class="bg-[#0d0b18]/95 border border-purple-500/25 rounded-3xl p-4 flex flex-col gap-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)]">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-black text-fuchsia-300 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-signal text-pink-400"></i> Probador de Señal M3U8
-                    </h2>
-                    <span id="testerStatusBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 font-bold">En espera</span>
-                </div>
-                <div class="w-full aspect-video bg-black rounded-2xl overflow-hidden border border-purple-500/30">
-                    <video id="studioTestVideo" class="w-full h-full object-contain bg-black" controls playsinline></video>
-                </div>
-                <p id="testerChannelName" class="text-xs font-bold text-slate-300 truncate">Toca "Probar" en cualquier canal para verificar si está estable</p>
             </div>
 
         </section>
-
-        <!-- COLUMNA 2 (4 cols): BUSCADOR DE CANALES Y LISTAS ESTABLES M3U / M3U8 -->
-        <section class="lg:col-span-4 flex flex-col gap-4">
-            <div class="bg-[#0d0b18]/95 border border-purple-500/25 rounded-3xl p-4 flex flex-col gap-3 shadow-[0_16px_40px_rgba(0,0,0,0.65)] h-full">
-                <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                    <h2 class="text-xs font-black text-fuchsia-300 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-code text-pink-400"></i> 3. Constructor & Editor #EXTM3U
-                    </h2>
-                    <div class="flex items-center gap-1.5">
-                        <button
-                            type="button"
-                            onclick="clearStudioPlaylist()"
-                            class="px-2.5 py-1 rounded-full bg-red-600/20 hover:bg-red-600 border border-red-400/35 text-red-200 hover:text-white text-[11px] font-bold cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-trash-can mr-1"></i>Limpiar
-                        </button>
-                        <button
-                            type="button"
-                            onclick="copyRawM3uText()"
-                            class="px-3 py-1 rounded-full bg-purple-500/20 hover:bg-fuchsia-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-copy mr-1"></i>Copiar #EXTM3U
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Filtros Deslizables por País y Género (Solo Español) -->
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                    <button type="button" onclick="loadPresetRepo('py')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🇵🇾 Paraguay
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('ar')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🇦🇷 Argentina
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('espana')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🇪🇸 España
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('co')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🇨🇴 Colombia
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('cl')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🇨🇱 Chile
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('ve')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🇻🇪 Venezuela
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('ec')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🇪🇨 Ecuador
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('es')" class="shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🌎 Todos Español
-                    </button>
-                    <button type="button" onclick="addAllSpanishChannels()" class="shrink-0 neon-cta-btn px-3 py-1.5 rounded-full text-white text-[11px] font-black cursor-pointer transition">
-                        + Sumar Todos Español
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('novelas')" class="shrink-0 px-3 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-600 border border-rose-400/30 text-rose-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        💖 Novelas
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('series')" class="shrink-0 px-3 py-1.5 rounded-full bg-indigo-500/15 hover:bg-indigo-600 border border-indigo-400/30 text-indigo-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        📺 Series
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('movies')" class="shrink-0 px-3 py-1.5 rounded-full bg-violet-500/15 hover:bg-violet-600 border border-violet-400/30 text-violet-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🎬 Películas
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('sports')" class="shrink-0 px-3 py-1.5 rounded-full bg-pink-500/15 hover:bg-pink-600 border border-pink-400/30 text-pink-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        ⚽ Deportes
-                    </button>
-                    <button type="button" onclick="loadPresetRepo('music')" class="shrink-0 px-3 py-1.5 rounded-full bg-fuchsia-500/15 hover:bg-fuchsia-600 border border-fuchsia-400/30 text-fuchsia-200 hover:text-white text-[11px] font-bold cursor-pointer transition">
-                        🎵 Música
-                    </button>
-                </div>
-
-                <!-- Buscador por Nombre -->
-                <div class="flex gap-1.5">
-                    <input
-                        id="searchM3u8Input"
-                        type="text"
-                        oninput="filterSearchedChannels()"
-                        placeholder="Buscar canal (ej: Telefe, TNT, Tigo, Noticias...)"
-                        class="w-full bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
-                    >
-                    <button
-                        type="button"
-                        onclick="verifyVisibleStreams()"
-                        class="px-3 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-xs shrink-0 cursor-pointer transition"
-                        title="Verificar cuáles están activos"
-                    >
-                        <i class="fa-solid fa-stethoscope"></i>
-                    </button>
-                </div>
-
-                <div class="flex items-center justify-between text-[11px] text-slate-400">
-                    <span id="searchRepoStatus">Cargando canales en español...</span>
-                    <span id="searchFoundCount" class="font-mono text-pink-300 font-bold">0</span>
-                </div>
-
-                <!-- Lista de Resultados con Botón Probar y Agregar -->
-                <div id="searchResultsList" class="flex flex-col gap-2 flex-1 max-h-[540px] overflow-y-auto pr-1 custom-scroll"></div>
-            </div>
-        </section>
-
-        <!-- COLUMNA 3 (4 cols): EDITOR #EXTM3U Y CONSTRUCTOR DE TU LISTA PROPIA -->
-        <section class="lg:col-span-4 flex flex-col gap-4">
-            <div class="bg-[#0d0b18]/95 border border-purple-500/25 rounded-3xl p-4 flex flex-col gap-3 shadow-[0_16px_40px_rgba(0,0,0,0.65)] h-full">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-black text-fuchsia-300 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-code text-pink-400"></i> 3. Constructor & Editor #EXTM3U
-                    </h2>
-                    <button
-                        type="button"
-                        onclick="copyRawM3uText()"
-                        class="px-3 py-1 rounded-full bg-purple-500/20 hover:bg-fuchsia-600 border border-purple-400/30 text-purple-200 hover:text-white text-[11px] font-bold cursor-pointer transition"
-                    >
-                        <i class="fa-solid fa-copy mr-1"></i>Copiar #EXTM3U
-                    </button>
-                </div>
-
-                <!-- Formulario Rápido para Escribir Canal M3U8 -->
-                <form onsubmit="addManualM3u8(event)" class="bg-[#080612] border border-purple-500/25 rounded-2xl p-3 flex flex-col gap-2">
-                    <p class="text-[10px] font-black text-fuchsia-300 uppercase">Agregar Enlace M3U8 Manualmente</p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input
-                            id="manualName"
-                            type="text"
-                            required
-                            placeholder="Nombre (ej: Canal 5 HD)"
-                            class="w-full bg-[#120f22] border border-purple-500/25 rounded-xl px-2.5 py-2 text-xs text-white outline-none"
-                        >
-                        <select
-                            id="manualGroup"
-                            class="w-full bg-[#120f22] border border-purple-500/25 rounded-xl px-2.5 py-2 text-xs text-white outline-none"
-                        >
-                            <option value="TV en Vivo">TV en Vivo</option>
-                            <option value="Deportes">Deportes</option>
-                            <option value="Películas y Series">Películas y Series</option>
-                            <option value="Novelas">Novelas</option>
-                            <option value="TV 24/7">TV 24/7</option>
-                            <option value="Música">Música</option>
-                            <option value="Cultura">Cultura</option>
-                            <option value="Animados">Animados</option>
-                        </select>
-                    </div>
-                    <input
-                        id="manualUrl"
-                        type="url"
-                        required
-                        placeholder="https://servidor.com/canal/index.m3u8"
-                        class="w-full bg-[#120f22] border border-purple-500/25 rounded-xl px-2.5 py-2 text-xs text-white outline-none"
-                    >
-                    <button
-                        type="submit"
-                        class="neon-cta-btn w-full py-2.5 rounded-2xl text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
-                    >
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Agregar a Mi Lista #EXTM3U</span>
-                    </button>
-                </form>
-
-                <!-- Vista Previa Editable del Código #EXTM3U -->
-                <div class="flex flex-col gap-1.5 flex-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black text-slate-400 uppercase">Código #EXTM3U Listo para Pastebin / GitHub</span>
-                        <button type="button" onclick="syncFromTextarea()" class="text-[10px] text-pink-400 hover:underline font-bold cursor-pointer">
-                            Aplicar cambios del texto
-                        </button>
-                    </div>
-                    <textarea
-                        id="extm3uCodeBox"
-                        rows="12"
-                        class="w-full flex-1 bg-[#07050f] border border-purple-500/25 focus:border-fuchsia-400 rounded-2xl p-3 font-mono text-[11px] text-fuchsia-300 outline-none resize-none custom-scroll"
-                    >#EXTM3U
-#EXTINF:-1 tvg-name="DNPlus TV Canal 5" group-title="TV en Vivo",DNPlus TV Canal 5
-https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8</textarea>
-                </div>
-            </div>
-        </section>
-
     </main>
 
-    <footer class="bg-[#090714] border-t border-purple-500/20 py-3 text-center text-xs text-slate-400">
-        &copy; 2026 DNPlus IPTV Studio • Canal 5 Caaguazú Paraguay
+    <footer class="bg-[#07122b] border-t border-blue-950 py-3 text-center text-xs text-slate-400">
+        &copy; 2026 Canal 5 DNPlus TV • Panel de Emisión
     </footer>
 
     <script>
-        const STUDIO_LIST_KEY = 'dnplus_studio_m3u_list_v1';
-        const STUDIO_ACCOUNTS_KEY = 'dnplus_studio_accounts_v1';
-        const STUDIO_LINK_CONFIG_KEY = 'dnplus_studio_link_config_v1';
-        const STUDIO_SHORT_MAP_KEY = 'dnplus_studio_short_map_v1';
-        const STUDIO_SHORT_CURRENT_KEY = 'dnplus_studio_short_current_v1';
-        const STUDIO_GH_TOKEN_KEY = 'dnplus_studio_gh_token_v1';
-
-        let myPlaylist = [
-            {
-                title: 'DNPlus TV Canal 5',
-                group: 'TV en Vivo',
-                url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
-            }
+        const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v4';
+        const MQTT_BROKERS = [
+            'wss://broker.emqx.io:8084/mqtt',
+            'wss://broker.hivemq.com:8884/mqtt',
+            'wss://test.mosquitto.org:8081/mqtt'
         ];
-        let savedAccounts = [];
-        let shortCodeMap = {};
-        let searchedChannels = [];
-        let testHls = null;
+        const MQTT_TOPICS = [
+            'dnplus/canal5/live',
+            'dnplus/canal5/playlist',
+            'dnplus/canal5/DNPLUS-CANAL5-OFICIAL',
+            'canal5-dnplus-senal-vivo'
+        ];
 
-        const REPO_URLS = {
+        const COUNTRY_M3U_URLS = {
+            spa: 'https://iptv-org.github.io/iptv/languages/spa.m3u',
             py: 'https://iptv-org.github.io/iptv/countries/py.m3u',
             ar: 'https://iptv-org.github.io/iptv/countries/ar.m3u',
-            espana: 'https://iptv-org.github.io/iptv/countries/es.m3u',
+            mx: 'https://iptv-org.github.io/iptv/countries/mx.m3u',
             co: 'https://iptv-org.github.io/iptv/countries/co.m3u',
+            pe: 'https://iptv-org.github.io/iptv/countries/pe.m3u',
+            uy: 'https://iptv-org.github.io/iptv/countries/uy.m3u',
             cl: 'https://iptv-org.github.io/iptv/countries/cl.m3u',
+            bo: 'https://iptv-org.github.io/iptv/countries/bo.m3u',
             ve: 'https://iptv-org.github.io/iptv/countries/ve.m3u',
             ec: 'https://iptv-org.github.io/iptv/countries/ec.m3u',
-            es: 'https://iptv-org.github.io/iptv/languages/spa.m3u',
-            novelas: 'https://iptv-org.github.io/iptv/languages/spa.m3u',
-            series: 'https://iptv-org.github.io/iptv/categories/series.m3u',
-            sports: 'https://iptv-org.github.io/iptv/categories/sports.m3u',
-            movies: 'https://iptv-org.github.io/iptv/categories/movies.m3u',
-            music: 'https://iptv-org.github.io/iptv/categories/music.m3u'
+            br: 'https://iptv-org.github.io/iptv/countries/br.m3u',
+            it: 'https://iptv-org.github.io/iptv/countries/it.m3u',
+            free_tv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'
         };
 
-        let studioToastTimer = null;
-        function showToast(msg) {
-            const box = document.getElementById('studioToast');
-            const txt = document.getElementById('studioToastText');
-            if (!box || !txt) return;
-            txt.textContent = msg;
+        const READY_SPANISH_MEDIA = [
+            {
+                title: 'Mujeres Salvajes (1984 • Película Español MP4)',
+                url: 'https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%28%201984%29%201080p.mp4',
+                category: 'peliculas',
+                paisKey: 'mx',
+                paisNombre: 'México'
+            },
+            {
+                title: 'SOL TV en Vivo (Paraguay)',
+                url: 'https://cdn.streamhispanatv.net:3409/live/soltvlive.m3u8',
+                category: 'tv',
+                paisKey: 'py',
+                paisNombre: 'Paraguay'
+            },
+            {
+                title: 'El Ocho TV en Vivo',
+                url: 'https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true',
+                category: 'tv',
+                paisKey: 'otro',
+                paisNombre: 'Otro'
+            },
+            {
+                title: 'OnlyMex en Vivo (México)',
+                url: 'https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8',
+                category: 'tv',
+                paisKey: 'mx',
+                paisNombre: 'México'
+            },
+            {
+                title: 'América TV en Vivo (Perú)',
+                url: 'https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8',
+                category: 'tv',
+                paisKey: 'pe',
+                paisNombre: 'Perú'
+            },
+            {
+                title: 'Canal 26 en Vivo (Argentina)',
+                url: 'https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8',
+                category: 'cultura',
+                paisKey: 'ar',
+                paisNombre: 'Argentina'
+            },
+            {
+                title: 'Telemax en Vivo (Argentina)',
+                url: 'https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8',
+                category: '247',
+                paisKey: 'ar',
+                paisNombre: 'Argentina'
+            },
+            {
+                title: 'RCN Novelas (Colombia)',
+                url: 'https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8',
+                category: 'novelas',
+                paisKey: 'co',
+                paisNombre: 'Colombia'
+            },
+            {
+                title: 'ToDoNovelas Español',
+                url: 'https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8',
+                category: 'novelas',
+                paisKey: 'otro',
+                paisNombre: 'Otro'
+            }
+        ];
+
+        const BUILT_IN_M3U_LIST = `#EXTM3U
+#EXTINF:-1 group-title="Películas",Mujeres Salvajes (1984 Español MP4)
+https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%28%201984%29%201080p.mp4
+#EXTINF:-1 group-title="TV 24/7",Telemax 24/7 (Argentina)
+https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8
+#EXTINF:-1 group-title="Novelas",RCN Novelas (Colombia)
+https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8
+#EXTINF:-1 group-title="Novelas",ToDoNovelas Español
+https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8
+#EXTINF:-1 group-title="TV en Vivo",SOL TV (Paraguay)
+https://cdn.streamhispanatv.net:3409/live/soltvlive.m3u8
+#EXTINF:-1 group-title="TV en Vivo",El Ocho TV
+https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true
+#EXTINF:-1 group-title="TV en Vivo",OnlyMex (México)
+https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8
+#EXTINF:-1 group-title="TV en Vivo",América TV (Perú)
+https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8
+#EXTINF:-1 group-title="Cultura",Canal 26 (Argentina)
+https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
+
+        const PAIS_LABELS = {
+            py: 'Paraguay', ar: 'Argentina', mx: 'México', co: 'Colombia',
+            pe: 'Perú', uy: 'Uruguay', cl: 'Chile', bo: 'Bolivia',
+            ve: 'Venezuela', ec: 'Ecuador', br: 'Brasil', it: 'Italia',
+            otro: 'Otro'
+        };
+
+        let channels = [];
+        let selectedCategory = 'tv';
+        let activePreviewIndex = 0;
+        let extractedItems = [];
+        let previewHls = null;
+        let previewMpegts = null;
+        let isPanelFs = false;
+        const mqttClients = [];
+        const previewVideo = document.getElementById('previewVideo');
+        const previewWebFrame = document.getElementById('previewWebFrame');
+        const monitorContainer = document.getElementById('monitorContainer');
+
+        const PANEL_CATS = {
+            tv: { label: 'TV en Vivo', icon: 'fa-tv', badge: 'bg-sky-600', activeBtn: 'bg-sky-600 text-white' },
+            peliculas: { label: 'Películas', icon: 'fa-film', badge: 'bg-violet-600', activeBtn: 'bg-violet-600 text-white' },
+            deportes: { label: 'Deportes', icon: 'fa-futbol', badge: 'bg-emerald-600', activeBtn: 'bg-emerald-600 text-white' },
+            novelas: { label: 'Novelas', icon: 'fa-heart', badge: 'bg-rose-600', activeBtn: 'bg-rose-600 text-white' },
+            '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-white text-slate-950', activeBtn: 'bg-white text-slate-950' },
+            musica: { label: 'Música', icon: 'fa-music', badge: 'bg-fuchsia-600', activeBtn: 'bg-fuchsia-600 text-white' },
+            cultura: { label: 'Cultura', icon: 'fa-landmark', badge: 'bg-teal-600', activeBtn: 'bg-teal-600 text-white' },
+            animados: { label: 'Animados', icon: 'fa-wand-sparkles', badge: 'bg-orange-600', activeBtn: 'bg-orange-600 text-white' }
+        };
+
+        let noticeTimeout = null;
+
+        function showPanelNotice(msg, ms = 2000) {
+            const box = document.getElementById('panelNotice');
+            const text = document.getElementById('panelNoticeText');
+            if (!box || !text) return;
+            text.textContent = msg;
             box.classList.remove('hidden');
-            clearTimeout(studioToastTimer);
-            studioToastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
-        }
-
-        function copyToClipboardSafe(text) {
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            temp.style.position = 'fixed';
-            temp.style.opacity = '0';
-            document.body.appendChild(temp);
-            temp.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(temp);
-        }
-
-        function utf8ToBase64(str) {
-            return btoa(unescape(encodeURIComponent(str)));
-        }
-
-        function base64ToUtf8(b64) {
-            return decodeURIComponent(escape(atob(String(b64 || '').replace(/\s+/g, ''))));
-        }
-
-        function parseRepoOwnerAndName() {
-            const rawBase = String(document.getElementById('accBaseUrl')?.value || 'https://dnplustv.github.io/megapro-336/').trim();
-            const match = rawBase.match(/^https?:\/\/([a-zA-Z0-9_-]+)\.github\.io\/([a-zA-Z0-9_.-]+)/i);
-            if (match && match[1] && match[2]) {
-                return { owner: match[1], repo: match[2].replace(/\/+$/, '') };
+            clearTimeout(noticeTimeout);
+            if (ms > 0) {
+                noticeTimeout = setTimeout(() => box.classList.add('hidden'), ms);
             }
-            return { owner: 'DNPlusTV', repo: 'megapro-336' };
         }
 
-        function saveGithubConfig() {
-            const token = String(document.getElementById('githubTokenInput')?.value || '').trim();
+        function saveChannels() {
             try {
-                if (token) {
-                    localStorage.setItem(STUDIO_GH_TOKEN_KEY, token);
-                } else {
-                    localStorage.removeItem(STUDIO_GH_TOKEN_KEY);
-                }
+                localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(channels));
             } catch (e) {}
         }
 
-        async function upsertGithubFile(owner, repo, filePath, rawContent, commitMsg, headers) {
-            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}`;
-            let currentSha = null;
-            try {
-                const getRes = await fetch(`${apiUrl}?ref=main`, { headers, cache: 'no-store' });
-                if (getRes.ok) {
-                    const fileJson = await getRes.json();
-                    currentSha = fileJson.sha || null;
-                }
-            } catch (e) {}
-
-            const bodyObj = {
-                message: commitMsg,
-                content: utf8ToBase64(rawContent),
-                branch: 'main'
+        function normalizarCanal(c) {
+            const pKey = PAIS_LABELS[c.paisKey] ? c.paisKey : 'otro';
+            return {
+                title: String(c.title || 'Canal 5'),
+                url: String(c.url || '').trim(),
+                category: PANEL_CATS[c.category] ? c.category : 'tv',
+                paisKey: pKey,
+                paisNombre: c.paisNombre || PAIS_LABELS[pKey] || 'Otro'
             };
-            if (currentSha) bodyObj.sha = currentSha;
+        }
 
-            const putRes = await fetch(apiUrl, {
-                method: 'PUT',
-                headers,
-                body: JSON.stringify(bodyObj)
+        function loadFullBundleToCatalog() {
+            const mapa = new Map();
+            [...channels, ...READY_SPANISH_MEDIA].forEach((raw) => {
+                const c = normalizarCanal(raw);
+                if (c.url && !mapa.has(c.url)) mapa.set(c.url, c);
             });
-            return putRes.ok;
+            channels = Array.from(mapa.values());
+            saveChannels();
+            renderSavedChannelsList();
+            emitMqttState(true);
+            showPanelNotice('Paquete completo cargado y enviado', 2200);
         }
 
-        function buildExoPlayerHlsWrapper(realStreamUrl) {
-            const clean = String(realStreamUrl || '').trim();
-            return `#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-STREAM-INF:BANDWIDTH=1280000\n${clean}\n`;
+        function sendAllBundleToTv() {
+            loadFullBundleToCatalog();
         }
 
-        async function pushShortMapToGithub(entriesToMerge = null) {
-            const token = String(document.getElementById('githubTokenInput')?.value || '').trim();
-            const badge = document.getElementById('githubSyncBadge');
-            if (!token) return false;
-
-            const { owner, repo } = parseRepoOwnerAndName();
-            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/tv.json`;
-            const headers = {
-                Authorization: `Bearer ${token}`,
-                Accept: 'application/vnd.github+json',
-                'Content-Type': 'application/json'
-            };
-
-            try {
-                if (badge) badge.textContent = 'Guardando ExoPlayer + tv.json...';
-                let currentSha = null;
-                let remoteMap = {};
-
-                const getRes = await fetch(`${apiUrl}?ref=main`, { headers, cache: 'no-store' });
-                if (getRes.ok) {
-                    const fileJson = await getRes.json();
-                    currentSha = fileJson.sha || null;
-                    if (fileJson.content) {
-                        const decoded = base64ToUtf8(fileJson.content);
-                        const parsed = JSON.parse(decoded);
-                        if (parsed && typeof parsed === 'object') {
-                            remoteMap = parsed;
-                        }
-                    }
-                }
-
-                const merged = Object.assign({}, remoteMap, shortCodeMap, entriesToMerge || {});
-                shortCodeMap = merged;
-                try { localStorage.setItem(STUDIO_SHORT_MAP_KEY, JSON.stringify(shortCodeMap)); } catch (e) {}
-
-                const bodyObj = {
-                    message: 'Actualizar tv.json desde DNPlus IPTV Studio',
-                    content: utf8ToBase64(JSON.stringify(merged, null, 2) + '\n'),
-                    branch: 'main'
-                };
-                if (currentSha) bodyObj.sha = currentSha;
-
-                const putRes = await fetch(apiUrl, {
-                    method: 'PUT',
-                    headers,
-                    body: JSON.stringify(bodyObj)
-                });
-
-                // Publicar archivos directos /1 y /1.m3u8 con #EXTM3U puro para ExoPlayer
-                const targetEntries = entriesToMerge || merged;
-                const keys = Object.keys(targetEntries);
-                for (let i = 0; i < keys.length; i++) {
-                    const codeKey = String(keys[i]).trim();
-                    const streamTarget = String(targetEntries[codeKey] || '').trim();
-                    if (!codeKey || !/^https?:\/\//i.test(streamTarget)) continue;
-                    const hlsManifest = buildExoPlayerHlsWrapper(streamTarget);
-                    const safeUser = (document.getElementById('accUser')?.value.trim() || 'dn5').replace(/[^a-zA-Z0-9_-]/g, '_');
-                    const safePass = (document.getElementById('accPass')?.value.trim() || '202655').replace(/[^a-zA-Z0-9_-]/g, '_');
-                    await upsertGithubFile(owner, repo, `${encodeURIComponent(codeKey)}`, hlsManifest, `Canal corto #${codeKey} (ExoPlayer)`, headers);
-                    await upsertGithubFile(owner, repo, `${encodeURIComponent(codeKey)}.m3u8`, hlsManifest, `Canal corto #${codeKey}.m3u8 (ExoPlayer)`, headers);
-                    await upsertGithubFile(owner, repo, `live/${encodeURIComponent(safeUser)}/${encodeURIComponent(safePass)}/${encodeURIComponent(codeKey)}`, hlsManifest, `AppCreator24 #${codeKey}`, headers);
-                    await upsertGithubFile(owner, repo, `live/${encodeURIComponent(safeUser)}/${encodeURIComponent(safePass)}/${encodeURIComponent(codeKey)}.m3u8`, hlsManifest, `AppCreator24 #${codeKey}.m3u8`, headers);
-                }
-
-                if (putRes.ok) {
-                    if (badge) badge.textContent = '● Listo AppCreator24 + ExoPlayer';
-                    showToast('Guardado en GitHub: compatible con AppCreator24 y ExoPlayer');
-                    return true;
-                } else {
-                    if (badge) badge.textContent = 'Revisar Token GitHub';
-                    showToast('No se pudo actualizar tv.json en GitHub');
-                    return false;
-                }
-            } catch (e) {
-                if (badge) badge.textContent = 'Sin conexión con GitHub';
-                return false;
-            }
+        function loadBuiltInIptvPlaylist() {
+            const ta = document.getElementById('iptvRawInput');
+            if (ta) ta.value = BUILT_IN_M3U_LIST;
+            extractM3uChannels();
+            showPanelNotice('Lista IPTV incluida cargada', 2000);
         }
 
-        async function syncAllShortMapToGithub() {
-            const token = String(document.getElementById('githubTokenInput')?.value || '').trim();
-            if (!token) {
-                showToast('Pega primero tu Token de GitHub');
-                return;
-            }
-            await pushShortMapToGithub(shortCodeMap);
-        }
-
-        function generate4DigitCodeForUrl(url) {
-            const existingEntry = Object.entries(shortCodeMap).find(([, savedUrl]) => savedUrl === url);
-            if (existingEntry) {
-                const existingNum = parseInt(existingEntry[0], 10);
-                if (!Number.isNaN(existingNum) && existingNum >= 1 && existingNum <= 999) {
-                    return String(existingNum);
-                }
-            }
-
-            // Buscar el siguiente número disponible del 1 al 200
-            for (let n = 1; n <= 200; n++) {
-                const candidate = String(n);
-                if (!shortCodeMap[candidate]) {
-                    return candidate;
-                }
-            }
-
-            // Si ya se ocuparon del 1 al 200, buscar hasta 999
-            for (let n = 201; n <= 999; n++) {
-                const candidate = String(n);
-                if (!shortCodeMap[candidate]) {
-                    return candidate;
-                }
-            }
-
-            return '1';
-        }
-
-        function sanitizeShortCodeLimit999(rawCode) {
-            const digitsOnly = String(rawCode || '').replace(/\D+/g, '');
-            if (!digitsOnly) return '';
-            const num = parseInt(digitsOnly, 10);
-            if (Number.isNaN(num) || num < 1) return '1';
-            if (num > 999) return '999';
-            return String(num);
-        }
-
-        function saveShortState() {
-            try {
-                localStorage.setItem(STUDIO_SHORT_MAP_KEY, JSON.stringify(shortCodeMap));
-                localStorage.setItem(STUDIO_SHORT_CURRENT_KEY, JSON.stringify({
-                    rawInput: document.getElementById('base64InputBox')?.value || '',
-                    shortCode: document.getElementById('shortCodeOutputBox')?.value || '',
-                    formattedShortUrl: document.getElementById('generatedShortM3u8Url')?.value || ''
-                }));
-            } catch (e) {}
-        }
-
-        function refreshShortNumericUrl(customFormattedUrl = null) {
-            const code = document.getElementById('shortCodeOutputBox')?.value.trim() || '';
-            const outUrlEl = document.getElementById('generatedShortM3u8Url');
-            const formatMode = document.getElementById('shortUrlFormatSelect')?.value || 'numeric_path';
-            if (!outUrlEl) return;
-
-            if (typeof customFormattedUrl === 'string' && customFormattedUrl.trim() !== '') {
-                outUrlEl.value = customFormattedUrl.trim();
-                saveShortState();
-                return;
-            }
-
-            if (!code) return;
-            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/megapro-336/');
-            base = base.replace(/https?:\/\/(?:tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
-            base = base.replace(/index\.html$/i, '');
-            if (!base.endsWith('/')) base += '/';
-            const safeUser = (document.getElementById('accUser')?.value.trim() || 'dn5').replace(/[^a-zA-Z0-9_-]/g, '_');
-            const safePass = (document.getElementById('accPass')?.value.trim() || '202655').replace(/[^a-zA-Z0-9_-]/g, '_');
-            if (formatMode === 'xtream_m3u8') {
-                outUrlEl.value = `${base}live/${encodeURIComponent(safeUser)}/${encodeURIComponent(safePass)}/${encodeURIComponent(code)}.m3u8`;
-            } else if (formatMode === 'xtream_num') {
-                outUrlEl.value = `${base}live/${encodeURIComponent(safeUser)}/${encodeURIComponent(safePass)}/${encodeURIComponent(code)}`;
-            } else if (formatMode === 'numeric_m3u8') {
-                outUrlEl.value = `${base}${encodeURIComponent(code)}.m3u8`;
-            } else if (formatMode === 'query_m3u8') {
-                outUrlEl.value = `${base}?c=${encodeURIComponent(code)}.m3u8`;
-            } else {
-                outUrlEl.value = `${base}${encodeURIComponent(code)}`;
-            }
-            saveShortState();
-        }
-
-        async function convertToShortNumber() {
-            const raw = document.getElementById('base64InputBox')?.value.trim() || '';
-            const codeBox = document.getElementById('shortCodeOutputBox');
-            if (!raw || !codeBox) {
-                showToast('Pega primero tu enlace .m3u8 largo');
-                return;
-            }
-            if (!/^https?:\/\//i.test(raw)) {
-                showToast('Ingresa un enlace válido que empiece con http:// o https://');
-                return;
-            }
-            let code = sanitizeShortCodeLimit999(codeBox.value);
-            if (!code || (shortCodeMap[code] && shortCodeMap[code] !== raw)) {
-                code = generate4DigitCodeForUrl(raw);
-            }
-            codeBox.value = code;
-            shortCodeMap[code] = raw;
-            refreshShortNumericUrl();
-            const synced = await pushShortMapToGithub({ [code]: raw });
-            if (!synced) {
-                showToast(`Número corto ${code} generado y guardado local`);
-            }
-        }
-
-        async function onManualShortCodeChange() {
-            const raw = document.getElementById('base64InputBox')?.value.trim() || '';
-            const codeBox = document.getElementById('shortCodeOutputBox');
-            const code = sanitizeShortCodeLimit999(codeBox?.value || '');
-            if (codeBox && codeBox.value !== code) {
-                codeBox.value = code;
-            }
-            if (code && /^https?:\/\//i.test(raw)) {
-                shortCodeMap[code] = raw;
-                refreshShortNumericUrl();
-                await pushShortMapToGithub({ [code]: raw });
-            } else {
-                refreshShortNumericUrl();
-            }
-        }
-
-        function decodeFromShortNumber() {
-            const raw = document.getElementById('base64InputBox')?.value.trim() || '';
-            const codeBox = document.getElementById('shortCodeOutputBox');
-            let lookupCode = raw;
-
-            const paramMatch = raw.match(/[?&](?:c|id|ch|u)=([a-zA-Z0-9_-]+)/i);
-            if (paramMatch && paramMatch[1]) {
-                lookupCode = paramMatch[1].replace(/\.m3u8$/i, '');
-            } else if (!lookupCode && codeBox?.value.trim()) {
-                lookupCode = codeBox.value.trim();
-            }
-
-            const realUrl = shortCodeMap[lookupCode];
-            if (realUrl) {
-                if (codeBox) codeBox.value = lookupCode;
-                const inBox = document.getElementById('base64InputBox');
-                if (inBox) inBox.value = realUrl;
-                refreshShortNumericUrl();
-                showToast(`Enlace del N° ${lookupCode} cargado`);
-            } else {
-                showToast('Número no encontrado en este navegador');
-            }
-        }
-
-        function copyShortCodeOnly() {
-            const val = document.getElementById('shortCodeOutputBox')?.value.trim() || '';
-            if (!val) return;
-            copyToClipboardSafe(val);
-            showToast(`Número corto ${val} copiado`);
-        }
-
-        function copyGeneratedShortM3u8Url() {
-            const val = document.getElementById('generatedShortM3u8Url')?.value.trim() || '';
-            if (!val) {
-                showToast('Primero genera un número corto');
-                return;
-            }
-            copyToClipboardSafe(val);
-            showToast('URL corto .M3U8 copiado listo para usar');
-        }
-
-        function addGeneratedShortUrlToStudioList() {
-            const formattedUrl = document.getElementById('generatedShortM3u8Url')?.value.trim() || '';
-            const code = document.getElementById('shortCodeOutputBox')?.value.trim() || 'TV';
-            const customTitle = document.getElementById('shortChannelCustomTitle')?.value.trim() || '';
-            if (!formattedUrl) {
-                showToast('Primero genera un número corto');
-                return;
-            }
-            const title = customTitle || `Canal ${code} DNPlus`;
-            myPlaylist.unshift({ title, group: 'TV en Vivo', url: formattedUrl });
-            saveAndRenderPlaylist();
-            showToast(`${title} agregado a tu lista`);
-        }
-
-        function downloadShortMapJson() {
-            const content = JSON.stringify(shortCodeMap, null, 2);
-            triggerM3uDownload(content, 'tv.json');
-            showToast('Archivo tv.json descargado para tu GitHub corto');
-        }
-
-        function resolveRealStreamUrl() {
-            const inVal = document.getElementById('base64InputBox')?.value.trim() || '';
-            const codeVal = document.getElementById('shortCodeOutputBox')?.value.trim() || '';
-            if (/^https?:\/\//i.test(inVal)) return inVal;
-            if (codeVal && shortCodeMap[codeVal]) return shortCodeMap[codeVal];
-            return '';
-        }
-
-        function sendDecodedToTester() {
-            const url = resolveRealStreamUrl();
-            if (!url) {
-                showToast('Pega o carga un enlace válido primero');
-                return;
-            }
-            const code = document.getElementById('shortCodeOutputBox')?.value.trim() || 'DNPlus';
-            const customTitle = document.getElementById('shortChannelCustomTitle')?.value.trim() || '';
-            testStreamInMonitor({ title: customTitle || `Canal ${code} DNPlus`, url, status: 'unknown' });
-            showToast('Enviado al Probador de Señal M3U8');
-        }
-
-        function addDecodedToStudioList() {
-            const url = resolveRealStreamUrl();
-            if (!url) {
-                showToast('Pega o carga un enlace válido primero');
-                return;
-            }
-            const code = document.getElementById('shortCodeOutputBox')?.value.trim() || 'VIP';
-            const customTitle = document.getElementById('shortChannelCustomTitle')?.value.trim() || '';
-            const title = customTitle || `Canal ${code} DNPlus`;
-            myPlaylist.unshift({ title, group: 'TV en Vivo', url });
-            saveAndRenderPlaylist();
-            showToast(`Agregado a tu lista: ${title}`);
-        }
-
-        function tryDecodeBase64Url(candidate) {
-            const clean = String(candidate || '').trim();
-            if (!clean || /^https?:\/\//i.test(clean)) return '';
-            try {
-                const normalized = clean.replace(/-/g, '+').replace(/_/g, '/');
-                const padLen = (4 - (normalized.length % 4)) % 4;
-                const padded = normalized + '='.repeat(padLen);
-                const decoded = atob(padded).trim();
-                if (/^https?:\/\//i.test(decoded)) return decoded;
-                const innerMatch = decoded.match(/https?:\/\/[^\s"'<>]+/i);
-                if (innerMatch) return innerMatch[0];
-            } catch (e) {}
-            return '';
-        }
-
-        function extractStreamUrlWithToken(rawInput) {
-            let text = String(rawInput || '').trim();
-            if (!text) return '';
-
-            // 1. Si viene en Base64 completo
-            const b64Direct = tryDecodeBase64Url(text);
-            if (b64Direct) return b64Direct;
-
-            // 2. Decodificar %3A%2F%2F si está URL-encoded (hasta 2 niveles)
-            for (let pass = 0; pass < 2; pass++) {
-                if (/%3A%2F%2F|%2F|%3F|%3D|%26/i.test(text)) {
-                    try {
-                        const dec = decodeURIComponent(text);
-                        if (dec === text) break;
-                        text = dec;
-                    } catch (e) {
-                        break;
-                    }
-                }
-            }
-
-            // 3. Revisar parámetros comunes que envuelven otra URL con token (?url=, ?stream=, ?src=, ?link=, ?u=, ?data=)
-            if (/^https?:\/\//i.test(text)) {
+        function loadChannels() {
+            const backupKeys = [
+                PANEL_STORAGE_KEY,
+                'dnplus_panel_channels_v3',
+                'dnplus_panel_channels_v2',
+                'dnplus_viewer_saved_channels_v2',
+                'dnplus_saved_channels'
+            ];
+            for (let i = 0; i < backupKeys.length; i++) {
                 try {
-                    const parsed = new URL(text);
-                    const wrapperKeys = ['url', 'stream', 'src', 'link', 'file', 'source', 'u', 'data', 'id'];
-                    for (let i = 0; i < wrapperKeys.length; i++) {
-                        const paramVal = parsed.searchParams.get(wrapperKeys[i]);
-                        if (!paramVal) continue;
-                        const trimmedParam = paramVal.trim();
-                        if (/^https?:\/\//i.test(trimmedParam)) {
-                            return trimmedParam;
-                        }
-                        const decodedParamB64 = tryDecodeBase64Url(trimmedParam);
-                        if (decodedParamB64) {
-                            return decodedParamB64;
-                        }
+                    const raw = localStorage.getItem(backupKeys[i]);
+                    if (!raw) continue;
+                    const parsed = JSON.parse(raw);
+                    const list = Array.isArray(parsed) ? parsed : parsed?.channels;
+                    if (Array.isArray(list) && list.length > 0) {
+                        channels = list.filter((c) => c && c.url).map(normalizarCanal);
+                        saveChannels();
+                        return;
                     }
                 } catch (e) {}
             }
-
-            // 4. Extraer cualquier URL http(s) embebida dentro de texto/HTML/JSON manteniendo todos sus parámetros de token
-            const urlMatch = text.match(/https?:\/\/[^\s"'<>\\]+/i);
-            if (urlMatch) {
-                return urlMatch[0].replace(/\\u0026/gi, '&').replace(/\\\//g, '/');
-            }
-
-            return text;
+            channels = READY_SPANISH_MEDIA.map(normalizarCanal);
+            saveChannels();
         }
 
-        function setTokenDecoderOutput(finalUrl, modeLabel = 'Token detectado') {
-            const outEl = document.getElementById('tokenDecodedOutput');
-            const badgeEl = document.getElementById('tokenDetectedBadge');
-            if (outEl) outEl.value = finalUrl;
-            if (badgeEl) {
-                const hasTokenParam = /[?&](?:token|hdnts|wmsAuthSign|auth|key|sig|signature|hash|exp|expires|id)=/i.test(finalUrl);
-                badgeEl.textContent = hasTokenParam ? `● ${modeLabel} (Con Token)` : `● ${modeLabel}`;
-                badgeEl.className = 'text-[9px] font-mono text-emerald-300 font-bold';
-            }
-        }
+        function renderReadySpanishMediaList() {
+            const box = document.getElementById('readySpanishMediaList');
+            if (!box) return;
+            box.innerHTML = '';
 
-        function decodeTokenizedStreamUrl() {
-            const raw = document.getElementById('tokenEncodedInput')?.value.trim() || '';
-            if (!raw) {
-                showToast('Pega un enlace codificado o con token primero');
-                return;
-            }
-            const decoded = extractStreamUrlWithToken(raw);
-            if (!/^https?:\/\//i.test(decoded)) {
-                showToast('No se detectó una URL http/https válida');
-                return;
-            }
-            setTokenDecoderOutput(decoded, 'Decodificado');
-            showToast('URL con token decodificada lista');
-        }
-
-        function combineBaseAndTokenUrl() {
-            let base = document.getElementById('tokenBaseJoinInput')?.value.trim() || '';
-            let pathOrToken = document.getElementById('tokenPathJoinInput')?.value.trim() || '';
-            if (!base || !pathOrToken) {
-                showToast('Escribe la URL Base y el Token / Ruta');
-                return;
-            }
-            if (!/^https?:\/\//i.test(base)) {
-                base = 'https://' + base;
-            }
-            base = base.replace(/\/+$/, '');
-            if (!pathOrToken.startsWith('/') && !pathOrToken.startsWith('?')) {
-                pathOrToken = '/' + pathOrToken;
-            }
-            const combined = `${base}${pathOrToken}`;
-            setTokenDecoderOutput(combined, 'Base + Token');
-            showToast('URL Base + Token unida correctamente');
-        }
-
-        function copyTokenDecodedUrl() {
-            const val = document.getElementById('tokenDecodedOutput')?.value.trim() || '';
-            if (!val) {
-                showToast('Primero decodifica o une una URL con token');
-                return;
-            }
-            copyToClipboardSafe(val);
-            showToast('URL con token copiada');
-        }
-
-        function testTokenDecodedUrl() {
-            const val = document.getElementById('tokenDecodedOutput')?.value.trim() || '';
-            if (!/^https?:\/\//i.test(val)) {
-                showToast('Primero decodifica una URL válida');
-                return;
-            }
-            testStreamInMonitor({ title: 'Stream con Token DNPlus', url: val, status: 'unknown' });
-            showToast('Probando stream con token en monitor');
-        }
-
-        async function sendTokenUrlToShortenerAndList() {
-            const val = document.getElementById('tokenDecodedOutput')?.value.trim() || '';
-            if (!/^https?:\/\//i.test(val)) {
-                showToast('Primero decodifica una URL válida');
-                return;
-            }
-            const inBox = document.getElementById('base64InputBox');
-            if (inBox) inBox.value = val;
-            await convertToShortNumber();
-
-            const customTitle = document.getElementById('shortChannelCustomTitle')?.value.trim() || '';
-            const code = document.getElementById('shortCodeOutputBox')?.value.trim() || 'TV';
-            const title = customTitle || `Canal ${code} DNPlus`;
-            myPlaylist.unshift({ title, group: 'TV en Vivo', url: val });
-            saveAndRenderPlaylist();
-            showToast(`Enviado al acortador y agregado: ${title}`);
-        }
-
-        function updateAccountLink(forceCustomUrl = null) {
-            const rawUser = (document.getElementById('accUser')?.value.trim() || 'dn5');
-            const safeUser = rawUser.replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
-            const exp = document.getElementById('accExpiry')?.value || 'never';
-            const maxConn = document.getElementById('accMaxConn')?.value || 'unlimited';
-            let base = (document.getElementById('accBaseUrl')?.value.trim() || 'https://dnplustv.github.io/megapro-336/');
-            base = base.replace(/https?:\/\/(?:tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
-            base = base.replace(/index\.html$/i, '');
-            if (!base.endsWith('/')) {
-                base += '/';
-            }
-            const fileName = `${safeUser}.m3u`;
-            const fullUrl = typeof forceCustomUrl === 'string' && forceCustomUrl.trim() !== ''
-                ? forceCustomUrl.trim()
-                : `${base}${fileName}`;
-            const out = document.getElementById('generatedM3uUrl');
-            const pill = document.getElementById('accStatusPill');
-            const hintEl = document.getElementById('hintM3uFilename');
-            if (out) out.value = fullUrl;
-            if (hintEl) hintEl.textContent = fileName;
-            if (pill) {
-                pill.textContent = exp === 'never' ? 'EXP: NEVER (ILIMITADO)' : `EXP: ${exp.toUpperCase()}`;
-            }
-
-            try {
-                localStorage.setItem(STUDIO_LINK_CONFIG_KEY, JSON.stringify({
-                    user: document.getElementById('accUser')?.value || 'dn5',
-                    pass: document.getElementById('accPass')?.value || '202655',
-                    exp,
-                    maxConn,
-                    baseUrl: document.getElementById('accBaseUrl')?.value || base,
-                    generatedUrl: fullUrl
-                }));
-            } catch (e) {}
-        }
-
-        function generateRandomCreds() {
-            const randUser = 'dn5_' + Math.floor(10 + Math.random() * 89);
-            const randPass = String(Math.floor(100000 + Math.random() * 900000));
-            const uEl = document.getElementById('accUser');
-            const pEl = document.getElementById('accPass');
-            if (uEl) uEl.value = randUser;
-            if (pEl) pEl.value = randPass;
-            updateAccountLink();
-        }
-
-        function copyGeneratedLink() {
-            const val = document.getElementById('generatedM3uUrl')?.value || '';
-            if (!val) return;
-            copyToClipboardSafe(val);
-            showToast('Enlace M3U corto copiado');
-        }
-
-        function saveClientAccount() {
-            const user = document.getElementById('accUser')?.value.trim() || 'dn5';
-            const pass = document.getElementById('accPass')?.value.trim() || '123456';
-            const exp = document.getElementById('accExpiry')?.value || 'never';
-            const url = document.getElementById('generatedM3uUrl')?.value || '';
-            savedAccounts.unshift({ user, pass, exp, url, createdAt: new Date().toLocaleDateString() });
-            try { localStorage.setItem(STUDIO_ACCOUNTS_KEY, JSON.stringify(savedAccounts)); } catch (e) {}
-            renderSavedAccounts();
-            showToast(`Cuenta ${user} guardada`);
-        }
-
-        function deleteClientAccount(idx) {
-            savedAccounts.splice(idx, 1);
-            try { localStorage.setItem(STUDIO_ACCOUNTS_KEY, JSON.stringify(savedAccounts)); } catch (e) {}
-            renderSavedAccounts();
-        }
-
-        function renderSavedAccounts() {
-            const list = document.getElementById('savedAccountsList');
-            const countEl = document.getElementById('savedAccountsCount');
-            if (countEl) countEl.textContent = String(savedAccounts.length);
-            if (!list) return;
-            if (!savedAccounts.length) {
-                list.innerHTML = '<p class="text-[11px] text-slate-500 py-2">Aún no guardaste cuentas.</p>';
-                return;
-            }
-            list.innerHTML = '';
-            savedAccounts.forEach((acc, idx) => {
+            READY_SPANISH_MEDIA.forEach((item) => {
+                const isMp4 = /\.mp4(\?|$)/i.test(item.url);
                 const row = document.createElement('div');
-                row.className = 'p-2.5 rounded-2xl bg-[#120f22] border border-purple-500/20 flex items-center justify-between gap-2';
+                row.className = 'p-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2';
                 row.innerHTML = `
                     <div class="min-w-0 flex-1">
-                        <p class="text-xs font-extrabold text-white truncate">${acc.user} <span class="text-slate-400 font-mono text-[10px]">/ ${acc.pass}</span></p>
-                        <p class="text-[10px] font-mono text-fuchsia-300 truncate">${acc.url}</p>
+                        <div class="text-xs font-bold text-white truncate">${item.title}</div>
+                        <div class="text-[10px] text-slate-400">${item.paisNombre} • ${isMp4 ? 'MP4 Español' : PANEL_CATS[item.category]?.label || item.category}</div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-[10px] font-bold text-purple-200">${acc.exp === 'never' ? 'Premium' : acc.exp}</span>
-                        <button type="button" onclick="copyToClipboardSafe('${acc.url}'); showToast('Enlace de ${acc.user} copiado');" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-violet-600 text-[10px] font-bold text-white cursor-pointer transition">Copiar</button>
-                        <button type="button" onclick="deleteClientAccount(${idx})" class="w-6 h-6 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white text-[10px] flex items-center justify-center cursor-pointer transition"><i class="fa-solid fa-trash"></i></button>
-                    </div>
+                    <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black shrink-0 cursor-pointer">
+                        + Enviar
+                    </button>
                 `;
-                list.appendChild(row);
+                row.querySelector('button').onclick = () => {
+                    const nuevo = normalizarCanal(item);
+                    channels = [nuevo, ...channels.filter((c) => c.url !== nuevo.url)];
+                    saveChannels();
+                    renderSavedChannelsList();
+                    playPreviewAt(0);
+                    emitMqttState(true);
+                    showPanelNotice(`Enviado a DNPlus TV: ${nuevo.title}`, 2200);
+                };
+                box.appendChild(row);
             });
         }
 
-        function isEnglishChannel(title, group) {
-            const combined = `${title} ${group}`;
-            if (/\[en\]|\(en\)|\(english\)|\benglish\b|\bingl[eé]s\b|\busa\b|\bunited states\b|\buk\b|\bbbc\b|\bcnn\b|\bfox news\b|\bmsnbc\b|\bcnbc\b|\babc news\b|\bcbs\b|\bnbc\b|\bespn usa\b|\bsky sports\b|\bitv\b|\bchannel 4\b|\bchannel 5 uk\b|\bnewsmax\b/i.test(combined)) {
-                return true;
+        function loadSelectedCountryPlaylist() {
+            const selKey = document.getElementById('iptvCountryPlaylistSelect')?.value || 'spa';
+            const url = COUNTRY_M3U_URLS[selKey] || COUNTRY_M3U_URLS.spa;
+            const countrySel = document.getElementById('selectChannelCountry');
+            if (countrySel && PAIS_LABELS[selKey]) {
+                countrySel.value = selKey;
             }
-            return false;
+            const ta = document.getElementById('iptvRawInput');
+            if (ta) ta.value = url;
+            extractM3uChannels();
         }
 
-        function parseExtM3u(text) {
-            const lines = String(text || '').split(/\r?\n/);
-            const out = [];
-            let curTitle = '';
-            let curGroup = 'TV en Vivo';
-            for (let i = 0; i < lines.length; i++) {
-                const l = lines[i].trim();
-                if (!l) continue;
-                if (l.startsWith('#EXTINF')) {
-                    const gMatch = l.match(/group-title="([^"]*)"/i);
-                    curGroup = gMatch && gMatch[1] ? gMatch[1].trim() : 'TV en Vivo';
-                    const comma = l.lastIndexOf(',');
-                    curTitle = comma >= 0 ? l.slice(comma + 1).trim() : 'Canal';
-                } else if (!l.startsWith('#') && /^https?:\/\//i.test(l)) {
-                    const finalTitle = curTitle || `Canal ${out.length + 1}`;
-                    if (!isEnglishChannel(finalTitle, curGroup)) {
-                        out.push({ title: finalTitle, group: curGroup, url: l, status: 'unknown' });
-                    }
-                    curTitle = '';
-                }
-            }
-            return out;
+        function setFormCategory(catKey) {
+            if (!PANEL_CATS[catKey]) return;
+            selectedCategory = catKey;
+            const catLabelEl = document.getElementById('currentSelectedCatLabel');
+            if (catLabelEl) catLabelEl.textContent = PANEL_CATS[catKey].label;
+
+            Object.keys(PANEL_CATS).forEach((key) => {
+                const btn = document.getElementById(`catBtn-${key}`);
+                if (!btn) return;
+                const base = 'py-2 px-2 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition';
+                btn.className = key === catKey
+                    ? `${base} ${PANEL_CATS[key].activeBtn} shadow-lg`
+                    : `${base} bg-slate-900 hover:bg-slate-800 text-slate-300`;
+            });
         }
 
-        async function loadPresetRepo(key, autoAddAll = false) {
-            const repoUrl = REPO_URLS[key];
-            if (!repoUrl) return;
-            const statusEl = document.getElementById('searchRepoStatus');
-            if (statusEl) statusEl.textContent = 'Cargando canales en español...';
+        function togglePanelFullscreen() {
+            if (!monitorContainer) return;
+            const icon = document.getElementById('panelFsIcon');
+            const isNative = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 
-            try {
-                const res = await fetch(repoUrl);
-                const text = await res.text();
-                let parsed = parseExtM3u(text);
-
-                if (key === 'novelas') {
-                    parsed = parsed.filter((ch) => /novela|tlnovelas|pasiones|drama|romance|las estrellas|telemundo|univision|canal rcn|caracol/i.test(`${ch.title} ${ch.group}`));
-                } else if (key === 'series' || key === 'movies' || key === 'sports' || key === 'music') {
-                    const spanishRes = await fetch(REPO_URLS.es);
-                    const spanishText = await spanishRes.text();
-                    const spanishSet = new Set(parseExtM3u(spanishText).map((c) => c.url));
-                    const onlySpanish = parsed.filter((c) => spanishSet.has(c.url));
-                    if (onlySpanish.length > 0) parsed = onlySpanish;
-                }
-
-                searchedChannels = parsed;
-                if (statusEl) statusEl.textContent = `Cargados (${searchedChannels.length}) • Solo Español`;
-                filterSearchedChannels();
-                if (autoAddAll && searchedChannels.length > 0) {
-                    const existingUrls = new Set(myPlaylist.map((c) => c.url));
-                    let added = 0;
-                    searchedChannels.forEach((ch) => {
-                        if (!existingUrls.has(ch.url)) {
-                            myPlaylist.push({ title: ch.title, group: ch.group || 'TV en Vivo', url: ch.url });
-                            existingUrls.add(ch.url);
-                            added++;
-                        }
+            if (!isNative && !isPanelFs) {
+                if (monitorContainer.requestFullscreen) {
+                    monitorContainer.requestFullscreen().catch(() => {
+                        isPanelFs = true;
+                        monitorContainer.classList.add('tv-expanded-fs');
                     });
-                    saveAndRenderPlaylist();
-                    showToast(`${added} canales en español agregados a DNPlus IPTV`);
+                } else {
+                    isPanelFs = true;
+                    monitorContainer.classList.add('tv-expanded-fs');
                 }
-            } catch (e) {
-                if (statusEl) statusEl.textContent = 'Error al conectar con el repositorio';
+                if (icon) icon.className = 'fa-solid fa-compress';
+            } else {
+                if (isNative && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                isPanelFs = false;
+                monitorContainer.classList.remove('tv-expanded-fs');
+                if (icon) icon.className = 'fa-solid fa-expand';
             }
         }
 
-        function addAllSpanishChannels() {
-            if (!searchedChannels.length) {
-                loadPresetRepo('es', true);
+        async function playPreviewAt(idx) {
+            if (!channels.length) return;
+            activePreviewIndex = ((idx % channels.length) + channels.length) % channels.length;
+            const item = channels[activePreviewIndex];
+            const titleEl = document.getElementById('previewTitle');
+            if (titleEl) titleEl.textContent = item.title;
+
+            if (previewHls) {
+                try { previewHls.destroy(); } catch (e) {}
+                previewHls = null;
+            }
+            if (previewMpegts) {
+                try {
+                    previewMpegts.pause();
+                    previewMpegts.unload();
+                    previewMpegts.detachMediaElement();
+                    previewMpegts.destroy();
+                } catch (e) {}
+                previewMpegts = null;
+            }
+
+            const cleanUrl = String(item.url || '').trim();
+            const isHls = /\.m3u8(\?|$)/i.test(cleanUrl) || /\/hls(?:\/|\?)|playlist\.m3u8|chunklist|[?&]type=hls\b/i.test(cleanUrl);
+            const isTs = !isHls && (/\.ts(\?|$)/i.test(cleanUrl) || /\/live\/.*\/\d+$/i.test(cleanUrl));
+            const isVideoFile = /\.(mp4|mpg|mpeg|webm|ogg|m4v|mov)(\?|$)/i.test(cleanUrl);
+
+            if (!isTs && !isHls && !isVideoFile) {
+                if (previewVideo) {
+                    previewVideo.pause();
+                    previewVideo.removeAttribute('src');
+                    previewVideo.classList.add('hidden');
+                }
+                if (previewWebFrame) {
+                    const ytMatch = cleanUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{6,})/);
+                    previewWebFrame.src = ytMatch ? `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` : cleanUrl;
+                    previewWebFrame.classList.remove('hidden');
+                }
+                renderSavedChannelsList();
                 return;
             }
-            const existingUrls = new Set(myPlaylist.map((c) => c.url));
-            let added = 0;
-            searchedChannels.forEach((ch) => {
-                if (!existingUrls.has(ch.url)) {
-                    myPlaylist.push({ title: ch.title, group: ch.group || 'TV en Vivo', url: ch.url });
-                    existingUrls.add(ch.url);
-                    added++;
+
+            if (previewWebFrame) {
+                previewWebFrame.src = 'about:blank';
+                previewWebFrame.classList.add('hidden');
+            }
+
+            if (previewVideo) {
+                previewVideo.classList.remove('hidden');
+                previewVideo.pause();
+                previewVideo.removeAttribute('src');
+                previewVideo.load();
+
+                if (isTs && typeof mpegts !== 'undefined' && mpegts.getFeatureList().mseLivePlayback) {
+                    previewMpegts = mpegts.createPlayer({
+                        type: 'mpegts',
+                        isLive: true,
+                        url: cleanUrl
+                    }, {
+                        enableWorker: false,
+                        enableStashBuffer: false,
+                        stashInitialSize: 128,
+                        liveBufferLatencyChasing: true
+                    });
+                    previewMpegts.attachMediaElement(previewVideo);
+                    previewMpegts.load();
+                    previewVideo.play().catch(() => {});
+                } else if (isHls && typeof Hls !== 'undefined' && Hls.isSupported()) {
+                    previewHls = new Hls({ enableWorker: false });
+                    previewHls.loadSource(cleanUrl);
+                    previewHls.attachMedia(previewVideo);
+                    previewHls.on(Hls.Events.MANIFEST_PARSED, () => {
+                        previewVideo.play().catch(() => {});
+                    });
+                } else {
+                    previewVideo.src = cleanUrl;
+                    previewVideo.load();
+                    previewVideo.play().catch(() => {});
                 }
-            });
-            saveAndRenderPlaylist();
-            showToast(`${added} canales agregados a tu lista DNPlus IPTV`);
+            }
+
+            renderSavedChannelsList();
         }
 
-        function filterSearchedChannels() {
-            const q = String(document.getElementById('searchM3u8Input')?.value || '').toLowerCase().trim();
-            const listEl = document.getElementById('searchResultsList');
-            const countEl = document.getElementById('searchFoundCount');
-            if (!listEl) return;
+        function renderSavedChannelsList() {
+            const container = document.getElementById('savedChannelsList');
+            const countText = document.getElementById('savedCountText');
+            if (countText) countText.textContent = String(channels.length);
+            if (!container) return;
 
-            const filtered = searchedChannels.filter((c) => !q || c.title.toLowerCase().includes(q) || c.group.toLowerCase().includes(q));
-            if (countEl) countEl.textContent = `${filtered.length} canales`;
+            if (!channels.length) {
+                container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No hay canales o películas guardados todavía.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            channels.forEach((ch, idx) => {
+                const meta = PANEL_CATS[ch.category] || PANEL_CATS.tv;
+                const isSelected = idx === activePreviewIndex;
+                const row = document.createElement('div');
+                row.className = `p-2 rounded-xl border flex items-center justify-between gap-2 ${
+                    isSelected ? 'bg-sky-600/20 border-sky-400' : 'bg-slate-950/80 border-slate-800'
+                }`;
+                row.innerHTML = `
+                    <button type="button" onclick="playPreviewAt(${idx})" class="min-w-0 flex-1 text-left flex items-center gap-2 cursor-pointer">
+                        <span class="px-1.5 py-0.5 rounded ${meta.badge} text-white text-[9px] font-black uppercase shrink-0">${meta.label}</span>
+                        <span class="text-xs font-bold text-white truncate">${ch.title}</span>
+                    </button>
+                    <button type="button" onclick="deleteSavedChannel(${idx})" class="w-7 h-7 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition" title="Borrar">
+                        <i class="fa-solid fa-trash text-[11px]"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function addSingleChannel(ev) {
+            ev.preventDefault();
+            const titleEl = document.getElementById('inputChannelTitle');
+            const urlEl = document.getElementById('inputChannelUrl');
+            const paisSel = document.getElementById('selectChannelCountry');
+            const title = String(titleEl?.value || '').trim();
+            const rawInputUrl = String(urlEl?.value || '').trim();
+            const paisKey = paisSel?.value || 'py';
+            if (!title || !rawInputUrl) return;
+
+            const nuevo = normalizarCanal({
+                title,
+                url: rawInputUrl,
+                category: selectedCategory,
+                paisKey,
+                paisNombre: PAIS_LABELS[paisKey] || 'Otro'
+            });
+            channels.unshift(nuevo);
+            saveChannels();
+            if (titleEl) titleEl.value = '';
+            if (urlEl) urlEl.value = '';
+            playPreviewAt(0);
+            emitMqttState(true);
+            showPanelNotice('Enviado directo a DNPlus TV', 2200);
+        }
+
+        function deleteSavedChannel(idx) {
+            channels.splice(idx, 1);
+            saveChannels();
+            if (activePreviewIndex >= channels.length) activePreviewIndex = Math.max(0, channels.length - 1);
+            renderSavedChannelsList();
+            emitMqttState(false);
+        }
+
+        function clearAllSavedChannels() {
+            channels = [];
+            activePreviewIndex = 0;
+            saveChannels();
+            if (previewVideo) {
+                previewVideo.pause();
+                previewVideo.removeAttribute('src');
+            }
+            if (previewWebFrame) {
+                previewWebFrame.src = 'about:blank';
+                previewWebFrame.classList.add('hidden');
+            }
+            document.getElementById('previewTitle').textContent = 'Sin canal seleccionado';
+            renderSavedChannelsList();
+            emitMqttState(false);
+            showPanelNotice('Lista vaciada', 2000);
+        }
+
+        function bulkReplaceChannelUrls() {
+            const oldPart = String(document.getElementById('bulkOldUrlInput')?.value || '').trim();
+            const newPart = String(document.getElementById('bulkNewUrlInput')?.value || '').trim();
+            if (!oldPart || !newPart || !channels.length) {
+                showPanelNotice('Completa ambas URLs y ten canales guardados', 2400);
+                return;
+            }
+            let updatedCount = 0;
+            channels = channels.map((ch) => {
+                if (ch.url.includes(oldPart)) {
+                    updatedCount++;
+                    return { ...ch, url: ch.url.split(oldPart).join(newPart) };
+                }
+                return ch;
+            });
+            if (!updatedCount) {
+                showPanelNotice('Ningún canal coincidió con esa URL actual', 2500);
+                return;
+            }
+            saveChannels();
+            renderSavedChannelsList();
+            playPreviewAt(activePreviewIndex);
+            emitMqttState(true);
+            showPanelNotice(`Listo: ${updatedCount} actualizados y enviados`, 2800);
+        }
+
+        function downloadSavedAsM3u() {
+            if (!channels.length) {
+                showPanelNotice('Agrega al menos un canal para descargar .M3U', 2200);
+                return;
+            }
+            const lines = ['#EXTM3U'];
+            channels.forEach((ch) => {
+                const meta = PANEL_CATS[ch.category] || PANEL_CATS.tv;
+                const safeTitle = String(ch.title || 'Canal 5').replace(/[\r\n,]+/g, ' ').trim();
+                lines.push(`#EXTINF:-1 tvg-name="${safeTitle}" group-title="${meta.label}",${safeTitle}`);
+                lines.push(ch.url);
+            });
+            const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' });
+            const downloadUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = 'dnplus-canal5.m3u';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
+            showPanelNotice('Listo: dnplus-canal5.m3u descargado', 2400);
+        }
+
+        function parseM3uText(rawText) {
+            const lines = String(rawText || '').split(/\r?\n/);
+            const items = [];
+            let pendingTitle = '';
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                if (line.startsWith('#EXTINF')) {
+                    const commaIdx = line.lastIndexOf(',');
+                    pendingTitle = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : '';
+                } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
+                    items.push({
+                        title: pendingTitle || `Canal ${items.length + 1}`,
+                        url: line
+                    });
+                    pendingTitle = '';
+                }
+            }
+            return items;
+        }
+
+        async function resolveM3uInput() {
+            const raw = String(document.getElementById('iptvRawInput')?.value || '').trim();
+            if (!raw) {
+                return parseM3uText(BUILT_IN_M3U_LIST);
+            }
+            if (raw.includes('#EXTINF') || raw.includes('#EXTM3U')) {
+                return parseM3uText(raw);
+            }
+            if (/^https?:\/\//i.test(raw)) {
+                showPanelNotice('Cargando lista M3U...', 0);
+                try {
+                    const res = await fetch(raw, { cache: 'no-store' });
+                    if (res.ok) {
+                        const txt = await res.text();
+                        const parsed = parseM3uText(txt);
+                        if (parsed.length) return parsed;
+                    }
+                } catch (e) {}
+                return parseM3uText(BUILT_IN_M3U_LIST);
+            }
+            return [];
+        }
+
+        async function extractM3uChannels() {
+            const items = await resolveM3uInput();
+            if (!items.length) {
+                showPanelNotice('No se encontraron canales en la entrada', 2200);
+                return;
+            }
+            extractedItems = items;
+            const box = document.getElementById('m3uExtractorBox');
+            const totalEl = document.getElementById('extractedTotalCount');
+            if (totalEl) totalEl.textContent = String(items.length);
+            if (box) box.classList.remove('hidden');
+            renderExtractedM3uList();
+            showPanelNotice(`${items.length} elementos listos para elegir`, 2000);
+        }
+
+        function handleM3uFileUpload(ev) {
+            const file = ev.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const ta = document.getElementById('iptvRawInput');
+                if (ta) ta.value = String(reader.result || '');
+                extractM3uChannels();
+            };
+            reader.readAsText(file);
+        }
+
+        function closeExtractorBox() {
+            const box = document.getElementById('m3uExtractorBox');
+            if (box) box.classList.add('hidden');
+        }
+
+        function renderExtractedM3uList() {
+            const listEl = document.getElementById('extractedM3uList');
+            const query = String(document.getElementById('m3uSearchInput')?.value || '').toLowerCase();
+            const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
+            if (!listEl) return;
             listEl.innerHTML = '';
 
-            filtered.slice(0, 80).forEach((ch) => {
-                const statusBadge = ch.status === 'online'
-                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black">ESTABLE</span>'
-                    : ch.status === 'offline'
-                        ? '<span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 text-[9px] font-black">CAÍDO</span>'
-                        : '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[9px] font-bold">M3U8</span>';
-
-                const row = document.createElement('div');
-                row.className = 'p-2.5 rounded-2xl bg-[#120f22] border border-purple-500/20 flex flex-col gap-1.5';
-                row.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold text-white truncate">${ch.title}</span>
-                        ${statusBadge}
-                    </div>
-                    <p class="text-[10px] font-mono text-slate-400 truncate">${ch.url}</p>
-                    <div class="grid grid-cols-2 gap-1.5 pt-0.5">
-                        <button type="button" class="btn-test py-1.5 px-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/25 text-purple-200 text-[10px] font-bold cursor-pointer transition">
-                            <i class="fa-solid fa-play mr-1"></i>Probar
+            extractedItems
+                .filter((item) => !query || item.title.toLowerCase().includes(query))
+                .slice(0, 150)
+                .forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2';
+                    row.innerHTML = `
+                        <span class="text-xs text-slate-200 font-semibold truncate">${item.title}</span>
+                        <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black shrink-0 cursor-pointer">
+                            + Enviar
                         </button>
-                        <button type="button" class="btn-add neon-cta-btn py-1.5 px-2 rounded-xl text-white text-[10px] font-black cursor-pointer transition">
-                            <i class="fa-solid fa-plus mr-1"></i>Agregar
-                        </button>
-                    </div>
-                `;
-                row.querySelector('.btn-test').onclick = () => testStreamInMonitor(ch);
-                row.querySelector('.btn-add').onclick = () => {
-                    myPlaylist.unshift({ title: ch.title, group: ch.group || 'TV en Vivo', url: ch.url });
-                    saveAndRenderPlaylist();
-                    const codeBox = document.getElementById('extm3uCodeBox');
-                    if (codeBox) codeBox.scrollTop = 0;
-                    showToast(`Agregado (${myPlaylist.length}): ${ch.title}`);
-                };
-                listEl.appendChild(row);
-            });
+                    `;
+                    row.querySelector('button').onclick = () => {
+                        const nuevo = normalizarCanal({
+                            title: item.title,
+                            url: item.url,
+                            category: selectedCategory,
+                            paisKey,
+                            paisNombre: PAIS_LABELS[paisKey] || 'Otro'
+                        });
+                        channels.unshift(nuevo);
+                        saveChannels();
+                        renderSavedChannelsList();
+                        playPreviewAt(0);
+                        emitMqttState(true);
+                        showPanelNotice(`Enviado: ${nuevo.title}`, 1800);
+                    };
+                    listEl.appendChild(row);
+                });
         }
 
-        function testStreamInMonitor(ch) {
-            const video = document.getElementById('studioTestVideo');
-            const badge = document.getElementById('testerStatusBadge');
-            const nameEl = document.getElementById('testerChannelName');
-            if (!video) return;
-
-            if (nameEl) nameEl.textContent = `Probando: ${ch.title}`;
-            if (badge) {
-                badge.textContent = 'Conectando...';
-                badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 font-bold';
-            }
-
-            if (testHls) {
-                try { testHls.destroy(); } catch (e) {}
-                testHls = null;
-            }
-
-            if (typeof Hls !== 'undefined' && Hls.isSupported() && /\.m3u8/i.test(ch.url)) {
-                testHls = new Hls({ enableWorker: false });
-                testHls.loadSource(ch.url);
-                testHls.attachMedia(video);
-                testHls.on(Hls.Events.MANIFEST_PARSED, () => {
-                    ch.status = 'online';
-                    if (badge) {
-                        badge.textContent = '● ESTABLE (ONLINE)';
-                        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-black';
-                    }
-                    filterSearchedChannels();
-                    video.play().catch(() => {});
-                });
-                testHls.on(Hls.Events.ERROR, (_, data) => {
-                    if (data && data.fatal) {
-                        ch.status = 'offline';
-                        if (badge) {
-                            badge.textContent = 'SIN SEÑAL';
-                            badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 font-black';
-                        }
-                        filterSearchedChannels();
-                    }
-                });
-            } else {
-                video.src = ch.url;
-                video.play().catch(() => {});
-            }
-        }
-
-        async function verifyVisibleStreams() {
-            const q = String(document.getElementById('searchM3u8Input')?.value || '').toLowerCase().trim();
-            const targets = searchedChannels.filter((c) => !q || c.title.toLowerCase().includes(q)).slice(0, 12);
-            showToast(`Verificando ${targets.length} enlaces...`);
-            await Promise.all(targets.map(async (ch) => {
-                try {
-                    const ctrl = new AbortController();
-                    const t = setTimeout(() => ctrl.abort(), 4500);
-                    const res = await fetch(ch.url, { signal: ctrl.signal });
-                    clearTimeout(t);
-                    ch.status = res.ok ? 'online' : 'offline';
-                } catch (e) {
-                    ch.status = 'offline';
-                }
+        async function importAllIptvChannels() {
+            const items = await resolveM3uInput();
+            if (!items.length) return;
+            const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
+            const mapped = items.map((it) => normalizarCanal({
+                title: it.title,
+                url: it.url,
+                category: selectedCategory,
+                paisKey,
+                paisNombre: PAIS_LABELS[paisKey] || 'Otro'
             }));
-            filterSearchedChannels();
-            showToast('Verificación terminada');
+            channels = [...mapped, ...channels];
+            saveChannels();
+            renderSavedChannelsList();
+            playPreviewAt(0);
+            emitMqttState(true);
+            showPanelNotice(`${mapped.length} enviados a DNPlus TV`, 2200);
         }
 
-        function buildUniversalExtM3uString() {
-            const lines = ['#EXTM3U x-tvg-url=""'];
-            myPlaylist.forEach((ch, index) => {
-                const safeTitle = String(ch.title || `Canal ${index + 1}`).replace(/[\r\n,]+/g, ' ').trim();
-                const safeGroup = String(ch.group || 'TV en Vivo').replace(/["\r\n]+/g, ' ').trim();
-                const tvgId = safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-                lines.push(`#EXTINF:-1 tvg-id="${tvgId}" tvg-name="${safeTitle}" tvg-logo="https://i.postimg.cc/LXRZWmVc/Picsart-26-11-16-18-48-31-391.jpg" group-title="${safeGroup}",${safeTitle}`);
-                lines.push(String(ch.url || '').trim());
+        function emitMqttState(forceAlert = false) {
+            const activeItem = channels[activePreviewIndex] || channels[0] || null;
+            const payloadObj = {
+                url: activeItem ? activeItem.url : '',
+                title: activeItem ? activeItem.title : 'Canal 5',
+                channels,
+                timestamp: Date.now()
+            };
+            const payload = JSON.stringify(payloadObj);
+            try { localStorage.setItem('dnplus_live_signal', payload); } catch (e) {}
+
+            mqttClients.forEach((c) => {
+                if (c && c.connected) {
+                    MQTT_TOPICS.forEach((t) => c.publish(t, payload, { retain: true }));
+                }
             });
-            return lines.join('\r\n') + '\r\n';
-        }
-
-        function saveAndRenderPlaylist() {
-            try { localStorage.setItem(STUDIO_LIST_KEY, JSON.stringify(myPlaylist)); } catch (e) {}
-            const countEl = document.getElementById('headerChannelCount');
-            if (countEl) countEl.textContent = String(myPlaylist.length);
-
-            const box = document.getElementById('extm3uCodeBox');
-            if (box) {
-                box.value = buildUniversalExtM3uString();
+            if (forceAlert) {
+                showPanelNotice('Señal enviada a todos los espectadores', 2000);
             }
         }
 
-        function addManualM3u8(ev) {
-            ev.preventDefault();
-            const name = document.getElementById('manualName')?.value.trim();
-            const group = document.getElementById('manualGroup')?.value || 'TV en Vivo';
-            const url = document.getElementById('manualUrl')?.value.trim();
-            if (!name || !url) return;
-            myPlaylist.unshift({ title: name, group, url });
-            document.getElementById('manualName').value = '';
-            document.getElementById('manualUrl').value = '';
-            saveAndRenderPlaylist();
-            showToast(`Canal "${name}" agregado al #EXTM3U`);
-        }
-
-        function syncFromTextarea() {
-            const raw = document.getElementById('extm3uCodeBox')?.value || '';
-            const parsed = parseExtM3u(raw);
-            if (parsed.length > 0) {
-                myPlaylist = parsed.map((p) => ({ title: p.title, group: p.group, url: p.url }));
-                saveAndRenderPlaylist();
-                showToast(`${myPlaylist.length} canales sincronizados`);
-            }
-        }
-
-        function copyRawM3uText() {
-            const raw = document.getElementById('extm3uCodeBox')?.value || '';
-            if (!raw) return;
-            copyToClipboardSafe(raw);
-            showToast('Código #EXTM3U copiado listo para Pastebin / GitHub');
-        }
-
-        function clearStudioPlaylist() {
-            myPlaylist = [];
-            saveAndRenderPlaylist();
-            showToast('Lista limpia: ya puedes agregar canales uno a uno');
-        }
-
-        function triggerM3uDownload(content, filename) {
-            const cleanContent = content.endsWith('\r\n') ? content : content + '\r\n';
-            const isInAppWebView = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|wv\)/i.test(navigator.userAgent || '');
-
-            try {
-                const blob = new Blob([cleanContent], { type: 'application/octet-stream' });
-                const objectUrl = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = objectUrl;
-                a.download = filename;
-                a.style.display = 'none';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
-            } catch (e) {
-                const dataUrl = 'data:application/octet-stream;charset=utf-8,' + encodeURIComponent(cleanContent);
-                const a = document.createElement('a');
-                a.href = dataUrl;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-
-            if (isInAppWebView) {
-                showToast('Si estás en Facebook/WhatsApp, toca ⋮ arriba y elige "Abrir en Chrome" para guardar en Descargas');
-            }
-        }
-
-        function downloadAccountM3uFile() {
-            const rawUser = document.getElementById('accUser')?.value.trim() || 'dn5';
-            const safeUser = rawUser.replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
-            const raw = document.getElementById('extm3uCodeBox')?.value || buildUniversalExtM3uString();
-            const fileName = `${safeUser}.m3u`;
-            triggerM3uDownload(raw, fileName);
-            showToast(`Archivo ${fileName} descargado`);
-        }
-
-        function downloadM3uFile() {
-            const raw = document.getElementById('extm3uCodeBox')?.value || buildUniversalExtM3uString();
-            triggerM3uDownload(raw, 'dnplus-lista-estable.m3u');
-            showToast('Archivo dnplus-lista-estable.m3u descargado');
-        }
-
-        function openRawM3uView() {
-            const raw = document.getElementById('extm3uCodeBox')?.value || buildUniversalExtM3uString();
-            const cleanContent = raw.endsWith('\r\n') ? raw : raw + '\r\n';
-            const blob = new Blob([cleanContent], { type: 'text/plain;charset=utf-8' });
-            const rawBlobUrl = URL.createObjectURL(blob);
-            window.open(rawBlobUrl, '_blank');
-        }
-
-        async function handleDirectM3uQueryMode() {
-            const params = new URLSearchParams(window.location.search);
-            let shortCodeParam = (params.get('c') || params.get('id') || params.get('ch') || '').replace(/\.m3u8$/i, '').trim();
-
-            if (!shortCodeParam) {
-                const cleanPath = (window.location.pathname || '').replace(/\/+$/, '');
-                const pathMatch = cleanPath.match(/\/([a-zA-Z0-9_-]+)$/);
-                if (pathMatch && pathMatch[1] && !/^(?:index\.html|404\.html|C5|megapro-336|transmisor|transmisor\.html|panel|panel\.html|tv|tv\.html)$/i.test(pathMatch[1])) {
-                    shortCodeParam = pathMatch[1].replace(/\.m3u8$/i, '').trim();
-                }
-            }
-
-            if (shortCodeParam) {
-                let targetUrl = shortCodeMap[shortCodeParam];
-                if (!targetUrl) {
-                    const pathname = window.location.pathname || '/';
-                    const repoMatch = pathname.match(/^(\/[^/]+\/)/);
-                    const repoBase = repoMatch ? repoMatch[1] : './';
-                    const tvJsonSources = [
-                        `${repoBase}tv.json?t=${Date.now()}`,
-                        `./tv.json?t=${Date.now()}`,
-                        `https://dnplustv.github.io/megapro-336/tv.json?t=${Date.now()}`
-                    ];
-
-                    for (let i = 0; i < tvJsonSources.length; i++) {
-                        try {
-                            const res = await fetch(tvJsonSources[i], { cache: 'no-store' });
-                            if (res.ok) {
-                                const remoteMap = await res.json();
-                                if (remoteMap && remoteMap[shortCodeParam]) {
-                                    targetUrl = String(remoteMap[shortCodeParam]).trim();
-                                    shortCodeMap[shortCodeParam] = targetUrl;
-                                    saveShortState();
-                                    break;
-                                }
-                            }
-                        } catch (e) {}
-                    }
-                }
-                if (targetUrl && /^https?:\/\//i.test(targetUrl)) {
-                    // Si se solicita formato ?raw=1, entrega manifiesto #EXTM3U limpio
-                    if (params.get('raw') === '1') {
-                        const manifest = buildExoPlayerHlsWrapper(targetUrl);
-                        document.open('text/plain', 'replace');
-                        document.write(manifest);
-                        document.close();
-                        return;
-                    }
-
-                    // Redirigir directo al stream real sin quedarse en una página intermedia
-                    const forceStudio = params.get('studio') === '1';
-                    if (!forceStudio) {
-                        window.location.replace(targetUrl);
-                        return;
-                    }
-
-                    const inBox = document.getElementById('base64InputBox');
-                    const codeBox = document.getElementById('shortCodeOutputBox');
-                    if (inBox) inBox.value = targetUrl;
-                    if (codeBox) codeBox.value = shortCodeParam;
-                    refreshShortNumericUrl();
-
-                    testStreamInMonitor({ title: `Canal ${shortCodeParam} DNPlus`, url: targetUrl, status: 'unknown' });
-                    return;
-                }
-            }
-
-            const reqUser = params.get('username') || params.get('user');
-            const reqPass = params.get('password') || params.get('pass');
-            const reqType = params.get('type');
-            const isRawMode = params.get('raw') === '1';
-            if (!reqUser && !reqPass && reqType !== 'm3u_plus' && !isRawMode) return;
-
-            const validAcc = savedAccounts.find((a) => a.user === reqUser && a.pass === reqPass);
-            const expParam = params.get('exp') || (validAcc ? validAcc.exp : 'never');
-            if (expParam === 'expired') return;
-
-            const rawM3u = buildUniversalExtM3uString();
-            if (isRawMode) {
-                document.open('text/plain', 'replace');
-                document.write(rawM3u);
-                document.close();
-                return;
-            }
-            const safeName = (reqUser || 'dn5').replace(/[^a-zA-Z0-9_-]/g, '_');
-            triggerM3uDownload(rawM3u, `${safeName}.m3u`);
+        function initPanelMqtt() {
+            if (typeof mqtt === 'undefined') return;
+            const statusEl = document.getElementById('mqttPanelStatus');
+            MQTT_BROKERS.forEach((brokerUrl) => {
+                try {
+                    const client = mqtt.connect(brokerUrl, {
+                        clientId: 'dnplus_panel_' + Math.random().toString(16).slice(2, 10),
+                        clean: true,
+                        connectTimeout: 8000,
+                        reconnectPeriod: 4000
+                    });
+                    client.on('connect', () => {
+                        if (statusEl) {
+                            statusEl.textContent = 'Conectado en Vivo • Listo para Emitir';
+                            statusEl.className = 'text-[11px] text-emerald-400 font-semibold truncate';
+                        }
+                        client.subscribe('dnplus/canal5/sync_request');
+                    });
+                    client.on('message', (topic) => {
+                        if (topic === 'dnplus/canal5/sync_request' && channels.length > 0) {
+                            emitMqttState(false);
+                        }
+                    });
+                    mqttClients.push(client);
+                } catch (e) {}
+            });
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            try {
-                const savedList = JSON.parse(localStorage.getItem(STUDIO_LIST_KEY) || 'null');
-                if (Array.isArray(savedList) && savedList.length > 0) myPlaylist = savedList;
-                const savedAcc = JSON.parse(localStorage.getItem(STUDIO_ACCOUNTS_KEY) || 'null');
-                if (Array.isArray(savedAcc)) savedAccounts = savedAcc;
-                const savedMap = JSON.parse(localStorage.getItem(STUDIO_SHORT_MAP_KEY) || 'null');
-                if (savedMap && typeof savedMap === 'object') shortCodeMap = savedMap;
-
-                const savedGhToken = localStorage.getItem(STUDIO_GH_TOKEN_KEY);
-                if (savedGhToken && document.getElementById('githubTokenInput')) {
-                    document.getElementById('githubTokenInput').value = savedGhToken;
-                }
-
-                const savedLinkCfg = JSON.parse(localStorage.getItem(STUDIO_LINK_CONFIG_KEY) || 'null');
-                if (savedLinkCfg && typeof savedLinkCfg === 'object') {
-                    const migrateOldDomain = (str) => String(str || '').replace(/https?:\/\/(?:dn5\.github\.io\/tv|tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
-                    if (savedLinkCfg.user && document.getElementById('accUser')) document.getElementById('accUser').value = savedLinkCfg.user;
-                    if (savedLinkCfg.pass && document.getElementById('accPass')) document.getElementById('accPass').value = savedLinkCfg.pass;
-                    if (savedLinkCfg.exp && document.getElementById('accExpiry')) document.getElementById('accExpiry').value = savedLinkCfg.exp;
-                    if (savedLinkCfg.maxConn && document.getElementById('accMaxConn')) document.getElementById('accMaxConn').value = savedLinkCfg.maxConn;
-                    if (savedLinkCfg.baseUrl && document.getElementById('accBaseUrl')) document.getElementById('accBaseUrl').value = migrateOldDomain(savedLinkCfg.baseUrl);
-                    updateAccountLink(savedLinkCfg.generatedUrl ? migrateOldDomain(savedLinkCfg.generatedUrl) : null);
-                } else {
-                    updateAccountLink();
-                }
-
-                const savedShort = JSON.parse(localStorage.getItem(STUDIO_SHORT_CURRENT_KEY) || 'null');
-                if (savedShort && typeof savedShort === 'object') {
-                    const migrateOldDomain = (str) => String(str || '').replace(/https?:\/\/(?:dn5\.github\.io\/tv|tutv-xd\.github\.io\/DNPlus-iptv-m3u4|dnplustv\.github\.io\/C5)\/?/gi, 'https://dnplustv.github.io/megapro-336/');
-                    if (savedShort.rawInput && document.getElementById('base64InputBox')) document.getElementById('base64InputBox').value = savedShort.rawInput;
-                    if (savedShort.shortCode && document.getElementById('shortCodeOutputBox')) document.getElementById('shortCodeOutputBox').value = savedShort.shortCode;
-                    if (savedShort.formattedShortUrl && document.getElementById('generatedShortM3u8Url')) {
-                        document.getElementById('generatedShortM3u8Url').value = migrateOldDomain(savedShort.formattedShortUrl);
-                        saveShortState();
-                    }
-                }
-            } catch (e) {
-                updateAccountLink();
+            loadChannels();
+            setFormCategory('tv');
+            renderReadySpanishMediaList();
+            renderSavedChannelsList();
+            if (channels.length > 0) {
+                playPreviewAt(0);
             }
-
-            const genInput = document.getElementById('generatedM3uUrl');
-            if (genInput) {
-                genInput.addEventListener('input', () => {
-                    updateAccountLink(genInput.value);
-                });
-            }
-
-            const genShortUrlInput = document.getElementById('generatedShortM3u8Url');
-            if (genShortUrlInput) {
-                genShortUrlInput.addEventListener('input', () => {
-                    saveShortState();
-                });
-            }
-
-            renderSavedAccounts();
-            saveAndRenderPlaylist();
-            handleDirectM3uQueryMode();
-            loadPresetRepo('es', false);
+            initPanelMqtt();
         });
     </script>
 </body>
