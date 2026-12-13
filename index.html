@@ -4,17 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Canal 5 DNPlus TV • Panel de Emisión</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <!-- HLS.js para reproducción .m3u8 -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+    <!-- mpegts.js para enlaces IPTV .ts -->
     <script src="https://cdn.jsdelivr.net/npm/mpegts.js@latest/dist/mpegts.min.js"></script>
+    <!-- MQTT.js para sincronización en tiempo real con espectadores -->
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background-color: #030712;
             color: #f8fafc;
+            padding-bottom: 84px;
         }
         .custom-scroll::-webkit-scrollbar {
             width: 6px;
@@ -27,21 +34,155 @@
             background: rgba(56, 189, 248, 0.35);
             border-radius: 9999px;
         }
-        #monitorContainer.tv-expanded-fs {
+        .neon-cta-btn {
+            background: linear-gradient(90deg, #9333ea 0%, #c026d3 50%, #ec4899 100%);
+            box-shadow: 0 10px 28px rgba(217, 70, 239, 0.35);
+        }
+        .neon-cta-btn:hover {
+            background: linear-gradient(90deg, #a855f7 0%, #d946ef 50%, #f43f5e 100%);
+            box-shadow: 0 12px 34px rgba(236, 72, 153, 0.48);
+        }
+        /* Reproductor importado desde Panel_dnplus_Tv.html */
+        .dn-stage-wrap {
+            position: sticky;
+            top: 68px;
+            z-index: 22;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #091224;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            box-shadow: 0 14px 34px rgba(2, 6, 23, 0.85);
+        }
+        .dn-stage-wrap.tv-expanded-fs {
             position: fixed !important;
             inset: 0 !important;
+            top: 0 !important;
             width: 100vw !important;
             height: 100vh !important;
-            aspect-ratio: auto !important;
             border-radius: 0 !important;
             border: none !important;
             z-index: 9999 !important;
-            background-color: #000000 !important;
+            background: #000000 !important;
+        }
+        .dn-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #091224;
+            overflow: hidden;
+        }
+        .dn-stage-wrap.tv-expanded-fs .dn-stage {
+            width: 100vw;
+            height: 100vh;
+            aspect-ratio: auto;
+        }
+        .dn-embed-crop {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            background: #091224;
+        }
+        .dn-embed-crop iframe {
+            position: absolute;
+            top: -66px;
+            left: 0;
+            width: 100%;
+            height: calc(100% + 132px);
+            border: 0;
+            display: block;
+            background: transparent;
+        }
+        .dn-native-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000000;
+            display: none;
+            z-index: 12;
+        }
+        .dn-native-video.active { display: block; }
+        .dn-touch-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 14;
+            background: transparent;
+        }
+        .dn-custom-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #081226;
+            border-top: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 9px 14px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 40;
+        }
+        .dn-bar-row-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .dn-bar-left-group,
+        .dn-bar-right-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .dn-ctrl-btn {
+            background: rgba(15, 23, 42, 0.9);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 8px;
+            padding: 5px 9px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .dn-now-label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #38bdf8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+        }
+        .dn-watching-pill {
+            display: inline-flex;
+            flex-direction: column;
+            padding: 3px 9px;
+            border-radius: 9px;
+            background: rgba(2, 132, 199, 0.18);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            line-height: 1.1;
+        }
+        .dn-watching-pill small {
+            font-size: 0.55rem;
+            font-weight: 800;
+            color: #38bdf8;
+            text-transform: uppercase;
+        }
+        .dn-watching-pill strong {
+            font-size: 0.74rem;
+            font-weight: 900;
+            color: #ffffff;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-[#030712] text-slate-100 overflow-x-hidden selection:bg-sky-500 selection:text-white">
 
+    <!-- Cabecera del Panel -->
     <header class="sticky top-0 z-30 bg-[#07122b]/95 backdrop-blur-md border-b border-blue-900/70">
         <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -65,13 +206,13 @@
 
             <div class="flex items-center gap-2">
                 <a
-                    href="https://dnplustv.github.io/C5/"
+                    href="https://dnplustv.github.io/megapro-336/"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="px-2.5 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600 border border-purple-400/40 text-purple-200 hover:text-white text-xs font-extrabold flex items-center gap-1 transition"
                 >
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Studio C5</span>
+                    <span>Studio IPTV</span>
                 </a>
                 <span id="viewerCountBadge" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
@@ -81,45 +222,40 @@
         </div>
     </header>
 
+    <!-- Contenido Principal del Panel -->
     <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
+        <!-- Columna Izquierda: Reproductor de Panel_dnplus_Tv.html + Canales Guardados -->
         <section class="lg:col-span-6 flex flex-col gap-3">
-            <div id="monitorContainer" class="relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-sky-500/40 shadow-2xl flex items-center justify-center">
-                <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-slate-950/85 px-2.5 py-1 rounded-xl border border-white/10 pointer-events-none">
-                    <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-                    <span class="text-[10px] font-black text-white uppercase">MONITOR EMISOR</span>
+            <div id="monitorContainer" class="dn-stage-wrap">
+                <div class="dn-stage" id="playerStage">
+                    <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-slate-950/85 px-2.5 py-1 rounded-xl border border-white/10 pointer-events-none">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                        <span class="text-[10px] font-black text-white uppercase">MONITOR EMISOR</span>
+                    </div>
+
+                    <div id="panelNotice" class="hidden absolute top-3 right-3 z-20 bg-slate-950/90 border border-sky-500/40 text-sky-200 px-2.5 py-1 rounded-xl text-[10px] font-bold">
+                        <span id="panelNoticeText">Listo</span>
+                    </div>
+
+                    <div class="dn-embed-crop" id="embedCrop">
+                        <iframe id="previewWebFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <video id="previewVideo" class="dn-native-video" playsinline webkit-playsinline autoplay></video>
+                    <div class="dn-touch-shield" onclick="togglePlayPause()"></div>
+
+                    <button
+                        type="button"
+                        onclick="togglePanelFullscreen()"
+                        class="absolute bottom-3 right-3 z-20 h-9 px-2.5 rounded-xl bg-slate-950/85 hover:bg-sky-600 text-white border border-white/15 text-[11px] font-black flex items-center gap-1 cursor-pointer transition"
+                    >
+                        <i id="panelFsIcon" class="fa-solid fa-expand"></i>
+                        <span>TV</span>
+                    </button>
                 </div>
-
-                <div id="panelNotice" class="hidden absolute top-3 right-3 z-20 bg-slate-950/90 border border-sky-500/40 text-sky-200 px-2.5 py-1 rounded-xl text-[10px] font-bold">
-                    <span id="panelNoticeText">Listo</span>
-                </div>
-
-                <video
-                    id="previewVideo"
-                    class="w-full h-full object-contain bg-black"
-                    autoplay
-                    playsinline
-                    preload="auto"
-                    controls
-                ></video>
-
-                <iframe
-                    id="previewWebFrame"
-                    class="hidden w-full h-full border-0 bg-black"
-                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                    allowfullscreen
-                ></iframe>
-
-                <button
-                    type="button"
-                    onclick="togglePanelFullscreen()"
-                    class="absolute bottom-3 right-3 z-20 h-9 px-2.5 rounded-xl bg-slate-950/85 hover:bg-sky-600 text-white border border-white/15 text-[11px] font-black flex items-center gap-1 cursor-pointer transition"
-                >
-                    <i id="panelFsIcon" class="fa-solid fa-expand"></i>
-                    <span>TV</span>
-                </button>
             </div>
 
+            <!-- Barra de Canal en Vista Previa -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-2xl p-3 flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                     <p class="text-[10px] font-black text-sky-400 uppercase">Vista Previa del Panel</p>
@@ -135,20 +271,13 @@
                 </button>
             </div>
 
+            <!-- Lista de Canales Guardados en el Panel -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-3.5 flex flex-col gap-2.5 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-list-check"></i> Canales y Películas en Catálogo (<span id="savedCountText">0</span>)
+                        <i class="fa-solid fa-list-check"></i> Canales Guardados (<span id="savedCountText">0</span>)
                     </h2>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <button
-                            type="button"
-                            onclick="loadFullBundleToCatalog()"
-                            class="px-2.5 py-1 rounded-xl bg-violet-600/25 hover:bg-violet-600 border border-violet-400/40 text-violet-200 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
-                        >
-                            <i class="fa-solid fa-boxes-stacked"></i>
-                            <span>Cargar Paquete Completo</span>
-                        </button>
+                    <div class="flex items-center gap-1.5">
                         <button
                             type="button"
                             onclick="downloadSavedAsM3u()"
@@ -172,16 +301,19 @@
             </div>
         </section>
 
+        <!-- Columna Derecha: Formulario Rápido + Extractor IPTV -->
         <section class="lg:col-span-6 flex flex-col gap-4">
 
+            <!-- Formulario Agregar Canal -->
             <form onsubmit="addSingleChannel(event)" class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="fa-solid fa-plus-circle"></i> Agregar y Enviar al Catálogo
                     </h2>
-                    <span class="text-[10px] text-slate-400">8 Categorías • Todos los Países</span>
+                    <span class="text-[10px] text-slate-400">8 Categorías</span>
                 </div>
 
+                <!-- Selector de 8 Categorías -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     <button type="button" onclick="setFormCategory('tv')" id="catBtn-tv" class="py-2 px-2 rounded-xl bg-sky-600 text-white text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition">
                         <i class="fa-solid fa-tv"></i>
@@ -217,39 +349,19 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input
-                        id="inputChannelTitle"
-                        type="text"
-                        required
-                        placeholder="Nombre del canal o película (.mp4)"
-                        class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
-                    >
-                    <select
-                        id="selectChannelCountry"
-                        class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none"
-                    >
-                        <option value="py">Paraguay</option>
-                        <option value="ar">Argentina</option>
-                        <option value="mx">México</option>
-                        <option value="co">Colombia</option>
-                        <option value="pe">Perú</option>
-                        <option value="uy">Uruguay</option>
-                        <option value="cl">Chile</option>
-                        <option value="bo">Bolivia</option>
-                        <option value="ve">Venezuela</option>
-                        <option value="ec">Ecuador</option>
-                        <option value="br">Brasil</option>
-                        <option value="it">Italia</option>
-                        <option value="otro">Otro</option>
-                    </select>
-                </div>
+                <input
+                    id="inputChannelTitle"
+                    type="text"
+                    required
+                    placeholder="Nombre del canal, música, cultura, animado o película"
+                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                >
 
                 <input
                     id="inputChannelUrl"
                     type="url"
                     required
-                    placeholder="Enlace (.m3u8, .mp4, /index.html/1, ?c=1.m3u8 o página web)"
+                    placeholder="Enlace (.m3u8, /index.html/1, ?c=1.m3u8 o página web)"
                     class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
                 >
 
@@ -262,109 +374,34 @@
                 </button>
             </form>
 
-            <!-- Catálogo Listo: Películas MP4 Español, 24/7, Novelas, Deportes, Premium y TV en Vivo -->
-            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <h2 class="text-xs font-black text-violet-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-film"></i> Películas, 24/7, Novelas, Deportes y TV Listos
-                    </h2>
-                    <button
-                        type="button"
-                        onclick="sendAllBundleToTv()"
-                        class="px-2.5 py-1 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-black cursor-pointer transition"
-                    >
-                        Enviar Todo a DNPlus TV
-                    </button>
-                </div>
-                <div id="readySpanishMediaList" class="flex flex-col gap-1.5 max-h-52 overflow-y-auto pr-1 custom-scroll"></div>
-            </div>
-
-            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-arrows-rotate"></i> Actualizar URLs en Todos los Canales
-                    </h2>
-                    <span class="text-[10px] text-slate-400">1 Solo Toque</span>
-                </div>
-                <input
-                    id="bulkOldUrlInput"
-                    type="text"
-                    placeholder="URL actual / servidor viejo (ej: https://dnplustv.github.io/C5/)"
-                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none"
-                >
-                <input
-                    id="bulkNewUrlInput"
-                    type="text"
-                    placeholder="URL nuevo / servidor nuevo (ej: https://dnplustv.github.io/megapro-336/)"
-                    class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-emerald-300 placeholder-slate-500 outline-none"
-                >
-                <button
-                    type="button"
-                    onclick="bulkReplaceChannelUrls()"
-                    class="w-full bg-sky-600 hover:bg-sky-500 text-white font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
-                >
-                    <i class="fa-solid fa-bolt"></i>
-                    <span>Actualizar Todo y Enviar a Espectadores</span>
-                </button>
-            </div>
-
-            <!-- Extractor IPTV con Lista Incluida + Países -->
+            <!-- Extractor / Selector de Lista IPTV M3U -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center justify-between gap-2">
                     <h2 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Lista IPTV Incluida y por País
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Agregar Lista IPTV / M3U
                     </h2>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <button
-                            type="button"
-                            onclick="loadBuiltInIptvPlaylist()"
-                            class="px-2.5 py-1 rounded-xl bg-emerald-600/25 hover:bg-emerald-600 border border-emerald-400/40 text-emerald-200 hover:text-white text-[11px] font-extrabold cursor-pointer transition"
-                        >
-                            Cargar Lista IPTV Incluida
-                        </button>
-                        <select
-                            id="iptvCountryPlaylistSelect"
-                            onchange="loadSelectedCountryPlaylist()"
-                            class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-sky-300 outline-none"
-                        >
-                            <option value="spa">Español (General)</option>
-                            <option value="py">Paraguay</option>
-                            <option value="ar">Argentina</option>
-                            <option value="mx">México</option>
-                            <option value="co">Colombia</option>
-                            <option value="pe">Perú</option>
-                            <option value="uy">Uruguay</option>
-                            <option value="cl">Chile</option>
-                            <option value="bo">Bolivia</option>
-                            <option value="ve">Venezuela</option>
-                            <option value="ec">Ecuador</option>
-                            <option value="br">Brasil</option>
-                            <option value="it">Italia</option>
-                            <option value="free_tv">Free-TV (Global)</option>
-                        </select>
-                        <label class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer flex items-center gap-1 transition">
-                            <i class="fa-solid fa-file-arrow-up"></i>
-                            <span>Subir .M3U</span>
-                            <input type="file" accept=".m3u,.m3u8,.txt" onchange="handleM3uFileUpload(event)" class="hidden">
-                        </label>
-                    </div>
+                    <label class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer flex items-center gap-1 transition">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>Subir .M3U</span>
+                        <input type="file" accept=".m3u,.m3u8,.txt" onchange="handleM3uFileUpload(event)" class="hidden">
+                    </label>
                 </div>
                 <p class="text-[11px] text-slate-400">
-                    Los canales que agregues irán directo a la categoría seleccionada arriba (<strong id="currentSelectedCatLabel" class="text-sky-300">TV en Vivo</strong>).
+                    Los canales que agregues desde la lista IPTV irán directo a la categoría seleccionada arriba (<strong id="currentSelectedCatLabel" class="text-sky-300">TV en Vivo</strong>).
                 </p>
 
                 <textarea
                     id="iptvRawInput"
                     rows="3"
-                    placeholder="Usa 'Cargar Lista IPTV Incluida' o pega aquí un enlace / texto #EXTM3U..."
-                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl p-3 text-xs text-white placeholder-slate-500 outline-none resize-none"
+                    placeholder="Pega aquí tu enlace https://.../lista.m3u o el texto #EXTM3U..."
+                    class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl p-3 text-xs text-white placeholder-slate-500 outline-none resize-none"
                 ></textarea>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button
                         type="button"
                         onclick="extractM3uChannels()"
-                        class="bg-white hover:bg-slate-200 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                        class="neon-cta-btn text-white font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
                     >
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <span>Extraer y Elegir Uno a Uno</span>
@@ -379,6 +416,7 @@
                     </button>
                 </div>
 
+                <!-- Resultados Extraídos con Buscador -->
                 <div id="m3uExtractorBox" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-800">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-bold text-slate-300">
@@ -392,7 +430,7 @@
                         id="m3uSearchInput"
                         type="text"
                         oninput="renderExtractedM3uList()"
-                        placeholder="Buscar canal o película por nombre..."
+                        placeholder="Buscar canal por nombre..."
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
                     >
                     <div id="extractedM3uList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1 custom-scroll"></div>
@@ -402,12 +440,30 @@
         </section>
     </main>
 
+    <!-- Barra Inferior del Reproductor (estilo Panel_dnplus_Tv.html) -->
+    <div class="dn-custom-bar" id="customBar">
+        <div class="dn-bar-row-bottom">
+            <div class="dn-bar-left-group">
+                <span class="dn-now-label" id="nowPlayingLabel">● EN REPRODUCCIÓN</span>
+            </div>
+            <div class="dn-bar-right-group">
+                <div class="dn-watching-pill">
+                    <small>EMISOR</small>
+                    <strong>Canal 5</strong>
+                </div>
+                <button type="button" class="dn-ctrl-btn" id="btnPlayPause" onclick="togglePlayPause()">❚❚</button>
+                <button type="button" class="dn-ctrl-btn" id="btnMute" onclick="toggleMute()">🔊</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie de Página -->
     <footer class="bg-[#07122b] border-t border-blue-950 py-3 text-center text-xs text-slate-400">
         &copy; 2026 Canal 5 DNPlus TV • Panel de Emisión
     </footer>
 
     <script>
-        const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v4';
+        const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v2';
         const MQTT_BROKERS = [
             'wss://broker.emqx.io:8084/mqtt',
             'wss://broker.hivemq.com:8884/mqtt',
@@ -420,116 +476,6 @@
             'canal5-dnplus-senal-vivo'
         ];
 
-        const COUNTRY_M3U_URLS = {
-            spa: 'https://iptv-org.github.io/iptv/languages/spa.m3u',
-            py: 'https://iptv-org.github.io/iptv/countries/py.m3u',
-            ar: 'https://iptv-org.github.io/iptv/countries/ar.m3u',
-            mx: 'https://iptv-org.github.io/iptv/countries/mx.m3u',
-            co: 'https://iptv-org.github.io/iptv/countries/co.m3u',
-            pe: 'https://iptv-org.github.io/iptv/countries/pe.m3u',
-            uy: 'https://iptv-org.github.io/iptv/countries/uy.m3u',
-            cl: 'https://iptv-org.github.io/iptv/countries/cl.m3u',
-            bo: 'https://iptv-org.github.io/iptv/countries/bo.m3u',
-            ve: 'https://iptv-org.github.io/iptv/countries/ve.m3u',
-            ec: 'https://iptv-org.github.io/iptv/countries/ec.m3u',
-            br: 'https://iptv-org.github.io/iptv/countries/br.m3u',
-            it: 'https://iptv-org.github.io/iptv/countries/it.m3u',
-            free_tv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'
-        };
-
-        const READY_SPANISH_MEDIA = [
-            {
-                title: 'Mujeres Salvajes (1984 • Película Español MP4)',
-                url: 'https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%28%201984%29%201080p.mp4',
-                category: 'peliculas',
-                paisKey: 'mx',
-                paisNombre: 'México'
-            },
-            {
-                title: 'SOL TV en Vivo (Paraguay)',
-                url: 'https://cdn.streamhispanatv.net:3409/live/soltvlive.m3u8',
-                category: 'tv',
-                paisKey: 'py',
-                paisNombre: 'Paraguay'
-            },
-            {
-                title: 'El Ocho TV en Vivo',
-                url: 'https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true',
-                category: 'tv',
-                paisKey: 'otro',
-                paisNombre: 'Otro'
-            },
-            {
-                title: 'OnlyMex en Vivo (México)',
-                url: 'https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8',
-                category: 'tv',
-                paisKey: 'mx',
-                paisNombre: 'México'
-            },
-            {
-                title: 'América TV en Vivo (Perú)',
-                url: 'https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8',
-                category: 'tv',
-                paisKey: 'pe',
-                paisNombre: 'Perú'
-            },
-            {
-                title: 'Canal 26 en Vivo (Argentina)',
-                url: 'https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8',
-                category: 'cultura',
-                paisKey: 'ar',
-                paisNombre: 'Argentina'
-            },
-            {
-                title: 'Telemax en Vivo (Argentina)',
-                url: 'https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8',
-                category: '247',
-                paisKey: 'ar',
-                paisNombre: 'Argentina'
-            },
-            {
-                title: 'RCN Novelas (Colombia)',
-                url: 'https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8',
-                category: 'novelas',
-                paisKey: 'co',
-                paisNombre: 'Colombia'
-            },
-            {
-                title: 'ToDoNovelas Español',
-                url: 'https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8',
-                category: 'novelas',
-                paisKey: 'otro',
-                paisNombre: 'Otro'
-            }
-        ];
-
-        const BUILT_IN_M3U_LIST = `#EXTM3U
-#EXTINF:-1 group-title="Películas",Mujeres Salvajes (1984 Español MP4)
-https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%28%201984%29%201080p.mp4
-#EXTINF:-1 group-title="TV 24/7",Telemax 24/7 (Argentina)
-https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8
-#EXTINF:-1 group-title="Novelas",RCN Novelas (Colombia)
-https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8
-#EXTINF:-1 group-title="Novelas",ToDoNovelas Español
-https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8
-#EXTINF:-1 group-title="TV en Vivo",SOL TV (Paraguay)
-https://cdn.streamhispanatv.net:3409/live/soltvlive.m3u8
-#EXTINF:-1 group-title="TV en Vivo",El Ocho TV
-https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true
-#EXTINF:-1 group-title="TV en Vivo",OnlyMex (México)
-https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8
-#EXTINF:-1 group-title="TV en Vivo",América TV (Perú)
-https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8
-#EXTINF:-1 group-title="Cultura",Canal 26 (Argentina)
-https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
-
-        const PAIS_LABELS = {
-            py: 'Paraguay', ar: 'Argentina', mx: 'México', co: 'Colombia',
-            pe: 'Perú', uy: 'Uruguay', cl: 'Chile', bo: 'Bolivia',
-            ve: 'Venezuela', ec: 'Ecuador', br: 'Brasil', it: 'Italia',
-            otro: 'Otro'
-        };
-
         let channels = [];
         let selectedCategory = 'tv';
         let activePreviewIndex = 0;
@@ -537,21 +483,43 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
         let previewHls = null;
         let previewMpegts = null;
         let isPanelFs = false;
+        let isPlaying = true;
+        let isMuted = false;
+        let currentMode = 'native';
         const mqttClients = [];
         const previewVideo = document.getElementById('previewVideo');
         const previewWebFrame = document.getElementById('previewWebFrame');
+        const embedCrop = document.getElementById('embedCrop');
         const monitorContainer = document.getElementById('monitorContainer');
 
         const PANEL_CATS = {
             tv: { label: 'TV en Vivo', icon: 'fa-tv', badge: 'bg-sky-600', activeBtn: 'bg-sky-600 text-white' },
-            peliculas: { label: 'Películas', icon: 'fa-film', badge: 'bg-violet-600', activeBtn: 'bg-violet-600 text-white' },
+            peliculas: { label: 'Películas y Series', icon: 'fa-film', badge: 'bg-violet-600', activeBtn: 'bg-violet-600 text-white' },
             deportes: { label: 'Deportes', icon: 'fa-futbol', badge: 'bg-emerald-600', activeBtn: 'bg-emerald-600 text-white' },
             novelas: { label: 'Novelas', icon: 'fa-heart', badge: 'bg-rose-600', activeBtn: 'bg-rose-600 text-white' },
-            '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-white text-slate-950', activeBtn: 'bg-white text-slate-950' },
+            '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-fuchsia-600 text-white', activeBtn: 'bg-fuchsia-600 text-white' },
             musica: { label: 'Música', icon: 'fa-music', badge: 'bg-fuchsia-600', activeBtn: 'bg-fuchsia-600 text-white' },
             cultura: { label: 'Cultura', icon: 'fa-landmark', badge: 'bg-teal-600', activeBtn: 'bg-teal-600 text-white' },
             animados: { label: 'Animados', icon: 'fa-wand-sparkles', badge: 'bg-orange-600', activeBtn: 'bg-orange-600 text-white' }
         };
+
+        const DEFAULT_PANEL_CHANNELS = [
+            {
+                title: 'Unicanal PY HD',
+                url: 'https://tv.mitvparaguay.com/live/unicanal/playlist.m3u8',
+                category: 'tv'
+            },
+            {
+                title: 'Trece PY HD',
+                url: 'https://tv.mitvparaguay.com/live/trece/playlist.m3u8',
+                category: 'tv'
+            },
+            {
+                title: 'Canal 5 DNPlus Demo',
+                url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+                category: '247'
+            }
+        ];
 
         let noticeTimeout = null;
 
@@ -573,47 +541,12 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
             } catch (e) {}
         }
 
-        function normalizarCanal(c) {
-            const pKey = PAIS_LABELS[c.paisKey] ? c.paisKey : 'otro';
-            return {
-                title: String(c.title || 'Canal 5'),
-                url: String(c.url || '').trim(),
-                category: PANEL_CATS[c.category] ? c.category : 'tv',
-                paisKey: pKey,
-                paisNombre: c.paisNombre || PAIS_LABELS[pKey] || 'Otro'
-            };
-        }
-
-        function loadFullBundleToCatalog() {
-            const mapa = new Map();
-            [...channels, ...READY_SPANISH_MEDIA].forEach((raw) => {
-                const c = normalizarCanal(raw);
-                if (c.url && !mapa.has(c.url)) mapa.set(c.url, c);
-            });
-            channels = Array.from(mapa.values());
-            saveChannels();
-            renderSavedChannelsList();
-            emitMqttState(true);
-            showPanelNotice('Paquete completo cargado y enviado', 2200);
-        }
-
-        function sendAllBundleToTv() {
-            loadFullBundleToCatalog();
-        }
-
-        function loadBuiltInIptvPlaylist() {
-            const ta = document.getElementById('iptvRawInput');
-            if (ta) ta.value = BUILT_IN_M3U_LIST;
-            extractM3uChannels();
-            showPanelNotice('Lista IPTV incluida cargada', 2000);
-        }
-
         function loadChannels() {
             const backupKeys = [
                 PANEL_STORAGE_KEY,
-                'dnplus_panel_channels_v3',
-                'dnplus_panel_channels_v2',
                 'dnplus_viewer_saved_channels_v2',
+                'dnplus_panel_channels_v1',
+                'dnplus_viewer_saved_channels_v1',
                 'dnplus_saved_channels'
             ];
             for (let i = 0; i < backupKeys.length; i++) {
@@ -623,57 +556,32 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
                     const parsed = JSON.parse(raw);
                     const list = Array.isArray(parsed) ? parsed : parsed?.channels;
                     if (Array.isArray(list) && list.length > 0) {
-                        channels = list.filter((c) => c && c.url).map(normalizarCanal);
+                        channels = list
+                            .filter((c) => c && c.url)
+                            .map((c) => ({
+                                title: String(c.title || 'Canal 5'),
+                                url: String(c.url).trim(),
+                                category: PANEL_CATS[c.category] ? c.category : 'tv'
+                            }));
                         saveChannels();
                         return;
                     }
                 } catch (e) {}
             }
-            channels = READY_SPANISH_MEDIA.map(normalizarCanal);
+            try {
+                const liveSig = localStorage.getItem('dnplus_live_signal');
+                if (liveSig) {
+                    const sigObj = JSON.parse(liveSig);
+                    if (Array.isArray(sigObj?.channels) && sigObj.channels.length > 0) {
+                        channels = sigObj.channels.filter((c) => c && c.url);
+                        saveChannels();
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            channels = DEFAULT_PANEL_CHANNELS.map((c) => ({ ...c }));
             saveChannels();
-        }
-
-        function renderReadySpanishMediaList() {
-            const box = document.getElementById('readySpanishMediaList');
-            if (!box) return;
-            box.innerHTML = '';
-
-            READY_SPANISH_MEDIA.forEach((item) => {
-                const isMp4 = /\.mp4(\?|$)/i.test(item.url);
-                const row = document.createElement('div');
-                row.className = 'p-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2';
-                row.innerHTML = `
-                    <div class="min-w-0 flex-1">
-                        <div class="text-xs font-bold text-white truncate">${item.title}</div>
-                        <div class="text-[10px] text-slate-400">${item.paisNombre} • ${isMp4 ? 'MP4 Español' : PANEL_CATS[item.category]?.label || item.category}</div>
-                    </div>
-                    <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black shrink-0 cursor-pointer">
-                        + Enviar
-                    </button>
-                `;
-                row.querySelector('button').onclick = () => {
-                    const nuevo = normalizarCanal(item);
-                    channels = [nuevo, ...channels.filter((c) => c.url !== nuevo.url)];
-                    saveChannels();
-                    renderSavedChannelsList();
-                    playPreviewAt(0);
-                    emitMqttState(true);
-                    showPanelNotice(`Enviado a DNPlus TV: ${nuevo.title}`, 2200);
-                };
-                box.appendChild(row);
-            });
-        }
-
-        function loadSelectedCountryPlaylist() {
-            const selKey = document.getElementById('iptvCountryPlaylistSelect')?.value || 'spa';
-            const url = COUNTRY_M3U_URLS[selKey] || COUNTRY_M3U_URLS.spa;
-            const countrySel = document.getElementById('selectChannelCountry');
-            if (countrySel && PAIS_LABELS[selKey]) {
-                countrySel.value = selKey;
-            }
-            const ta = document.getElementById('iptvRawInput');
-            if (ta) ta.value = url;
-            extractM3uChannels();
         }
 
         function setFormCategory(catKey) {
@@ -718,13 +626,33 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
             }
         }
 
-        async function playPreviewAt(idx) {
-            if (!channels.length) return;
-            activePreviewIndex = ((idx % channels.length) + channels.length) % channels.length;
-            const item = channels[activePreviewIndex];
-            const titleEl = document.getElementById('previewTitle');
-            if (titleEl) titleEl.textContent = item.title;
+        function detectarTipoEntrada(raw) {
+            const val = String(raw || '').trim();
+            if (/\.m3u8(\?|#|$)/i.test(val) || /\/hls\/|playlist\.m3u8|chunklist/i.test(val)) return 'm3u8';
+            if (/\.ts(\?|#|$)/i.test(val) || /\/live\/.*\/\d+$/i.test(val)) return 'ts';
+            if (/\.(mp4|mpg|mpeg|webm|ogg|m4v|mov|mkv)(\?|#|$)/i.test(val)) return 'mp4';
+            if (/youtu\.be|youtube\.com|youtube-nocookie\.com/i.test(val)) return 'youtube';
+            return 'url_directa';
+        }
 
+        function limpiarCodigo(tipo, raw) {
+            const val = String(raw || '').trim();
+            if (!val) return '';
+            if (tipo === 'youtube') {
+                const m = val.match(/(?:v=|\/embed\/|\/live\/|\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+                return m ? m[1] : val.split('?')[0].split('&')[0];
+            }
+            return val;
+        }
+
+        function construirUrlEmbed(tipo, codigo) {
+            if (tipo === 'youtube') {
+                return `https://www.youtube.com/embed/${encodeURIComponent(codigo)}?autoplay=1&controls=0&playsinline=1&rel=0&enablejsapi=1`;
+            }
+            return codigo;
+        }
+
+        function detenerTodo() {
             if (previewHls) {
                 try { previewHls.destroy(); } catch (e) {}
                 previewHls = null;
@@ -738,63 +666,234 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
                 } catch (e) {}
                 previewMpegts = null;
             }
-
-            const cleanUrl = String(item.url || '').trim();
-            const isHls = /\.m3u8(\?|$)/i.test(cleanUrl) || /\/hls(?:\/|\?)|playlist\.m3u8|chunklist|[?&]type=hls\b/i.test(cleanUrl);
-            const isTs = !isHls && (/\.ts(\?|$)/i.test(cleanUrl) || /\/live\/.*\/\d+$/i.test(cleanUrl));
-            const isVideoFile = /\.(mp4|mpg|mpeg|webm|ogg|m4v|mov)(\?|$)/i.test(cleanUrl);
-
-            if (!isTs && !isHls && !isVideoFile) {
-                if (previewVideo) {
-                    previewVideo.pause();
-                    previewVideo.removeAttribute('src');
-                    previewVideo.classList.add('hidden');
-                }
-                if (previewWebFrame) {
-                    const ytMatch = cleanUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{6,})/);
-                    previewWebFrame.src = ytMatch ? `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` : cleanUrl;
-                    previewWebFrame.classList.remove('hidden');
-                }
-                renderSavedChannelsList();
-                return;
-            }
-
-            if (previewWebFrame) {
-                previewWebFrame.src = 'about:blank';
-                previewWebFrame.classList.add('hidden');
-            }
-
             if (previewVideo) {
-                previewVideo.classList.remove('hidden');
                 previewVideo.pause();
                 previewVideo.removeAttribute('src');
                 previewVideo.load();
+                previewVideo.classList.remove('active');
+            }
+            if (previewWebFrame) {
+                previewWebFrame.src = 'about:blank';
+            }
+            if (embedCrop) {
+                embedCrop.style.display = 'none';
+            }
+        }
 
-                if (isTs && typeof mpegts !== 'undefined' && mpegts.getFeatureList().mseLivePlayback) {
-                    previewMpegts = mpegts.createPlayer({
-                        type: 'mpegts',
-                        isLive: true,
-                        url: cleanUrl
-                    }, {
-                        enableWorker: false,
-                        enableStashBuffer: false,
-                        stashInitialSize: 128,
-                        liveBufferLatencyChasing: true
-                    });
-                    previewMpegts.attachMediaElement(previewVideo);
-                    previewMpegts.load();
+        function togglePlayPause() {
+            const btn = document.getElementById('btnPlayPause');
+            if (currentMode === 'native') {
+                if (!previewVideo) return;
+                if (previewVideo.paused) {
                     previewVideo.play().catch(() => {});
-                } else if (isHls && typeof Hls !== 'undefined' && Hls.isSupported()) {
-                    previewHls = new Hls({ enableWorker: false });
-                    previewHls.loadSource(cleanUrl);
-                    previewHls.attachMedia(previewVideo);
-                    previewHls.on(Hls.Events.MANIFEST_PARSED, () => {
-                        previewVideo.play().catch(() => {});
-                    });
+                    isPlaying = true;
+                    if (btn) btn.textContent = '❚❚';
                 } else {
-                    previewVideo.src = cleanUrl;
-                    previewVideo.load();
-                    previewVideo.play().catch(() => {});
+                    previewVideo.pause();
+                    isPlaying = false;
+                    if (btn) btn.textContent = '▶';
+                }
+                return;
+            }
+            isPlaying = !isPlaying;
+            if (btn) btn.textContent = isPlaying ? '❚❚' : '▶';
+            if (previewWebFrame && previewWebFrame.contentWindow) {
+                try {
+                    previewWebFrame.contentWindow.postMessage(
+                        JSON.stringify({ event: 'command', func: isPlaying ? 'playVideo' : 'pauseVideo', args: [] }),
+                        '*'
+                    );
+                } catch (e) {}
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('btnMute');
+            if (btn) btn.textContent = isMuted ? '🔇' : '🔊';
+            if (currentMode === 'native') {
+                if (previewVideo) previewVideo.muted = isMuted;
+                return;
+            }
+            if (previewWebFrame && previewWebFrame.contentWindow) {
+                try {
+                    previewWebFrame.contentWindow.postMessage(
+                        JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }),
+                        '*'
+                    );
+                } catch (e) {}
+            }
+        }
+
+        async function hydrateFromLegacyPanelUrl() {
+            const legacyCandidates = [
+                'https://tutv-xd.github.io/Panel-DNPlus-TV-/dnplus-canal5.m3u',
+                'https://tutv-xd.github.io/Panel-DNPlus-TV-/canales.m3u',
+                'https://tutv-xd.github.io/Panel-DNPlus-TV-/tv.json'
+            ];
+            for (let i = 0; i < legacyCandidates.length; i++) {
+                try {
+                    const res = await fetch(`${legacyCandidates[i]}?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const txt = await res.text();
+                    const trimmed = txt.trim();
+                    if (!trimmed) continue;
+
+                    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+                        const parsed = JSON.parse(trimmed);
+                        const list = Array.isArray(parsed)
+                            ? parsed
+                            : (Array.isArray(parsed?.channels) ? parsed.channels : []);
+                        const valid = list.filter((c) => c && c.url).map((c) => ({
+                            title: String(c.title || 'Canal 5'),
+                            url: String(c.url).trim(),
+                            category: PANEL_CATS[c.category] ? c.category : 'tv'
+                        }));
+                        if (valid.length > 0) {
+                            channels = valid;
+                            saveChannels();
+                            renderSavedChannelsList();
+                            playPreviewAt(0);
+                            return;
+                        }
+                    } else if (trimmed.includes('#EXTM3U') || trimmed.includes('#EXTINF')) {
+                        const parsedM3u = parseM3uText(trimmed);
+                        if (parsedM3u.length > 0) {
+                            channels = parsedM3u.map((it) => ({
+                                title: it.title,
+                                url: it.url,
+                                category: 'tv'
+                            }));
+                            saveChannels();
+                            renderSavedChannelsList();
+                            playPreviewAt(0);
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+        }
+
+        function parseShortCodeInfo(rawUrl) {
+            const clean = String(rawUrl || '').trim();
+            const queryMatch = clean.match(/^(https?:\/\/[^?#]+)\/?\?(?:c|id|ch)=([a-zA-Z0-9_-]+)(?:\.m3u8)?$/i);
+            if (queryMatch) {
+                return {
+                    baseRepo: queryMatch[1].replace(/\/index\.html$/i, '').replace(/\/$/, ''),
+                    code: queryMatch[2]
+                };
+            }
+            const pathMatch = clean.match(/^(https?:\/\/[^?#]+?\/C5)(?:\/index\.html)?\/(\d{1,4})\/?$/i);
+            if (pathMatch) {
+                return {
+                    baseRepo: pathMatch[1].replace(/\/$/, ''),
+                    code: pathMatch[2]
+                };
+            }
+            return null;
+        }
+
+        function isShortCodeLink(u) {
+            return Boolean(parseShortCodeInfo(u));
+        }
+
+        async function resolveShortCodeUrlIfNeeded(rawUrl) {
+            const clean = String(rawUrl || '').trim();
+            const info = parseShortCodeInfo(clean);
+            if (!info) return clean;
+
+            const { baseRepo, code } = info;
+
+            try {
+                const localMap = JSON.parse(localStorage.getItem('dnplus_studio_short_map_v1') || 'null');
+                if (localMap && localMap[code] && !isShortCodeLink(localMap[code])) {
+                    return String(localMap[code]).trim();
+                }
+            } catch (e) {}
+
+            const candidateUrls = [
+                `${baseRepo}/tv.json?t=${Date.now()}`,
+                `https://dnplustv.github.io/C5/tv.json?t=${Date.now()}`
+            ];
+
+            for (let i = 0; i < candidateUrls.length; i++) {
+                try {
+                    const res = await fetch(candidateUrls[i], { cache: 'no-store' });
+                    if (res.ok) {
+                        const remoteMap = await res.json();
+                        if (remoteMap && remoteMap[code]) {
+                            const resolved = String(remoteMap[code]).trim();
+                            if (resolved && !isShortCodeLink(resolved)) return resolved;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            return clean;
+        }
+
+        async function playPreviewAt(idx) {
+            if (!channels.length) return;
+            activePreviewIndex = ((idx % channels.length) + channels.length) % channels.length;
+            const item = channels[activePreviewIndex];
+            const titleEl = document.getElementById('previewTitle');
+            const nowEl = document.getElementById('nowPlayingLabel');
+            const playBtn = document.getElementById('btnPlayPause');
+            if (titleEl) titleEl.textContent = item.title;
+            if (nowEl) nowEl.textContent = `● ${item.title}`;
+            isPlaying = true;
+            if (playBtn) playBtn.textContent = '❚❚';
+
+            detenerTodo();
+
+            const originalUrl = String(item.url || '').trim();
+            const resolvedUrl = await resolveShortCodeUrlIfNeeded(originalUrl);
+            const cleanUrl = resolvedUrl;
+            const isShortLanding = isShortCodeLink(cleanUrl);
+            const tipo = detectarTipoEntrada(cleanUrl);
+            const codigo = limpiarCodigo(tipo, cleanUrl);
+
+            if (isShortLanding) {
+                showPanelNotice('Código no encontrado en tv.json', 2500);
+            }
+
+            if (tipo === 'm3u8' || tipo === 'ts' || tipo === 'mp4') {
+                currentMode = 'native';
+                if (previewVideo) {
+                    previewVideo.classList.add('active');
+                    previewVideo.muted = isMuted;
+                    if (tipo === 'ts' && typeof mpegts !== 'undefined' && mpegts.getFeatureList().mseLivePlayback) {
+                        previewMpegts = mpegts.createPlayer({
+                            type: 'mpegts',
+                            isLive: true,
+                            url: codigo
+                        }, {
+                            enableWorker: false,
+                            enableStashBuffer: false,
+                            stashInitialSize: 128,
+                            liveBufferLatencyChasing: true
+                        });
+                        previewMpegts.attachMediaElement(previewVideo);
+                        previewMpegts.load();
+                        previewVideo.play().catch(() => {});
+                    } else if (tipo === 'm3u8' && typeof Hls !== 'undefined' && Hls.isSupported()) {
+                        previewHls = new Hls({ enableWorker: true, lowLatencyMode: true });
+                        previewHls.loadSource(codigo);
+                        previewHls.attachMedia(previewVideo);
+                        previewHls.on(Hls.Events.MANIFEST_PARSED, () => {
+                            previewVideo.play().catch(() => {});
+                        });
+                    } else {
+                        previewVideo.src = codigo;
+                        previewVideo.load();
+                        previewVideo.play().catch(() => {});
+                    }
+                }
+            } else {
+                currentMode = 'iframe';
+                if (embedCrop) embedCrop.style.display = 'block';
+                if (previewWebFrame && codigo) {
+                    previewWebFrame.src = construirUrlEmbed(tipo, codigo);
                 }
             }
 
@@ -808,7 +907,7 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
             if (!container) return;
 
             if (!channels.length) {
-                container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No hay canales o películas guardados todavía.</p>';
+                container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No hay canales guardados todavía.</p>';
                 return;
             }
 
@@ -833,30 +932,22 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
             });
         }
 
-        function addSingleChannel(ev) {
+        async function addSingleChannel(ev) {
             ev.preventDefault();
             const titleEl = document.getElementById('inputChannelTitle');
             const urlEl = document.getElementById('inputChannelUrl');
-            const paisSel = document.getElementById('selectChannelCountry');
             const title = String(titleEl?.value || '').trim();
             const rawInputUrl = String(urlEl?.value || '').trim();
-            const paisKey = paisSel?.value || 'py';
             if (!title || !rawInputUrl) return;
 
-            const nuevo = normalizarCanal({
-                title,
-                url: rawInputUrl,
-                category: selectedCategory,
-                paisKey,
-                paisNombre: PAIS_LABELS[paisKey] || 'Otro'
-            });
-            channels.unshift(nuevo);
+            const resolvedUrl = await resolveShortCodeUrlIfNeeded(rawInputUrl);
+            channels.unshift({ title, url: resolvedUrl, category: selectedCategory });
             saveChannels();
             if (titleEl) titleEl.value = '';
             if (urlEl) urlEl.value = '';
             playPreviewAt(0);
             emitMqttState(true);
-            showPanelNotice('Enviado directo a DNPlus TV', 2200);
+            showPanelNotice('Canal agregado y enviado en vivo', 2200);
         }
 
         function deleteSavedChannel(idx) {
@@ -865,50 +956,6 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
             if (activePreviewIndex >= channels.length) activePreviewIndex = Math.max(0, channels.length - 1);
             renderSavedChannelsList();
             emitMqttState(false);
-        }
-
-        function clearAllSavedChannels() {
-            channels = [];
-            activePreviewIndex = 0;
-            saveChannels();
-            if (previewVideo) {
-                previewVideo.pause();
-                previewVideo.removeAttribute('src');
-            }
-            if (previewWebFrame) {
-                previewWebFrame.src = 'about:blank';
-                previewWebFrame.classList.add('hidden');
-            }
-            document.getElementById('previewTitle').textContent = 'Sin canal seleccionado';
-            renderSavedChannelsList();
-            emitMqttState(false);
-            showPanelNotice('Lista vaciada', 2000);
-        }
-
-        function bulkReplaceChannelUrls() {
-            const oldPart = String(document.getElementById('bulkOldUrlInput')?.value || '').trim();
-            const newPart = String(document.getElementById('bulkNewUrlInput')?.value || '').trim();
-            if (!oldPart || !newPart || !channels.length) {
-                showPanelNotice('Completa ambas URLs y ten canales guardados', 2400);
-                return;
-            }
-            let updatedCount = 0;
-            channels = channels.map((ch) => {
-                if (ch.url.includes(oldPart)) {
-                    updatedCount++;
-                    return { ...ch, url: ch.url.split(oldPart).join(newPart) };
-                }
-                return ch;
-            });
-            if (!updatedCount) {
-                showPanelNotice('Ningún canal coincidió con esa URL actual', 2500);
-                return;
-            }
-            saveChannels();
-            renderSavedChannelsList();
-            playPreviewAt(activePreviewIndex);
-            emitMqttState(true);
-            showPanelNotice(`Listo: ${updatedCount} actualizados y enviados`, 2800);
         }
 
         function downloadSavedAsM3u() {
@@ -920,90 +967,39 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
             channels.forEach((ch) => {
                 const meta = PANEL_CATS[ch.category] || PANEL_CATS.tv;
                 const safeTitle = String(ch.title || 'Canal 5').replace(/[\r\n,]+/g, ' ').trim();
-                lines.push(`#EXTINF:-1 tvg-name="${safeTitle}" group-title="${meta.label}",${safeTitle}`);
-                lines.push(ch.url);
+                const safeGroup = String(meta.label || 'TV en Vivo').replace(/"/g, '');
+                lines.push(`#EXTINF:-1 tvg-name="${safeTitle}" group-title="${safeGroup}",${safeTitle}`);
+                lines.push(String(ch.url || '').trim());
             });
-            const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' });
-            const downloadUrl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = downloadUrl;
-            a.download = 'dnplus-canal5.m3u';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
-            showPanelNotice('Listo: dnplus-canal5.m3u descargado', 2400);
-        }
+            const rawM3u = lines.join('\r\n') + '\r\n';
+            const isInAppWebView = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|wv\)/i.test(navigator.userAgent || '');
 
-        function parseM3uText(rawText) {
-            const lines = String(rawText || '').split(/\r?\n/);
-            const items = [];
-            let pendingTitle = '';
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i].trim();
-                if (!line) continue;
-                if (line.startsWith('#EXTINF')) {
-                    const commaIdx = line.lastIndexOf(',');
-                    pendingTitle = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : '';
-                } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
-                    items.push({
-                        title: pendingTitle || `Canal ${items.length + 1}`,
-                        url: line
-                    });
-                    pendingTitle = '';
-                }
+            try {
+                const blob = new Blob([rawM3u], { type: 'text/plain;charset=utf-8' });
+                const downloadUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = 'dnplus-canal5.m3u';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
+            } catch (e) {
+                const dataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(rawM3u);
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'dnplus-canal5.m3u';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
             }
-            return items;
-        }
 
-        async function resolveM3uInput() {
-            const raw = String(document.getElementById('iptvRawInput')?.value || '').trim();
-            if (!raw) {
-                return parseM3uText(BUILT_IN_M3U_LIST);
+            if (isInAppWebView) {
+                showPanelNotice('Si estás en app externa, abre en Chrome para guardar en Descargas', 3200);
+            } else {
+                showPanelNotice('Listo: dnplus-canal5.m3u guardado en Descargas', 2400);
             }
-            if (raw.includes('#EXTINF') || raw.includes('#EXTM3U')) {
-                return parseM3uText(raw);
-            }
-            if (/^https?:\/\//i.test(raw)) {
-                showPanelNotice('Cargando lista M3U...', 0);
-                try {
-                    const res = await fetch(raw, { cache: 'no-store' });
-                    if (res.ok) {
-                        const txt = await res.text();
-                        const parsed = parseM3uText(txt);
-                        if (parsed.length) return parsed;
-                    }
-                } catch (e) {}
-                return parseM3uText(BUILT_IN_M3U_LIST);
-            }
-            return [];
-        }
-
-        async function extractM3uChannels() {
-            const items = await resolveM3uInput();
-            if (!items.length) {
-                showPanelNotice('No se encontraron canales en la entrada', 2200);
-                return;
-            }
-            extractedItems = items;
-            const box = document.getElementById('m3uExtractorBox');
-            const totalEl = document.getElementById('extractedTotalCount');
-            if (totalEl) totalEl.textContent = String(items.length);
-            if (box) box.classList.remove('hidden');
-            renderExtractedM3uList();
-            showPanelNotice(`${items.length} elementos listos para elegir`, 2000);
-        }
-
-        function handleM3uFileUpload(ev) {
-            const file = ev.target?.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                const ta = document.getElementById('iptvRawInput');
-                if (ta) ta.value = String(reader.result || '');
-                extractM3uChannels();
-            };
-            reader.readAsText(file);
         }
 
         function closeExtractorBox() {
@@ -1014,58 +1010,45 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
         function renderExtractedM3uList() {
             const listEl = document.getElementById('extractedM3uList');
             const query = String(document.getElementById('m3uSearchInput')?.value || '').toLowerCase();
-            const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
             if (!listEl) return;
             listEl.innerHTML = '';
 
             extractedItems
                 .filter((item) => !query || item.title.toLowerCase().includes(query))
-                .slice(0, 150)
+                .slice(0, 120)
                 .forEach((item) => {
                     const row = document.createElement('div');
                     row.className = 'p-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2';
                     row.innerHTML = `
                         <span class="text-xs text-slate-200 font-semibold truncate">${item.title}</span>
                         <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black shrink-0 cursor-pointer">
-                            + Enviar
+                            + Agregar
                         </button>
                     `;
                     row.querySelector('button').onclick = () => {
-                        const nuevo = normalizarCanal({
-                            title: item.title,
-                            url: item.url,
-                            category: selectedCategory,
-                            paisKey,
-                            paisNombre: PAIS_LABELS[paisKey] || 'Otro'
-                        });
-                        channels.unshift(nuevo);
+                        channels.unshift({ title: item.title, url: item.url, category: selectedCategory });
                         saveChannels();
-                        renderSavedChannelsList();
                         playPreviewAt(0);
                         emitMqttState(true);
-                        showPanelNotice(`Enviado: ${nuevo.title}`, 1800);
+                        showPanelNotice(`Agregado: ${item.title}`, 1800);
                     };
                     listEl.appendChild(row);
                 });
         }
 
         async function importAllIptvChannels() {
-            const items = await resolveM3uInput();
-            if (!items.length) return;
-            const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
-            const mapped = items.map((it) => normalizarCanal({
-                title: it.title,
-                url: it.url,
-                category: selectedCategory,
-                paisKey,
-                paisNombre: PAIS_LABELS[paisKey] || 'Otro'
-            }));
-            channels = [...mapped, ...channels];
-            saveChannels();
-            renderSavedChannelsList();
-            playPreviewAt(0);
-            emitMqttState(true);
-            showPanelNotice(`${mapped.length} enviados a DNPlus TV`, 2200);
+            try {
+                const items = await resolveM3uInput();
+                if (!items.length) return;
+                const mapped = items.map((it) => ({ title: it.title, url: it.url, category: selectedCategory }));
+                channels = [...mapped, ...channels];
+                saveChannels();
+                playPreviewAt(0);
+                emitMqttState(true);
+                showPanelNotice(`${mapped.length} canales agregados`, 2200);
+            } catch (e) {
+                showPanelNotice('Error al importar lista M3U', 2400);
+            }
         }
 
         function emitMqttState(forceAlert = false) {
@@ -1120,12 +1103,12 @@ https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
         window.addEventListener('DOMContentLoaded', () => {
             loadChannels();
             setFormCategory('tv');
-            renderReadySpanishMediaList();
             renderSavedChannelsList();
             if (channels.length > 0) {
                 playPreviewAt(0);
             }
             initPanelMqtt();
+            hydrateFromLegacyPanelUrl();
         });
     </script>
 </body>
