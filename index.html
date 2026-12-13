@@ -35,6 +35,7 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
+      flex: 1;
     }
     .topbar-logo {
       width: 34px;
@@ -48,10 +49,13 @@
     .status-pill {
       font-size: 11px;
       font-weight: 700;
-      color: #34d399;
+      color: #cbd5e1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .status-pill.live {
+      color: #34d399;
     }
     .topbar-right {
       display: flex;
@@ -106,16 +110,58 @@
       flex-direction: column;
       gap: 10px;
     }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: #000000;
+    }
+    .stage-wrap.tv-expanded-fs {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+      z-index: 9999 !important;
+    }
     .stage {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #091224;
-      border-radius: 14px;
+      background: #000000;
       overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.45);
     }
-    .stage iframe,
+    .stage-wrap.tv-expanded-fs .stage {
+      width: 100vw;
+      height: 100vh;
+      aspect-ratio: auto;
+    }
+    .embed-crop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: none;
+      background: #000000;
+      z-index: 2;
+    }
+    .embed-crop.active {
+      display: block;
+    }
+    .embed-crop iframe {
+      position: absolute;
+      top: -66px;
+      left: -6%;
+      width: 112%;
+      height: calc(100% + 138px);
+      border: 0;
+      display: block;
+      background: #000000;
+    }
     .stage video {
       position: absolute;
       inset: 0;
@@ -123,18 +169,11 @@
       height: 100%;
       border: 0;
       background: #000000;
-    }
-    .stage video {
       display: none;
       object-fit: contain;
+      z-index: 3;
     }
     .stage video.active {
-      display: block;
-    }
-    .stage iframe {
-      display: none;
-    }
-    .stage iframe.active {
       display: block;
     }
     .stage-fallback {
@@ -149,9 +188,24 @@
       font-weight: 700;
       color: #93c5fd;
       background: #091224;
+      z-index: 1;
     }
     .stage-fallback.hidden {
       display: none;
+    }
+    .btn-tv-fs {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 10;
+      background: rgba(2, 6, 23, 0.85);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
     }
     .preview-bar {
       display: flex;
@@ -375,10 +429,15 @@
 
   <main class="wrap">
     <section class="col">
-      <div class="stage">
-        <div id="stageFallback" class="stage-fallback">Listo para reproducir</div>
-        <iframe id="previewWebFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        <video id="previewVideo" playsinline webkit-playsinline controls autoplay></video>
+      <div id="monitorContainer" class="stage-wrap">
+        <div class="stage">
+          <div id="stageFallback" class="stage-fallback">Listo para reproducir</div>
+          <div id="embedCrop" class="embed-crop">
+            <iframe id="previewWebFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <video id="previewVideo" playsinline webkit-playsinline controls autoplay></video>
+          <button type="button" class="btn-tv-fs" onclick="togglePanelFullscreen()">TV</button>
+        </div>
       </div>
 
       <div class="preview-bar">
@@ -543,11 +602,14 @@
     let activePreviewIndex = 0;
     let previewHls = null;
     let previewMpegts = null;
+    let isPanelFs = false;
     const mqttClients = [];
 
     const previewVideo = document.getElementById('previewVideo');
     const previewWebFrame = document.getElementById('previewWebFrame');
+    const embedCrop = document.getElementById('embedCrop');
     const stageFallback = document.getElementById('stageFallback');
+    const monitorContainer = document.getElementById('monitorContainer');
 
     function setNotice(msg) {
       const el = document.getElementById('panelNotice');
@@ -626,6 +688,12 @@
       syncCategoryUI(catKey);
     }
 
+    function togglePanelFullscreen() {
+      if (!monitorContainer) return;
+      isPanelFs = !isPanelFs;
+      monitorContainer.classList.toggle('tv-expanded-fs', isPanelFs);
+    }
+
     function detectarTipoEntrada(formatoForzado, raw) {
       const val = String(raw || '').trim();
       const plat = String(formatoForzado || 'auto').toLowerCase().trim();
@@ -655,7 +723,7 @@
 
     function construirUrlEmbed(tipo, codigo) {
       if (tipo === 'youtube') {
-        return `https://www.youtube.com/embed/${encodeURIComponent(codigo)}?autoplay=1&playsinline=1&rel=0`;
+        return `https://www.youtube.com/embed/${encodeURIComponent(codigo)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3`;
       }
       if (tipo === 'okru') {
         if (/^[0-9]+$/.test(codigo)) {
@@ -688,7 +756,9 @@
       }
       if (previewWebFrame) {
         previewWebFrame.src = '';
-        previewWebFrame.classList.remove('active');
+      }
+      if (embedCrop) {
+        embedCrop.classList.remove('active');
       }
     }
 
@@ -741,7 +811,7 @@
         }
       } else {
         setFallback('');
-        previewWebFrame.classList.add('active');
+        embedCrop.classList.add('active');
         previewWebFrame.src = construirUrlEmbed(tipo, codigo);
       }
 
@@ -954,7 +1024,10 @@
             reconnectPeriod: 4000
           });
           client.on('connect', () => {
-            if (statusEl) statusEl.textContent = 'En Vivo';
+            if (statusEl) {
+              statusEl.textContent = 'En Vivo';
+              statusEl.classList.add('live');
+            }
             client.subscribe('dnplus/canal5/sync_request');
           });
           client.on('message', (topic) => {
