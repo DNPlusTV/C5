@@ -44,74 +44,6 @@
       transition: filter 0.08s linear;
     }
 
-    .demo-scene {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background:
-        radial-gradient(circle at 68% 36%, rgba(232, 169, 122, 0.24), transparent 36%),
-        radial-gradient(circle at 24% 68%, rgba(59, 130, 246, 0.16), transparent 44%),
-        linear-gradient(135deg, #2b1d17 0%, #483226 42%, #241914 100%);
-      pointer-events: none;
-    }
-
-    .demo-scene.hidden-scene {
-      display: none;
-    }
-
-    .demo-room-card {
-      position: relative;
-      width: min(82vw, 680px);
-      height: min(64vh, 380px);
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(64, 43, 31, 0.72) 0%, rgba(36, 24, 18, 0.88) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
-    }
-
-    .demo-monitor {
-      position: absolute;
-      left: 36%;
-      top: 44%;
-      width: 126px;
-      height: 86px;
-      border-radius: 8px;
-      background: #eef4fa;
-      border: 4px solid #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #1d4ed8;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    .demo-silhouette {
-      position: absolute;
-      right: 16%;
-      bottom: 0;
-      width: 160px;
-      height: 230px;
-      border-radius: 85px 85px 0 0;
-      background: linear-gradient(180deg, rgba(24, 24, 29, 0.92) 0%, rgba(14, 15, 20, 0.98) 100%);
-      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    .demo-tie {
-      position: absolute;
-      left: 50%;
-      top: 72px;
-      transform: translateX(-50%);
-      width: 16px;
-      height: 78px;
-      background: #e879f9;
-      clip-path: polygon(25% 0%, 75% 0%, 100% 82%, 50% 100%, 0% 82%);
-      opacity: 0.92;
-    }
-
     .watermark-logo {
       position: absolute;
       top: 16px;
@@ -121,6 +53,10 @@
       line-height: 1;
       pointer-events: none;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .watermark-logo.hidden-wm {
+      display: none;
     }
 
     .watermark-logo .wm-main {
@@ -147,6 +83,13 @@
 
     .hud-layer.hud-hidden {
       opacity: 0;
+      pointer-events: none;
+    }
+
+    .hud-layer.hud-hidden .top-bar,
+    .hud-layer.hud-hidden .side-slider-wrap,
+    .hud-layer.hud-hidden .bottom-bar {
+      pointer-events: none;
     }
 
     .top-bar {
@@ -516,21 +459,9 @@
   <div id="playerStage" class="player-stage">
     <video id="tvVideo" playsinline webkit-playsinline autoplay></video>
 
-    <div id="demoScene" class="demo-scene">
-      <div class="demo-room-card">
-        <div class="demo-monitor">
-          <div style="font-size:13px;font-weight:800;letter-spacing:-0.02em;">CONCEPTOS</div>
-          <div style="font-size:8px;font-weight:600;opacity:0.75;">DNPlus TV Monitor</div>
-        </div>
-        <div class="demo-silhouette">
-          <div class="demo-tie"></div>
-        </div>
-      </div>
-    </div>
-
-    <div id="channelWatermark" class="watermark-logo">
-      <div id="wmMain" class="wm-main">tln</div>
-      <div id="wmSub" class="wm-sub">tnovelas</div>
+    <div id="channelWatermark" class="watermark-logo hidden-wm">
+      <div id="wmMain" class="wm-main"></div>
+      <div id="wmSub" class="wm-sub"></div>
     </div>
 
     <div id="hudLayer" class="hud-layer">
@@ -541,9 +472,7 @@
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
-          <span id="currentChannelTitle" class="truncate text-[16px] font-medium tracking-wide text-white drop-shadow">
-            TLNOVELAS HD
-          </span>
+          <span id="currentChannelTitle" class="truncate text-[16px] font-medium tracking-wide text-white drop-shadow"></span>
         </div>
 
         <div class="flex items-center gap-1">
@@ -613,15 +542,15 @@
             <line x1="3" y1="12" x2="3.01" y2="12"></line>
             <line x1="3" y1="18" x2="3.01" y2="18"></line>
           </svg>
-          <span>Categoría</span>
+          <span>Categorías</span>
         </button>
 
-        <button type="button" id="btnAnterior" class="action-item">
+        <button type="button" id="btnSiguientes" class="action-item">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9 14 4 9 9 4"></polyline>
-            <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+            <polygon points="5 4 15 12 5 20 5 4"></polygon>
+            <line x1="19" y1="5" x2="19" y2="19"></line>
           </svg>
-          <span>Anterior</span>
+          <span>Siguientes</span>
         </button>
 
         <button type="button" id="btnCalidad" class="action-item">
@@ -685,12 +614,12 @@
         id="txtListaPersonalizada"
         rows="8"
         class="w-full rounded-xl border border-slate-900/20 bg-white/60 p-2.5 font-mono text-xs text-slate-900 focus:outline-none"
-        placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;México&quot;,TLNOVELAS HD&#10;https://..."
+        placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;México&quot;,Canal 1&#10;https://..."
       ></textarea>
 
       <div class="flex flex-wrap justify-end gap-2">
-        <button type="button" id="btnRestaurarListaBase" class="rounded-xl border border-slate-900/20 bg-white/50 px-3 py-2 text-xs font-bold text-slate-900">
-          Restaurar base
+        <button type="button" id="btnLimpiarLista" class="rounded-xl border border-slate-900/20 bg-white/50 px-3 py-2 text-xs font-bold text-slate-900">
+          Vaciar lista
         </button>
         <button type="button" id="btnAplicarListaPersonalizada" class="rounded-xl bg-[#2f7cf6] px-4 py-2 text-xs font-extrabold text-white">
           Aplicar lista
@@ -715,76 +644,9 @@
       "dnplus_panel_sync_v1"
     ];
 
-    const DEFAULT_CATEGORIES = [
-      {
-        name: "México",
-        channels: [
-          { num: "069", name: "NHL HD", logoText: "NHL", url: "" },
-          { num: "070", name: "Sony Central HD", logoText: "SONY", url: "" },
-          { num: "071", name: "Sportsman HD", logoText: "SPORT", url: "" },
-          { num: "072", name: "STUDIO UNIVERSAL HD", logoText: "STUDIO", url: "" },
-          { num: "073", name: "STUDIO UNIVERSAL HD+", logoText: "STUDIO", url: "" },
-          { num: "074", name: "STUDIO UNIVERSAL FHD", logoText: "STUDIO", url: "" },
-          { num: "075", name: "Televisa Monterrey", logoText: "TM", url: "" },
-          { num: "076", name: "TLNOVELAS HD", logoText: "tln", url: "" }
-        ]
-      },
-      {
-        name: "Perú",
-        channels: [
-          { num: "101", name: "América TV HD", logoText: "ATV", url: "" },
-          { num: "102", name: "Latina HD", logoText: "LAT", url: "" },
-          { num: "103", name: "Panamericana HD", logoText: "PAN", url: "" }
-        ]
-      },
-      {
-        name: "Chile",
-        channels: [
-          { num: "201", name: "Canal 13 HD", logoText: "13", url: "" },
-          { num: "202", name: "TVN HD", logoText: "TVN", url: "" },
-          { num: "203", name: "Mega HD", logoText: "MEGA", url: "" }
-        ]
-      },
-      {
-        name: "Bolivia",
-        channels: [
-          { num: "301", name: "Unitel HD", logoText: "UNITEL", url: "" },
-          { num: "302", name: "Red Uno HD", logoText: "UNO", url: "" }
-        ]
-      },
-      {
-        name: "Uruguay",
-        channels: [
-          { num: "401", name: "Canal 4 HD", logoText: "C4", url: "" },
-          { num: "402", name: "Canal 10 HD", logoText: "C10", url: "" }
-        ]
-      },
-      {
-        name: "Paraguay",
-        channels: [
-          { num: "501", name: "Telefuturo HD", logoText: "TF", url: "" },
-          { num: "502", name: "SNT Cerro Corá HD", logoText: "SNT", url: "" },
-          { num: "503", name: "RPC HD", logoText: "RPC", url: "" }
-        ]
-      },
-      {
-        name: "Panamá",
-        channels: [
-          { num: "601", name: "TVN Panamá HD", logoText: "TVN", url: "" },
-          { num: "602", name: "Telemetro HD", logoText: "TM", url: "" }
-        ]
-      },
-      {
-        name: "Puerto Rico",
-        channels: [
-          { num: "701", name: "WAPA TV HD", logoText: "WAPA", url: "" },
-          { num: "702", name: "Telemundo PR HD", logoText: "TLM", url: "" }
-        ]
-      }
-    ];
-
+    const playerStage = document.getElementById("playerStage");
     const tvVideo = document.getElementById("tvVideo");
-    const demoScene = document.getElementById("demoScene");
+    const channelWatermark = document.getElementById("channelWatermark");
     const hudLayer = document.getElementById("hudLayer");
     const currentChannelTitle = document.getElementById("currentChannelTitle");
     const wmMain = document.getElementById("wmMain");
@@ -812,17 +674,38 @@
     const volumeFill = document.getElementById("volumeFill");
     const volumeThumb = document.getElementById("volumeThumb");
 
-    let categoriesData = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+    // Inicia sin canales precargados hasta que lleguen desde el panel o se aplique una lista
+    let categoriesData = [];
     let activeCategoryIndex = 0;
-    let activeChannelIndex = 7;
-    let previousChannelRef = null;
-    let favoritesSet = new Set(["México|076"]);
+    let activeChannelIndex = 0;
+    let favoritesSet = new Set();
     let currentQuality = "480P";
     let brightnessVal = 0.68;
     let volumeVal = 0.65;
     let isLocked = false;
+    let isHudVisible = true;
     let hlsPlayer = null;
     let toastTimeout = null;
+
+    function tieneCanalesCargados() {
+      return Array.isArray(categoriesData) &&
+        categoriesData.some((cat) => Array.isArray(cat.channels) && cat.channels.length > 0);
+    }
+
+    function limpiarEstadoSinCanales() {
+      destroyHls();
+      try {
+        tvVideo.pause();
+        tvVideo.removeAttribute("src");
+        tvVideo.load();
+      } catch (_e) {}
+      currentChannelTitle.textContent = "";
+      wmMain.textContent = "";
+      wmSub.textContent = "";
+      channelWatermark.classList.add("hidden-wm");
+      iconCorazon.setAttribute("fill", "none");
+      renderCategoriesAndChannels();
+    }
 
     function showToast(msg) {
       toastPill.textContent = msg;
@@ -831,6 +714,12 @@
       toastTimeout = setTimeout(() => {
         toastPill.classList.remove("show");
       }, 2100);
+    }
+
+    function setHudVisible(visible) {
+      if (isLocked) return;
+      isHudVisible = Boolean(visible);
+      hudLayer.classList.toggle("hud-hidden", !isHudVisible);
     }
 
     function savePrefs() {
@@ -907,21 +796,23 @@
       }
     }
 
-    function playChannel(catIdx, chIdx, recordPrevious = true) {
+    function playChannel(catIdx, chIdx) {
+      if (!tieneCanalesCargados()) {
+        limpiarEstadoSinCanales();
+        return;
+      }
+
       const cat = categoriesData[catIdx];
       if (!cat || !cat.channels || !cat.channels[chIdx]) return;
-
-      if (recordPrevious && (catIdx !== activeCategoryIndex || chIdx !== activeChannelIndex)) {
-        previousChannelRef = { catIdx: activeCategoryIndex, chIdx: activeChannelIndex };
-      }
 
       activeCategoryIndex = catIdx;
       activeChannelIndex = chIdx;
       const ch = cat.channels[chIdx];
 
-      currentChannelTitle.textContent = ch.name;
-      wmMain.textContent = (ch.logoText || ch.name.slice(0, 3)).toLowerCase();
-      wmSub.textContent = cat.name.toLowerCase();
+      currentChannelTitle.textContent = ch.name || "";
+      wmMain.textContent = (ch.logoText || (ch.name || "").slice(0, 3)).toLowerCase();
+      wmSub.textContent = (cat.name || "").toLowerCase();
+      channelWatermark.classList.toggle("hidden-wm", !(ch.name || ch.logoText));
 
       const favKey = `${cat.name}|${ch.num}`;
       const isFav = favoritesSet.has(favKey);
@@ -939,12 +830,10 @@
           tvVideo.removeAttribute("src");
           tvVideo.load();
         } catch (_e) {}
-        demoScene.classList.remove("hidden-scene");
-        showToast(`${ch.num} · ${ch.name} (${cat.name})`);
+        showToast(`${ch.num} · ${ch.name}`);
         return;
       }
 
-      demoScene.classList.add("hidden-scene");
       const isHls = /\.m3u8(\?|#|$)/i.test(streamUrl);
 
       if (isHls && window.Hls && Hls.isSupported()) {
@@ -956,16 +845,13 @@
         });
         hlsPlayer.on(Hls.Events.ERROR, (_ev, data) => {
           if (data && data.fatal) {
-            demoScene.classList.remove("hidden-scene");
-            showToast("Flujo no disponible; mostrando vista previa");
+            showToast("Flujo no disponible");
           }
         });
       } else {
         tvVideo.src = streamUrl;
         tvVideo.load();
-        tvVideo.play().catch(() => {
-          demoScene.classList.remove("hidden-scene");
-        });
+        tvVideo.play().catch(() => {});
       }
 
       showToast(`${ch.num} · ${ch.name}`);
@@ -974,6 +860,12 @@
     function renderCategoriesAndChannels() {
       categoryListCol.innerHTML = "";
       channelsListCol.innerHTML = "";
+
+      if (!tieneCanalesCargados()) {
+        categoryListCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#334155;">Sin categorías</div>`;
+        channelsListCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#334155;">Sin canales</div>`;
+        return;
+      }
 
       categoriesData.forEach((cat, cIdx) => {
         const btn = document.createElement("button");
@@ -1007,7 +899,7 @@
 
         row.addEventListener("click", (e) => {
           e.stopPropagation();
-          playChannel(activeCategoryIndex, idx, true);
+          playChannel(activeCategoryIndex, idx);
           closeCategoryDrawer();
         });
 
@@ -1017,6 +909,7 @@
 
     function openCategoryDrawer() {
       if (isLocked) return;
+      setHudVisible(true);
       renderCategoriesAndChannels();
       categoryDrawerBackdrop.classList.add("open");
     }
@@ -1031,13 +924,15 @@
         closeCategoryDrawer();
         qualityModalBackdrop.classList.remove("open");
         listModalBackdrop.classList.remove("open");
+        isHudVisible = false;
         hudLayer.classList.add("hud-hidden");
         btnDesbloquearFijar.classList.add("visible");
-        showToast("Controles fijados");
+        showToast("Fijado");
       } else {
+        isHudVisible = true;
         hudLayer.classList.remove("hud-hidden");
         btnDesbloquearFijar.classList.remove("visible");
-        showToast("Controles desbloqueados");
+        showToast("Desbloqueado");
       }
     }
 
@@ -1089,7 +984,6 @@
       }
 
       if (Array.isArray(rawInput) && rawInput.length) {
-        // Si ya viene en formato categorías [{ name, channels }]
         if (rawInput[0] && Array.isArray(rawInput[0].channels)) {
           return rawInput.map((cat, cI) => ({
             name: cat.name || cat.cat || `Categoría ${cI + 1}`,
@@ -1103,7 +997,6 @@
           }));
         }
 
-        // Si viene como lista plana de canales/ítems [{ titulo/name, cat/group, url, img }]
         const mapCats = new Map();
         rawInput.forEach((item) => {
           if (!item || typeof item !== "object") return;
@@ -1142,7 +1035,7 @@
       return null;
     }
 
-    function aplicarListaDesdePanel(sourcePayload, toastTextMsg = "Lista vinculada desde el panel") {
+    function aplicarListaDesdePanel(sourcePayload, toastTextMsg = "Lista vinculada") {
       const parsed = parseCustomList(sourcePayload);
       if (!parsed || !parsed.length) return false;
       categoriesData = parsed;
@@ -1151,12 +1044,20 @@
       } catch (_e) {}
       activeCategoryIndex = 0;
       activeChannelIndex = 0;
-      playChannel(0, 0, false);
+      setHudVisible(true);
+      playChannel(0, 0);
       showToast(toastTextMsg);
       return true;
     }
 
-    // Escucha mensajes enviados desde el panel (postMessage / BroadcastChannel / localStorage)
+    // Al tocar la pantalla alterna la visibilidad de los controles (incluyendo abajo)
+    playerStage.addEventListener("click", (e) => {
+      if (isLocked) return;
+      if (e.target.closest("button") || e.target.closest(".vertical-track")) return;
+      setHudVisible(!isHudVisible);
+    });
+
+    // Escucha mensajes enviados desde el panel
     window.addEventListener("message", (event) => {
       const data = event && event.data;
       if (!data) return;
@@ -1187,15 +1088,26 @@
       }
     });
 
-    // API global sencilla por si el panel llama métodos directos en window
     window.DNPlusTVApp = {
       setList: (payload) => aplicarListaDesdePanel(payload, "Lista cargada en DNPlus TV"),
-      play: (catIdx = 0, chIdx = 0) => playChannel(catIdx, chIdx, true),
+      play: (catIdx = 0, chIdx = 0) => playChannel(catIdx, chIdx),
+      clear: () => {
+        categoriesData = [];
+        try { localStorage.removeItem(STORAGE_KEY_LIST); } catch (_e) {}
+        limpiarEstadoSinCanales();
+      },
       getCategories: () => categoriesData
     };
 
-    document.getElementById("btnAbrirCategoria").addEventListener("click", openCategoryDrawer);
-    document.getElementById("btnAtras").addEventListener("click", openCategoryDrawer);
+    document.getElementById("btnAbrirCategoria").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openCategoryDrawer();
+    });
+
+    document.getElementById("btnAtras").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openCategoryDrawer();
+    });
 
     categoryDrawerBackdrop.addEventListener("click", (e) => {
       if (e.target === categoryDrawerBackdrop) {
@@ -1203,20 +1115,20 @@
       }
     });
 
-    document.getElementById("btnAnterior").addEventListener("click", () => {
-      if (previousChannelRef) {
-        const target = previousChannelRef;
-        previousChannelRef = null;
-        playChannel(target.catIdx, target.chIdx, false);
-      } else {
-        const cat = categoriesData[activeCategoryIndex];
-        if (!cat || !cat.channels.length) return;
-        const prevIdx = (activeChannelIndex - 1 + cat.channels.length) % cat.channels.length;
-        playChannel(activeCategoryIndex, prevIdx, false);
+    document.getElementById("btnSiguientes").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!tieneCanalesCargados()) {
+        showToast("Sin canales");
+        return;
       }
+      const cat = categoriesData[activeCategoryIndex];
+      if (!cat || !cat.channels.length) return;
+      const nextIdx = (activeChannelIndex + 1) % cat.channels.length;
+      playChannel(activeCategoryIndex, nextIdx);
     });
 
-    document.getElementById("btnCalidad").addEventListener("click", () => {
+    document.getElementById("btnCalidad").addEventListener("click", (e) => {
+      e.stopPropagation();
       if (isLocked) return;
       qualityModalBackdrop.classList.add("open");
     });
@@ -1240,10 +1152,19 @@
       });
     });
 
-    document.getElementById("btnFijar").addEventListener("click", () => setLockedState(true));
-    btnDesbloquearFijar.addEventListener("click", () => setLockedState(false));
+    document.getElementById("btnFijar").addEventListener("click", (e) => {
+      e.stopPropagation();
+      setLockedState(true);
+    });
 
-    document.getElementById("btnFavorito").addEventListener("click", () => {
+    btnDesbloquearFijar.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setLockedState(false);
+    });
+
+    document.getElementById("btnFavorito").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!tieneCanalesCargados()) return;
       const cat = categoriesData[activeCategoryIndex];
       const ch = cat && cat.channels[activeChannelIndex];
       if (!cat || !ch) return;
@@ -1260,21 +1181,25 @@
       savePrefs();
     });
 
-    document.getElementById("btnCompartir").addEventListener("click", async () => {
+    document.getElementById("btnCompartir").addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!tieneCanalesCargados()) return;
       const cat = categoriesData[activeCategoryIndex];
       const ch = cat && cat.channels[activeChannelIndex];
-      const texto = ch ? `${ch.num} ${ch.name} (${cat.name})${ch.url ? " - " + ch.url : ""}` : "DNPlus TV";
+      const texto = ch ? `${ch.num} ${ch.name} (${cat.name})${ch.url ? " - " + ch.url : ""}` : "";
+      if (!texto) return;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(texto);
         }
       } catch (_e) {}
-      showToast("Canal copiado");
+      showToast("Copiado");
     });
 
-    document.getElementById("btnAyudaLista").addEventListener("click", () => {
+    document.getElementById("btnAyudaLista").addEventListener("click", (e) => {
+      e.stopPropagation();
       if (isLocked) return;
-      txtListaPersonalizada.value = JSON.stringify(categoriesData, null, 2);
+      txtListaPersonalizada.value = tieneCanalesCargados() ? JSON.stringify(categoriesData, null, 2) : "";
       listModalBackdrop.classList.add("open");
     });
 
@@ -1286,28 +1211,28 @@
       if (e.target === listModalBackdrop) listModalBackdrop.classList.remove("open");
     });
 
-    document.getElementById("btnRestaurarListaBase").addEventListener("click", () => {
-      categoriesData = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+    document.getElementById("btnLimpiarLista").addEventListener("click", () => {
+      categoriesData = [];
+      txtListaPersonalizada.value = "";
       try { localStorage.removeItem(STORAGE_KEY_LIST); } catch (_e) {}
-      activeCategoryIndex = 0;
-      activeChannelIndex = 7;
-      playChannel(0, 7, false);
+      limpiarEstadoSinCanales();
       listModalBackdrop.classList.remove("open");
-      showToast("Lista base restaurada");
+      showToast("Lista vaciada");
     });
 
     document.getElementById("btnAplicarListaPersonalizada").addEventListener("click", () => {
       try {
         const parsedCats = parseCustomList(txtListaPersonalizada.value);
         if (!parsedCats) {
-          showToast("Formato no válido");
+          limpiarEstadoSinCanales();
+          listModalBackdrop.classList.remove("open");
           return;
         }
         categoriesData = parsedCats;
         try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(categoriesData)); } catch (_e) {}
         activeCategoryIndex = 0;
         activeChannelIndex = 0;
-        playChannel(0, 0, false);
+        playChannel(0, 0);
         listModalBackdrop.classList.remove("open");
         showToast("Lista aplicada");
       } catch (_err) {
@@ -1360,12 +1285,17 @@
       applyBrightness(brightnessVal);
       applyVolume(volumeVal);
 
+      if (!tieneCanalesCargados()) {
+        limpiarEstadoSinCanales();
+        return;
+      }
+
       const safeCat = Math.min(Math.max(0, activeCategoryIndex), categoriesData.length - 1);
       const safeCh = Math.min(
         Math.max(0, activeChannelIndex),
         Math.max(0, (categoriesData[safeCat]?.channels?.length || 1) - 1)
       );
-      playChannel(safeCat, safeCh, false);
+      playChannel(safeCat, safeCh);
     })();
   </script>
 </body>
