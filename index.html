@@ -83,7 +83,7 @@
       border-radius: 10px;
     }
     .wrap {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 12px;
       display: grid;
@@ -309,6 +309,13 @@
       font-size: 12px;
       outline: none;
     }
+    textarea.ctrl {
+      min-height: 92px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.4;
+    }
     .btn-main {
       width: 100%;
       background: #059669;
@@ -318,6 +325,16 @@
       padding: 10px 12px;
       font-size: 12px;
       font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-blue {
+      background: #0284c7;
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 11px;
+      font-weight: 800;
       cursor: pointer;
     }
     .btn-sec {
@@ -344,14 +361,14 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 260px;
+      max-height: 300px;
       overflow-y: auto;
     }
     .saved-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       background: #020617;
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 11px;
@@ -391,6 +408,22 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+    .btn-edit {
+      background: rgba(2, 132, 199, 0.28);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .btn-rm {
       background: rgba(153, 27, 27, 0.35);
       color: #fecaca;
@@ -400,13 +433,29 @@
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
-      flex: 0 0 auto;
+    }
+    .editor-box {
+      background: #020617;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .editor-box.open {
+      display: flex;
     }
     .notice-bar {
       font-size: 11px;
       font-weight: 700;
       color: #38bdf8;
       min-height: 16px;
+    }
+    .inline-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -445,6 +494,44 @@
         <button type="button" class="btn-send-sm" onclick="emitMqttState(true)">Enviar</button>
       </div>
 
+      <!-- Editor rápido para canal caído seleccionado -->
+      <div id="channelEditorBox" class="editor-box">
+        <div class="section-head">
+          <span style="font-size:11px;font-weight:900;color:#38bdf8;">Editar Canal Caído (#<span id="editChannelIdxLabel">-</span>)</span>
+          <button type="button" class="btn-sec" onclick="closeChannelEditor()">Cerrar</button>
+        </div>
+        <div class="field">
+          <label for="editChannelTitle">Nombre</label>
+          <input id="editChannelTitle" class="ctrl" type="text" placeholder="Nombre del canal" />
+        </div>
+        <div class="field">
+          <label for="editChannelUrl">Nueva URL / Enlace de reemplazo</label>
+          <input id="editChannelUrl" class="ctrl" type="text" placeholder="Pegá la nueva URL funcionando" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="editChannelCategory">Categoría / País</label>
+            <select id="editChannelCategory" class="ctrl"></select>
+          </div>
+          <div class="field">
+            <label for="editChannelFormat">Formato</label>
+            <select id="editChannelFormat" class="ctrl">
+              <option value="auto">Auto</option>
+              <option value="mp4">MP4</option>
+              <option value="m3u8">M3U8</option>
+              <option value="numerico">Termina en N°</option>
+              <option value="youtube">YouTube</option>
+              <option value="okru">OK.ru</option>
+              <option value="url_directa">Embed / Link directo</option>
+            </select>
+          </div>
+        </div>
+        <div class="inline-actions">
+          <button type="button" class="btn-blue" onclick="saveEditedChannel(false)">Guardar Canal</button>
+          <button type="button" class="btn-send-sm" style="padding:8px 11px;font-size:11px;" onclick="saveEditedChannel(true)">Guardar y Enviar</button>
+        </div>
+      </div>
+
       <div class="card">
         <div class="section-head">
           <h2 class="section-title">Guardados (<span id="savedCountText">0</span>)</h2>
@@ -454,6 +541,26 @@
           </div>
         </div>
         <div id="savedChannelsList" class="saved-list"></div>
+      </div>
+
+      <!-- Actualizar todos los enlaces desde una sola URL -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Actualizar con una sola URL</h2>
+        </div>
+        <div class="field">
+          <label for="singleUpdateUrlInput">URL base / nuevo servidor o lista .m3u</label>
+          <input
+            id="singleUpdateUrlInput"
+            class="ctrl"
+            type="text"
+            placeholder="Ej: http://nuevo-servidor:8080 o https://.../lista.m3u"
+          />
+        </div>
+        <div class="inline-actions">
+          <button type="button" class="btn-blue" onclick="applySingleUrlUpdate()">Reemplazar Servidor / Host</button>
+          <button type="button" class="btn-sec" onclick="importM3uFromUrl()">Cargar Lista desde URL</button>
+        </div>
       </div>
     </section>
 
@@ -548,6 +655,30 @@
         <button type="submit" class="btn-main">Agregar y Enviar Directo</button>
         <div id="panelNotice" class="notice-bar"></div>
       </form>
+
+      <!-- Importador de EXTM3U, lista M3U pegada y archivo .m3u -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Subir EXTM3U / Lista M3U / Archivo .M3U</h2>
+          <label class="btn-sec" style="cursor:pointer;">
+            Subir Archivo .M3U
+            <input id="m3uFileInput" type="file" accept=".m3u,.m3u8,.txt,application/x-mpegURL,application/vnd.apple.mpegurl,text/plain" style="display:none;" onchange="handleM3uFileUpload(event)" />
+          </label>
+        </div>
+        <div class="field">
+          <label for="m3uRawTextarea">Pegar contenido #EXTM3U / M3U</label>
+          <textarea
+            id="m3uRawTextarea"
+            class="ctrl"
+            placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;Argentina&quot;,Canal Ejemplo HD&#10;https://ejemplo.com/stream.m3u8"
+          ></textarea>
+        </div>
+        <div class="inline-actions">
+          <button type="button" class="btn-blue" onclick="importM3uText(false)">Importar Lista</button>
+          <button type="button" class="btn-send-sm" style="padding:8px 11px;font-size:11px;" onclick="importM3uText(true)">Importar y Enviar</button>
+          <button type="button" class="btn-sec" onclick="clearM3uTextarea()">Limpiar</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -600,6 +731,7 @@
     let channels = [];
     let selectedCategory = 'tv';
     let activePreviewIndex = 0;
+    let editingChannelIndex = -1;
     let previewHls = null;
     let previewMpegts = null;
     let isPanelFs = false;
@@ -624,6 +756,39 @@
       } else {
         stageFallback.classList.add('hidden');
       }
+    }
+
+    function populateEditCategoryOptions() {
+      const sel = document.getElementById('editChannelCategory');
+      if (!sel) return;
+      sel.innerHTML = '';
+      Object.entries(PANEL_CATS).forEach(([key, label]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      });
+    }
+
+    function mapGroupToCategory(rawGroup) {
+      const txt = String(rawGroup || '').toLowerCase().trim();
+      if (!txt) return selectedCategory || 'tv';
+      const directEntries = Object.entries(PANEL_CATS);
+      for (const [key, label] of directEntries) {
+        if (txt === key || txt === label.toLowerCase() || txt.includes(label.toLowerCase())) {
+          return key;
+        }
+      }
+      if (txt.includes('peli') || txt.includes('cine') || txt.includes('movie')) return 'peliculas';
+      if (txt.includes('serie')) return 'series';
+      if (txt.includes('drama')) return 'drama';
+      if (txt.includes('deport') || txt.includes('sport') || txt.includes('futbol') || txt.includes('fútbol')) return 'deportes';
+      if (txt.includes('novel')) return 'novelas';
+      if (txt.includes('24/7') || txt.includes('24x7')) return '247';
+      if (txt.includes('music') || txt.includes('músic')) return 'musica';
+      if (txt.includes('cultur')) return 'cultura';
+      if (txt.includes('anim') || txt.includes('infantil') || txt.includes('kids')) return 'animados';
+      return selectedCategory || 'tv';
     }
 
     function saveChannels() {
@@ -818,6 +983,64 @@
       renderSavedChannelsList();
     }
 
+    function openChannelEditor(idx) {
+      const ch = channels[idx];
+      if (!ch) return;
+      editingChannelIndex = idx;
+      const box = document.getElementById('channelEditorBox');
+      const idxLabel = document.getElementById('editChannelIdxLabel');
+      const titleInput = document.getElementById('editChannelTitle');
+      const urlInput = document.getElementById('editChannelUrl');
+      const catSelect = document.getElementById('editChannelCategory');
+      const fmtSelect = document.getElementById('editChannelFormat');
+
+      if (idxLabel) idxLabel.textContent = String(idx + 1);
+      if (titleInput) titleInput.value = ch.title || '';
+      if (urlInput) urlInput.value = ch.url || '';
+      if (catSelect) catSelect.value = PANEL_CATS[ch.category] ? ch.category : 'tv';
+      if (fmtSelect) fmtSelect.value = ch.format || 'auto';
+      if (box) box.classList.add('open');
+    }
+
+    function closeChannelEditor() {
+      editingChannelIndex = -1;
+      const box = document.getElementById('channelEditorBox');
+      if (box) box.classList.remove('open');
+    }
+
+    function saveEditedChannel(sendAfter = false) {
+      if (editingChannelIndex < 0 || !channels[editingChannelIndex]) return;
+      const titleVal = String(document.getElementById('editChannelTitle')?.value || '').trim();
+      const urlVal = String(document.getElementById('editChannelUrl')?.value || '').trim();
+      const catVal = String(document.getElementById('editChannelCategory')?.value || 'tv');
+      const fmtVal = String(document.getElementById('editChannelFormat')?.value || 'auto');
+
+      if (!titleVal || !urlVal) {
+        setNotice('Completá nombre y nueva URL');
+        return;
+      }
+
+      channels[editingChannelIndex] = {
+        ...channels[editingChannelIndex],
+        title: titleVal,
+        url: urlVal,
+        category: PANEL_CATS[catVal] ? catVal : 'tv',
+        format: fmtVal
+      };
+      saveChannels();
+      renderSavedChannelsList();
+      if (activePreviewIndex === editingChannelIndex) {
+        playPreviewAt(editingChannelIndex);
+      }
+      if (sendAfter) {
+        activePreviewIndex = editingChannelIndex;
+        emitMqttState(true);
+      } else {
+        setNotice('Canal actualizado');
+      }
+      closeChannelEditor();
+    }
+
     function renderSavedChannelsList() {
       const container = document.getElementById('savedChannelsList');
       const countEl = document.getElementById('savedCountText');
@@ -851,14 +1074,26 @@
         pickBtn.appendChild(badge);
         pickBtn.appendChild(nameSpan);
 
+        const actions = document.createElement('div');
+        actions.className = 'item-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-edit';
+        editBtn.textContent = 'Editar';
+        editBtn.onclick = () => openChannelEditor(idx);
+
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'btn-rm';
         delBtn.textContent = '✕';
         delBtn.onclick = () => deleteSavedChannel(idx);
 
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
         row.appendChild(pickBtn);
-        row.appendChild(delBtn);
+        row.appendChild(actions);
         container.appendChild(row);
       });
     }
@@ -970,8 +1205,178 @@
       emitMqttState(true);
     }
 
+    function parseM3uContent(rawText) {
+      const lines = String(rawText || '').split(/\r?\n/);
+      const parsedItems = [];
+      let pendingMeta = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        if (line.startsWith('#EXTINF:')) {
+          const logoMatch = line.match(/tvg-logo=["']([^"']+)["']/i);
+          const groupMatch = line.match(/group-title=["']([^"']+)["']/i);
+          const commaIdx = line.indexOf(',');
+          const rawName = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : 'Canal M3U';
+          pendingMeta = {
+            title: rawName || 'Canal M3U',
+            img: logoMatch ? logoMatch[1].trim() : '',
+            category: mapGroupToCategory(groupMatch ? groupMatch[1].trim() : '')
+          };
+          continue;
+        }
+
+        if (line.startsWith('#')) continue;
+
+        if (/^(https?:\/\/|rtmp:\/\/|rtsp:\/\/|\/\/)/i.test(line)) {
+          const cleanUrl = line.startsWith('//') ? 'https:' + line : line;
+          parsedItems.push({
+            title: pendingMeta?.title || `Canal ${parsedItems.length + 1}`,
+            url: cleanUrl,
+            category: pendingMeta?.category || selectedCategory || 'tv',
+            format: 'auto',
+            img: pendingMeta?.img || ''
+          });
+          pendingMeta = null;
+        }
+      }
+      return parsedItems;
+    }
+
+    function importM3uText(sendAfter = false) {
+      const ta = document.getElementById('m3uRawTextarea');
+      const raw = String(ta?.value || '').trim();
+      if (!raw) {
+        setNotice('Pegá una lista #EXTM3U / M3U primero');
+        return;
+      }
+      const imported = parseM3uContent(raw);
+      if (!imported.length) {
+        setNotice('No se encontraron enlaces válidos en la lista M3U');
+        return;
+      }
+      channels = [...imported, ...channels];
+      saveChannels();
+      renderSavedChannelsList();
+      playPreviewAt(0);
+      if (sendAfter) {
+        emitMqttState(true);
+      } else {
+        setNotice(`Importados ${imported.length} elementos M3U`);
+      }
+    }
+
+    function handleM3uFileUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = String(e.target?.result || '');
+        const ta = document.getElementById('m3uRawTextarea');
+        if (ta) ta.value = content;
+        const imported = parseM3uContent(content);
+        if (!imported.length) {
+          setNotice('El archivo .M3U no contiene enlaces válidos');
+          return;
+        }
+        channels = [...imported, ...channels];
+        saveChannels();
+        renderSavedChannelsList();
+        playPreviewAt(0);
+        emitMqttState(false);
+        setNotice(`Cargado archivo "${file.name}" (${imported.length} canales)`);
+      };
+      reader.onerror = () => {
+        setNotice('Error al leer el archivo .M3U');
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearM3uTextarea() {
+      const ta = document.getElementById('m3uRawTextarea');
+      if (ta) ta.value = '';
+      setNotice('Texto M3U limpiado');
+    }
+
+    function applySingleUrlUpdate() {
+      if (!channels.length) {
+        setNotice('No hay canales guardados para actualizar');
+        return;
+      }
+      const rawTarget = String(document.getElementById('singleUpdateUrlInput')?.value || '').trim();
+      if (!rawTarget) {
+        setNotice('Ingresá la nueva URL o servidor');
+        return;
+      }
+
+      let updatedCount = 0;
+      const cleanTarget = rawTarget.replace(/\/+$/, '');
+
+      channels = channels.map((ch) => {
+        const currentUrl = String(ch.url || '').trim();
+        if (!currentUrl || /youtu\.be|youtube\.com|ok\.ru/i.test(currentUrl)) {
+          return ch;
+        }
+        try {
+          const targetObj = new URL(cleanTarget);
+          const curObj = new URL(currentUrl);
+          if (targetObj.pathname && targetObj.pathname !== '/') {
+            updatedCount++;
+            return { ...ch, url: cleanTarget };
+          }
+          curObj.protocol = targetObj.protocol;
+          curObj.host = targetObj.host;
+          updatedCount++;
+          return { ...ch, url: curObj.toString() };
+        } catch (e) {
+          updatedCount++;
+          return { ...ch, url: `${cleanTarget}/${currentUrl.replace(/^\/+/, '')}` };
+        }
+      });
+
+      saveChannels();
+      renderSavedChannelsList();
+      if (channels[activePreviewIndex]) {
+        playPreviewAt(activePreviewIndex);
+      }
+      emitMqttState(false);
+      setNotice(`Actualizados ${updatedCount} enlaces con la nueva URL`);
+    }
+
+    async function importM3uFromUrl() {
+      const rawUrl = String(document.getElementById('singleUpdateUrlInput')?.value || '').trim();
+      if (!rawUrl) {
+        setNotice('Ingresá una URL de lista .m3u');
+        return;
+      }
+      setNotice('Descargando lista M3U...');
+      try {
+        const resp = await fetch(rawUrl);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const text = await resp.text();
+        const ta = document.getElementById('m3uRawTextarea');
+        if (ta) ta.value = text;
+        const imported = parseM3uContent(text);
+        if (!imported.length) {
+          setNotice('La URL no devolvió canales M3U válidos');
+          return;
+        }
+        channels = imported;
+        saveChannels();
+        renderSavedChannelsList();
+        playPreviewAt(0);
+        emitMqttState(true);
+        setNotice(`Lista actualizada desde URL (${imported.length} canales)`);
+      } catch (err) {
+        setNotice('No se pudo cargar la URL (revisá CORS o pegá el M3U)');
+      }
+    }
+
     function deleteSavedChannel(idx) {
       channels.splice(idx, 1);
+      if (editingChannelIndex === idx) closeChannelEditor();
       saveChannels();
       if (activePreviewIndex >= channels.length) activePreviewIndex = Math.max(0, channels.length - 1);
       renderSavedChannelsList();
@@ -981,6 +1386,7 @@
     function clearAllSavedChannels() {
       channels = [];
       activePreviewIndex = 0;
+      closeChannelEditor();
       saveChannels();
       detenerTodo();
       setFallback('Sin elementos guardados');
@@ -1041,6 +1447,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      populateEditCategoryOptions();
       loadChannels();
       setFormCategory('tv');
       renderSavedChannelsList();
