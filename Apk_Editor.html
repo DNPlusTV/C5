@@ -1,10 +1,9 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editor APK DNPlus - Explorador &amp; Reempaquetador</title>
+  <title>Editor APK DNPlus - Explorador &amp; Extractor TV</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
@@ -141,7 +140,6 @@
       border-color: var(--accent-cyan);
     }
 
-    /* Switch toggle táctil */
     .dn-switch {
       position: relative;
       display: inline-block;
@@ -190,7 +188,7 @@
   </style>
 </head>
 <body class="dn-shell antialiased">
-  <!-- Notificación Toast flotante (sin alert/confirm) -->
+  <!-- Notificación Toast flotante -->
   <div id="toastBox" class="fixed bottom-4 left-1/2 z-50 hidden w-[92%] max-w-md -translate-x-1/2 rounded-2xl border border-sky-400/50 bg-[#0e1526]/95 px-4 py-3 text-xs font-bold text-white shadow-2xl backdrop-blur">
     <div class="flex items-center gap-2.5">
       <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-sky-400"></span>
@@ -198,10 +196,9 @@
     </div>
   </div>
 
-  <!-- Modal / Drawer Editor de Archivo Interno (Texto, Imagen, Renombrar, Eliminar) -->
+  <!-- Modal / Drawer Editor de Archivo Interno -->
   <div id="modalEditorArchivo" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/80 p-2 backdrop-blur-sm sm:items-center sm:p-4">
     <div class="dn-card flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden border border-sky-400/35 shadow-2xl">
-      <!-- Cabecera del editor de archivo -->
       <div class="flex items-center justify-between gap-2 border-b border-slate-700/70 bg-[#111a30] px-4 py-3">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
@@ -219,7 +216,6 @@
         </button>
       </div>
 
-      <!-- Barra de acciones rápidas del archivo abierto (Renombrar / Descargar / Eliminar) -->
       <div class="flex flex-wrap items-center gap-2 border-b border-slate-700/50 bg-[#0b1222] px-4 py-2.5">
         <div class="flex min-w-0 flex-1 items-center gap-1.5">
           <input
@@ -240,12 +236,9 @@
         </button>
       </div>
 
-      <!-- Cuerpo dinámico según tipo de archivo (Imagen vs Texto vs Binario) -->
       <div class="flex-1 space-y-4 overflow-y-auto p-4">
-        <!-- VISTA 1: REEMPLAZADOR DE IMAGEN / ÍCONO -->
         <div id="vistaEditorImagen" class="hidden space-y-4">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <!-- Vista previa actual -->
             <div class="dn-subcard flex flex-col items-center justify-center p-4 text-center">
               <span class="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-sky-300">
                 Imagen actual dentro del APK
@@ -256,9 +249,7 @@
               <span id="imgDimensionesLabel" class="mt-2 text-[11px] text-slate-400">-- × -- px</span>
             </div>
 
-            <!-- Opciones de reemplazo -->
             <div class="space-y-3">
-              <!-- Opción A: Subir archivo desde el celular -->
               <div class="dn-subcard space-y-2 p-3">
                 <label for="inpReemplazarImagenFile" class="block text-xs font-extrabold text-fuchsia-300">
                   Opción A: Subir imagen desde tu celular/PC
@@ -267,11 +258,10 @@
                   id="inpReemplazarImagenFile"
                   type="file"
                   accept="image/png,image/jpeg,image/webp,image/*"
-                  class="block w-full cursor-pointer text-xs text-slate-300 file:mr-2.5 file:cursor-pointer file:rounded-lg file:border-0 file:bg-sky-400/20 file:px-3 file:py-2 file:text-xs file:font-bold file:text-sky-300"
+                  class="block w-full cursor-pointer text-xs text-slate-300 file:mr-2.5 file:cursor-pointer file:rounded-lg file:border-0 file:bg-sky-400/20 file:px-3 py-2 file:text-xs file:font-bold file:text-sky-300"
                 />
               </div>
 
-              <!-- Opción B: Generar ícono DNPlus en Canvas -->
               <div class="dn-subcard space-y-2.5 p-3">
                 <span class="block text-xs font-extrabold text-sky-300">
                   Opción B: Generar Ícono DNPlus en Canvas
@@ -310,7 +300,6 @@
           </div>
         </div>
 
-        <!-- VISTA 2: EDITOR DE TEXTO / HTML / JSON / XML -->
         <div id="vistaEditorTexto" class="hidden space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-300">
@@ -331,7 +320,6 @@
           </button>
         </div>
 
-        <!-- VISTA 3: ARCHIVO BINARIO (classes.dex, resources.arsc, etc.) -->
         <div id="vistaEditorBinario" class="hidden space-y-3">
           <div class="dn-subcard p-4 text-xs leading-relaxed text-slate-300">
             <p class="font-extrabold text-amber-300">Archivo binario compilado de Android</p>
@@ -355,10 +343,9 @@
   </div>
 
   <!-- =========================================================
-       CONTENIDO PRINCIPAL DE LA APLICACIÓN
+       CONTENIDO PRINCIPAL
        ========================================================= -->
   <main class="mx-auto max-w-5xl px-3.5 py-4 sm:px-6 sm:py-6">
-    <!-- Encabezado -->
     <header class="dn-card mb-4 p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
@@ -366,7 +353,7 @@
             DNPLUS APK EXPLORER
           </span>
           <span class="rounded-full border border-fuchsia-300/35 bg-fuchsia-300/10 px-3 py-1 text-[11px] font-bold text-fuchsia-300">
-            JSZip Engine · Edición Total
+            Extractor TV · JSZip · Reempaquetador
           </span>
         </div>
         <span id="badgeEstadoApk" class="rounded-full border border-slate-600/50 bg-slate-800/80 px-3 py-1 text-[11px] font-bold text-slate-300">
@@ -375,14 +362,14 @@
       </div>
 
       <h1 class="mt-2.5 text-xl font-black tracking-tight text-white sm:text-2xl">
-        Editor APK <span class="text-sky-400">DNPlus</span> - <span class="text-fuchsia-300">Explorador &amp; Reempaquetador</span>
+        Editor APK <span class="text-sky-400">DNPlus</span> - <span class="text-fuchsia-300">Canales TV &amp; Copiado</span>
       </h1>
       <p class="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
-        Abrí cualquier archivo <code class="text-sky-300">.apk</code> o <code class="text-fuchsia-300">.zip</code> desde tu celular o PC, explorá sus carpetas internas, cambiá íconos, editá <code class="text-sky-300">index.html</code>, <code class="text-fuchsia-300">canales.json</code> o <code class="text-sky-300">Filme.json</code>, agregá archivos y reempaquetá tu APK.
+        Cargá un <code class="text-sky-300">.apk</code> o <code class="text-fuchsia-300">.zip</code> para traer automáticamente todos los enlaces/canales de TV encontrados adentro, copiarlos de a uno o en bloque (<code class="text-sky-300">#EXTM3U</code> / <code class="text-fuchsia-300">JSON</code>), editar archivos y reempaquetar.
       </p>
     </header>
 
-    <!-- 1. Cargador Real de Archivo .APK / .ZIP (Drag & Drop + Selector) -->
+    <!-- 1. Cargador Real de Archivo .APK / .ZIP -->
     <section class="dn-card mb-4 p-4 sm:p-5">
       <div
         id="dropzoneApk"
@@ -395,7 +382,7 @@
           Tocá para elegir un archivo <span class="text-sky-400">.APK</span> o <span class="text-fuchsia-300">.ZIP</span> (o arrastralo acá)
         </p>
         <p class="mt-1 text-xs text-slate-400">
-          Todo se procesa localmente en tu navegador sin subir tu APK a servidores externos.
+          Escanea automáticamente los archivos internos del APK para detectar canales/enlaces TV y listas.
         </p>
         <input id="inputCargarApk" type="file" accept=".apk,.zip,application/vnd.android.package-archive,application/zip" class="hidden" />
         <div class="mt-3 flex flex-wrap justify-center gap-2">
@@ -403,12 +390,11 @@
             📂 Elegir archivo .APK / .ZIP
           </button>
           <button type="button" id="btnCrearApkDemo" class="btn-pink-dn px-4 py-2.5 text-xs sm:text-sm">
-            ⚡ Crear APK Demo DNPlus para probar
+            ⚡ Crear APK Demo con Canales TV
           </button>
         </div>
       </div>
 
-      <!-- Resumen de Metadatos del APK cargado -->
       <div id="panelResumenApk" class="mt-4 hidden space-y-3 border-t border-slate-700/60 pt-4">
         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <div class="dn-subcard p-3">
@@ -424,20 +410,17 @@
             <div id="metaCantidadArchivos" class="mt-0.5 text-xs font-extrabold text-fuchsia-300 sm:text-sm">0</div>
           </div>
           <div class="dn-subcard p-3">
-            <div class="text-[11px] font-bold text-slate-400">Íconos / Assets</div>
-            <div id="metaIconosAssets" class="mt-0.5 text-xs font-extrabold text-emerald-300 sm:text-sm">0 / 0</div>
+            <div class="text-[11px] font-bold text-slate-400">Canales / Streams TV</div>
+            <div id="metaCanalesDetectados" class="mt-0.5 text-xs font-extrabold text-emerald-300 sm:text-sm">0 detectados</div>
           </div>
         </div>
 
-        <!-- Accesos rápidos detectados automáticamente (Íconos, Assets y Strings del Manifest) -->
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div class="dn-subcard p-3">
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">
               Assets &amp; Íconos detectados (1 toque para editar)
             </div>
-            <div id="chipsDetectadosContainer" class="mt-2 flex flex-wrap gap-1.5">
-              <!-- Chips generados dinámicamente -->
-            </div>
+            <div id="chipsDetectadosContainer" class="mt-2 flex flex-wrap gap-1.5"></div>
           </div>
 
           <div class="dn-subcard p-3">
@@ -452,9 +435,51 @@
       </div>
     </section>
 
-    <!-- 2. Herramientas Rápidas: Buscar/Reemplazar URLs en lote + Agregar Archivo al APK -->
+    <!-- 2. Extractor de Todos los Canales TV del APK + Botones de Copiado -->
+    <section id="seccionCanalesTvApk" class="dn-card mb-4 hidden space-y-3.5 p-4 sm:p-5">
+      <div class="flex flex-col gap-3 border-b border-slate-700/60 pb-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-fuchsia-300">
+            Canales &amp; Enlaces TV Extraídos del APK (<span id="contadorCanalesTv" class="text-sky-400">0</span>)
+          </h2>
+          <p class="text-[11px] text-slate-400">
+            Traídos desde archivos <code class="text-sky-300">assets/</code>, <code class="text-fuchsia-300">.m3u/.m3u8</code>, <code class="text-sky-300">.json</code>, <code class="text-sky-300">.html</code> o <code class="text-sky-300">.js</code> dentro del APK.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnCopiarTodosCanalesM3u" class="btn-primary-dn px-3.5 py-2 text-xs">
+            📋 Copiar todos (#EXTM3U)
+          </button>
+          <button type="button" id="btnCopiarSoloUrlsTv" class="btn-pink-dn px-3.5 py-2 text-xs">
+            🔗 Copiar solo URLs
+          </button>
+          <button type="button" id="btnCopiarCanalesJson" class="btn-secondary-dn px-3.5 py-2 text-xs text-sky-300">
+            { } Copiar JSON
+          </button>
+          <button type="button" id="btnDescargarCanalesM3u" class="btn-secondary-dn px-3.5 py-2 text-xs">
+            ⬇ Descargar .m3u
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <input
+          id="inpBuscarCanalTv"
+          type="text"
+          placeholder="🔍 Filtrar canal, grupo, archivo origen o URL..."
+          class="dn-field w-full px-3.5 py-2 text-xs sm:w-80"
+        />
+        <span id="resumenFiltroCanales" class="text-[11px] text-slate-400">
+          Mostrando todos los streams detectados
+        </span>
+      </div>
+
+      <div id="listaCanalesTvExtraidos" class="max-h-[380px] space-y-2 overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- 3. Herramientas Rápidas: Reemplazo en lote + Agregar Archivo -->
     <section id="seccionHerramientasRapidas" class="mb-4 hidden grid-cols-1 gap-4 lg:grid-cols-2">
-      <!-- Búsqueda y reemplazo masivo en archivos de texto/assets -->
       <div class="dn-card space-y-3 p-4">
         <div class="border-b border-slate-700/60 pb-2">
           <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
@@ -496,7 +521,6 @@
         </div>
       </div>
 
-      <!-- Agregar nuevo archivo (JSON, HTML, Ícono, M3U) dentro del APK -->
       <div class="dn-card space-y-3 p-4">
         <div class="border-b border-slate-700/60 pb-2">
           <h2 class="text-xs font-extrabold uppercase tracking-wider text-fuchsia-300">
@@ -543,7 +567,7 @@
       </div>
     </section>
 
-    <!-- 3. Explorador Completo de Archivos Internos del APK -->
+    <!-- 4. Explorador Completo de Archivos Internos del APK -->
     <section id="seccionExploradorArchivos" class="dn-card mb-4 hidden p-4 sm:p-5">
       <div class="mb-3 flex flex-col gap-2.5 border-b border-slate-700/60 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -563,7 +587,6 @@
         />
       </div>
 
-      <!-- Filtros por tipo / carpeta -->
       <div id="filtrosTipoContainer" class="mb-3 flex gap-2 overflow-x-auto pb-1">
         <button type="button" data-tipo-filtro="todos" class="pill-filter active px-3.5 py-1.5 text-xs">
           Todos
@@ -582,13 +605,10 @@
         </button>
       </div>
 
-      <!-- Lista de archivos -->
-      <div id="listaArchivosApk" class="max-h-[430px] space-y-2 overflow-y-auto pr-1">
-        <!-- Filas generadas dinámicamente -->
-      </div>
+      <div id="listaArchivosApk" class="max-h-[430px] space-y-2 overflow-y-auto pr-1"></div>
     </section>
 
-    <!-- 4. Reempaquetado y Exportación (.APK + Backup .ZIP / JSON) -->
+    <!-- 5. Reempaquetado y Exportación -->
     <section id="seccionExportarApk" class="dn-card hidden space-y-4 p-4 sm:p-5">
       <div class="border-b border-slate-700/60 pb-2.5">
         <h2 class="text-sm font-extrabold uppercase tracking-wider text-fuchsia-300">
@@ -596,14 +616,13 @@
         </h2>
       </div>
 
-      <!-- Toggle limpiar firma META-INF -->
       <label class="dn-subcard flex cursor-pointer items-center justify-between gap-3 p-3.5">
         <div>
           <div class="text-xs font-extrabold text-white">
             Eliminar firma vieja (<code class="text-fuchsia-300">META-INF/*.RSA, .SF, .MF</code>) al reempaquetar
           </div>
           <div class="mt-0.5 text-[11px] leading-relaxed text-slate-400">
-            Recomendado: al modificar archivos dentro de un APK, la firma original deja de ser válida. Al quitar <code class="text-slate-300">META-INF</code> queda limpio para firmarlo en Android con <strong>MT Manager</strong>, <strong>APK Signer</strong> o <strong>Uber Apk Signer</strong> antes de instalar.
+            Recomendado: al modificar archivos dentro de un APK, la firma original deja de ser válida. Al quitar <code class="text-slate-300">META-INF</code> queda limpio para firmarlo en Android con <strong>MT Manager</strong> o <strong>APK Signer</strong> antes de instalar.
           </div>
         </div>
         <span class="dn-switch">
@@ -627,11 +646,6 @@
   </main>
 
   <script>
-    /**
-     * Editor APK DNPlus - Explorador & Reempaquetador
-     * Utiliza JSZip para inspeccionar, editar texto/imágenes, reemplazar URLs en lote,
-     * agregar/renombrar/eliminar entradas y reempaquetar archivos .apk en el navegador.
-     */
     const dropzoneApk = document.getElementById("dropzoneApk");
     const inputCargarApk = document.getElementById("inputCargarApk");
     const badgeEstadoApk = document.getElementById("badgeEstadoApk");
@@ -640,9 +654,15 @@
     const metaNombreApk = document.getElementById("metaNombreApk");
     const metaTamanoApk = document.getElementById("metaTamanoApk");
     const metaCantidadArchivos = document.getElementById("metaCantidadArchivos");
-    const metaIconosAssets = document.getElementById("metaIconosAssets");
+    const metaCanalesDetectados = document.getElementById("metaCanalesDetectados");
     const chipsDetectadosContainer = document.getElementById("chipsDetectadosContainer");
     const manifestStringsBox = document.getElementById("manifestStringsBox");
+
+    const seccionCanalesTvApk = document.getElementById("seccionCanalesTvApk");
+    const contadorCanalesTv = document.getElementById("contadorCanalesTv");
+    const inpBuscarCanalTv = document.getElementById("inpBuscarCanalTv");
+    const resumenFiltroCanales = document.getElementById("resumenFiltroCanales");
+    const listaCanalesTvExtraidos = document.getElementById("listaCanalesTvExtraidos");
 
     const seccionHerramientasRapidas = document.getElementById("seccionHerramientasRapidas");
     const seccionExploradorArchivos = document.getElementById("seccionExploradorArchivos");
@@ -652,7 +672,6 @@
     const listaArchivosApk = document.getElementById("listaArchivosApk");
     const contadorFiltrados = document.getElementById("contadorFiltrados");
 
-    // Referencias Modal Editor
     const modalEditorArchivo = document.getElementById("modalEditorArchivo");
     const modalTipoBadge = document.getElementById("modalTipoBadge");
     const modalTamanoLabel = document.getElementById("modalTamanoLabel");
@@ -675,17 +694,14 @@
     const toastBox = document.getElementById("toastBox");
     const toastText = document.getElementById("toastText");
 
-    // Estado en memoria del APK
     let zipActual = null;
     let nombreArchivoApkOriginal = "dnplus_app.apk";
-    let entradasApk = []; // [{ path, size, category, isText, isImage, modified }]
+    let entradasApk = [];
+    let canalesTvExtraidos = [];
     let filtroTipoActivo = "todos";
     let rutaArchivoAbierto = "";
     let toastTimer = null;
 
-    /**
-     * Muestra notificación flotante no bloqueante.
-     */
     function mostrarAviso(mensaje) {
       if (!toastBox || !toastText) return;
       toastText.textContent = mensaje;
@@ -696,9 +712,6 @@
       }, 3000);
     }
 
-    /**
-     * Formatea bytes a lectura amigable (B, KB, MB).
-     */
     function formatearBytes(bytes) {
       const num = Number(bytes) || 0;
       if (num < 1024) return `${num} B`;
@@ -706,11 +719,21 @@
       return `${(num / (1024 * 1024)).toFixed(2)} MB`;
     }
 
-    /**
-     * Copia texto al portapapeles con fallback execCommand.
-     */
+    function escaparHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     async function copiarTextoSeguro(texto, msgOk = "Copiado al portapapeles.") {
       const val = String(texto || "");
+      if (!val.trim()) {
+        mostrarAviso("No hay contenido para copiar.");
+        return;
+      }
+
       try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
           await navigator.clipboard.writeText(val);
@@ -735,9 +758,6 @@
       }
     }
 
-    /**
-     * Descarga un Blob con nombre específico.
-     */
     function descargarBlob(blob, nombreArchivo) {
       try {
         const url = URL.createObjectURL(blob);
@@ -753,16 +773,12 @@
       }
     }
 
-    /**
-     * Clasifica una ruta interna del APK por tipo (imagen, texto/asset, xml, binario).
-     */
     function clasificarEntrada(path, bytesHeader = null) {
       const lower = path.toLowerCase();
       const esImagen = /\.(png|jpg|jpeg|webp|gif|bmp)$/i.test(lower);
       const esXml = /\.xml$/i.test(lower);
       const esTextoPorExt = /\.(html|htm|json|js|css|txt|m3u|m3u8|properties|cfg|ini|svg|md)$/i.test(lower);
 
-      // En APKs reales, AndroidManifest.xml y res/*.xml suelen estar en formato AXML binario (empieza con 0x03 0x00)
       let isXmlBinario = false;
       if (esXml && bytesHeader && bytesHeader.length >= 4) {
         const esAxml = bytesHeader[0] === 0x03 && bytesHeader[1] === 0x00 && bytesHeader[2] === 0x08 && bytesHeader[3] === 0x00;
@@ -788,14 +804,10 @@
       };
     }
 
-    /**
-     * Extrae cadenas legibles ASCII/UTF-16 de AndroidManifest.xml (incluso si es AXML compilado).
-     */
     function extraerStringsLegiblesManifest(uint8) {
       if (!uint8 || !uint8.length) return [];
       const encontrados = new Set();
 
-      // 1. Buscar strings UTF-16LE (común en pool de strings de Android AXML)
       let actualUtf16 = "";
       for (let i = 0; i < uint8.length - 1; i += 2) {
         const charCode = uint8[i] | (uint8[i + 1] << 8);
@@ -807,7 +819,6 @@
         }
       }
 
-      // 2. Buscar strings ASCII/UTF-8 directos
       let actualAscii = "";
       for (let i = 0; i < uint8.length; i++) {
         const b = uint8[i];
@@ -819,29 +830,226 @@
         }
       }
 
-      const lista = Array.from(encontrados).filter((s) =>
+      return Array.from(encontrados).filter((s) =>
         s.includes(".") ||
         s.includes("http") ||
         s.includes("DN") ||
         s.includes("Activity") ||
         s.includes("permission") ||
         /^[a-zA-Z0-9 _-]{4,40}$/.test(s)
-      );
-
-      return lista.slice(0, 35);
+      ).slice(0, 35);
     }
 
     /**
-     * Reconstruye el índice de archivos desde zipActual y actualiza el resumen de metadatos.
+     * Extrae canales y enlaces de TV desde el contenido de texto de un archivo dentro del APK.
      */
+    function extraerCanalesDesdeTexto(texto, origenPath) {
+      const encontrados = [];
+      const raw = String(texto || "");
+      if (!raw.trim()) return encontrados;
+
+      // 1. Bloques #EXTINF + URL
+      const lineas = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      let extinfPendiente = null;
+
+      for (const linea of lineas) {
+        if (linea.toUpperCase().startsWith("#EXTINF:")) {
+          const grupoMatch = linea.match(/group-title=["']([^"']*)["']/i);
+          const logoMatch = linea.match(/tvg-logo=["']([^"']*)["']/i);
+          const comaIdx = linea.lastIndexOf(",");
+          const nombre = comaIdx >= 0 ? linea.slice(comaIdx + 1).trim() : "Canal TV";
+          extinfPendiente = {
+            nombre: nombre || "Canal TV",
+            grupo: grupoMatch ? grupoMatch[1].trim() : "TV en Vivo",
+            logo: logoMatch ? logoMatch[1].trim() : ""
+          };
+          continue;
+        }
+
+        if (/^https?:\/\/[^\s"'<>]+/i.test(linea)) {
+          const urlMatch = linea.match(/https?:\/\/[^\s"'<>]+/i);
+          const urlLimpia = urlMatch ? urlMatch[0].replace(/[,;)\]]+$/, "") : linea;
+          if (esUrlStreamOTv(urlLimpia, extinfPendiente ? extinfPendiente.nombre : "")) {
+            encontrados.push({
+              nombre: extinfPendiente?.nombre || derivarNombreCanalDeUrl(urlLimpia),
+              grupo: extinfPendiente?.grupo || "TV / Stream",
+              logo: extinfPendiente?.logo || "",
+              url: urlLimpia,
+              origen: origenPath
+            });
+          }
+          extinfPendiente = null;
+        }
+      }
+
+      // 2. Objetos JSON con título/nombre y url/stream/link
+      if (/\.json$/i.test(origenPath)) {
+        try {
+          const parsed = JSON.parse(raw);
+          const recorrerJson = (nodo, grupoActual = "TV en Vivo") => {
+            if (Array.isArray(nodo)) {
+              nodo.forEach((el) => recorrerJson(el, grupoActual));
+              return;
+            }
+            if (nodo && typeof nodo === "object") {
+              const grp = nodo.group || nodo.cat || nodo.categoria || grupoActual;
+              const urlCand = nodo.url || nodo.stream || nodo.link || nodo.file || nodo.m3u8 || "";
+              if (typeof urlCand === "string" && /^https?:\/\//i.test(urlCand.trim())) {
+                const u = urlCand.trim();
+                const nombreObj = nodo.titulo || nodo.title || nodo.name || nodo.canal || derivarNombreCanalDeUrl(u);
+                if (esUrlStreamOTv(u, nombreObj)) {
+                  encontrados.push({
+                    nombre: String(nombreObj).trim(),
+                    grupo: String(grp).trim() || "TV en Vivo",
+                    logo: String(nodo.img || nodo.logo || nodo.poster || "").trim(),
+                    url: u,
+                    origen: origenPath
+                  });
+                }
+              }
+              Object.values(nodo).forEach((val) => {
+                if (val && typeof val === "object") recorrerJson(val, grp);
+              });
+            }
+          };
+          recorrerJson(parsed);
+        } catch (_jsonErr) {}
+      }
+
+      // 3. Cualquier URL de stream/TV suelta en HTML, JS, TXT o XML
+      const regexUrls = raw.match(/https?:\/\/[^\s"'<>`)\]]+/gi) || [];
+      regexUrls.forEach((bruta) => {
+        const limpia = bruta.replace(/[,;]+$/, "");
+        if (esUrlStreamOTv(limpia, "")) {
+          encontrados.push({
+            nombre: derivarNombreCanalDeUrl(limpia),
+            grupo: "Stream / TV",
+            logo: "",
+            url: limpia,
+            origen: origenPath
+          });
+        }
+      });
+
+      return encontrados;
+    }
+
+    function esUrlStreamOTv(url, nombre = "") {
+      const u = String(url || "").toLowerCase();
+      if (!/^https?:\/\//i.test(u)) return false;
+      if (/\.(png|jpg|jpeg|gif|webp|svg|ico|css|js|woff2?|ttf|map)(\?|#|$)/i.test(u)) {
+        return false;
+      }
+      const tienePatronStream =
+        /\.(m3u8|m3u|ts|m4s|mpd|mp4|mkv|aac|mp3)(\?|#|$)/i.test(u) ||
+        /\/live\//i.test(u) ||
+        /\/hls\//i.test(u) ||
+        /get\.php/i.test(u) ||
+        /player_api\.php/i.test(u) ||
+        /tv|canal|stream|iptv|live/i.test(`${u} ${nombre}`);
+      return tienePatronStream;
+    }
+
+    function derivarNombreCanalDeUrl(url) {
+      try {
+        const sinQuery = String(url || "").split("?")[0];
+        const ultimo = decodeURIComponent(sinQuery.split("/").pop() || "Canal TV");
+        return ultimo.replace(/\.(m3u8?|ts|mp4|mkv|m4s)$/i, "") || "Canal TV";
+      } catch (_e) {
+        return "Canal TV";
+      }
+    }
+
+    function construirExtM3uDesdeCanales(lista) {
+      if (!lista.length) return "#EXTM3U\n# No se detectaron canales TV en este APK.";
+      const lineas = ["#EXTM3U"];
+      lista.forEach((c) => {
+        const grupo = (c.grupo || "TV en Vivo").replace(/"/g, "'");
+        const logoAttr = c.logo ? ` tvg-logo="${c.logo.replace(/"/g, "'")}"` : "";
+        lineas.push(`#EXTINF:-1${logoAttr} group-title="${grupo}",${c.nombre}`);
+        lineas.push(c.url);
+      });
+      return lineas.join("\n");
+    }
+
+    function renderizarCanalesTv() {
+      const query = (inpBuscarCanalTv.value || "").trim().toLowerCase();
+      const visibles = canalesTvExtraidos.filter((c) => {
+        if (!query) return true;
+        return `${c.nombre} ${c.grupo} ${c.url} ${c.origen}`.toLowerCase().includes(query);
+      });
+
+      contadorCanalesTv.textContent = String(canalesTvExtraidos.length);
+      metaCanalesDetectados.textContent = `${canalesTvExtraidos.length} detectados`;
+      resumenFiltroCanales.textContent = query
+        ? `Mostrando ${visibles.length} de ${canalesTvExtraidos.length} canales`
+        : `Total extraídos del APK: ${canalesTvExtraidos.length}`;
+
+      listaCanalesTvExtraidos.innerHTML = "";
+      if (!visibles.length) {
+        listaCanalesTvExtraidos.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-700/80 bg-[#090f1e] p-5 text-center text-xs text-slate-400">
+            ${canalesTvExtraidos.length
+              ? "No hay canales que coincidan con la búsqueda."
+              : "No se encontraron enlaces o listas de canales TV en los archivos de texto/assets de este APK."}
+          </div>
+        `;
+        return;
+      }
+
+      visibles.forEach((canal) => {
+        const fila = document.createElement("div");
+        fila.className = "dn-subcard flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between";
+
+        fila.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="rounded bg-fuchsia-400/15 px-2 py-0.5 text-[10px] font-extrabold text-fuchsia-300">
+                ${escaparHtml(canal.grupo)}
+              </span>
+              <span class="truncate text-[10px] text-slate-400">
+                en ${escaparHtml(canal.origen)}
+              </span>
+            </div>
+            <div class="mt-1 truncate text-xs font-extrabold text-white sm:text-sm">
+              📺 ${escaparHtml(canal.nombre)}
+            </div>
+            <div class="mt-0.5 truncate font-mono text-[11px] text-sky-300" title="${escaparHtml(canal.url)}">
+              ${escaparHtml(canal.url)}
+            </div>
+          </div>
+
+          <div class="flex shrink-0 gap-1.5">
+            <button type="button" data-copy-url class="btn-primary-dn px-3 py-2 text-xs">
+              📋 Copiar URL
+            </button>
+            <button type="button" data-copy-m3u class="btn-secondary-dn px-3 py-2 text-xs text-fuchsia-300">
+              #EXTM3U
+            </button>
+          </div>
+        `;
+
+        fila.querySelector("[data-copy-url]").addEventListener("click", () => {
+          copiarTextoSeguro(canal.url, `URL de "${canal.nombre}" copiada.`);
+        });
+
+        fila.querySelector("[data-copy-m3u]").addEventListener("click", () => {
+          const bloque = `#EXTM3U\n#EXTINF:-1 group-title="${(canal.grupo || "TV en Vivo").replace(/"/g, "'")}",${canal.nombre}\n${canal.url}`;
+          copiarTextoSeguro(bloque, `Bloque #EXTM3U de "${canal.nombre}" copiado.`);
+        });
+
+        listaCanalesTvExtraidos.appendChild(fila);
+      });
+    }
+
     async function indexarContenidoZip(marcarModificadosSet = new Set()) {
       if (!zipActual) return;
 
       const nuevasEntradas = [];
-      let totalBytes = 0;
-      let totalImagenes = 0;
-      let totalAssets = 0;
+      const canalesAcumulados = [];
+      const urlsVistas = new Set();
 
+      let totalBytes = 0;
       const rutas = Object.keys(zipActual.files).sort((a, b) => a.localeCompare(b));
 
       for (const path of rutas) {
@@ -853,8 +1061,6 @@
         totalBytes += size;
 
         const info = clasificarEntrada(path, dataUint8.slice(0, 8));
-        if (info.isImage) totalImagenes += 1;
-        if (path.toLowerCase().startsWith("assets/")) totalAssets += 1;
 
         nuevasEntradas.push({
           path,
@@ -865,17 +1071,29 @@
           isXmlBinario: info.isXmlBinario,
           modified: marcarModificadosSet.has(path)
         });
+
+        if (info.isText) {
+          try {
+            const textoArchivo = await zipObj.async("string");
+            const hallados = extraerCanalesDesdeTexto(textoArchivo, path);
+            hallados.forEach((c) => {
+              const claveUnica = `${c.nombre}|${c.url}`;
+              if (!urlsVistas.has(claveUnica)) {
+                urlsVistas.add(claveUnica);
+                canalesAcumulados.push(c);
+              }
+            });
+          } catch (_txtErr) {}
+        }
       }
 
       entradasApk = nuevasEntradas;
+      canalesTvExtraidos = canalesAcumulados;
 
-      // Actualizar métricas superiores
       metaNombreApk.textContent = nombreArchivoApkOriginal;
       metaTamanoApk.textContent = formatearBytes(totalBytes);
       metaCantidadArchivos.textContent = `${entradasApk.length} archivos`;
-      metaIconosAssets.textContent = `${totalImagenes} íconos · ${totalAssets} assets`;
 
-      // Chips de acceso rápido para íconos y archivos clave en assets/
       chipsDetectadosContainer.innerHTML = "";
       const destacados = entradasApk.filter((e) =>
         /ic_launcher|logo|icon|splash/i.test(e.path) ||
@@ -895,20 +1113,19 @@
         });
       }
 
-      // Inspeccionar AndroidManifest.xml si existe
       const manifestFile = zipActual.file("AndroidManifest.xml");
       if (manifestFile) {
         const mBytes = await manifestFile.async("uint8array");
         const strings = extraerStringsLegiblesManifest(mBytes);
         manifestStringsBox.innerHTML = strings.length
-          ? strings.map((s) => `<span class="mr-1.5 inline-block rounded bg-[#090f1e] px-1.5 py-0.5 text-fuchsia-200">${s.replace(/</g, "&lt;")}</span>`).join("")
+          ? strings.map((s) => `<span class="mr-1.5 inline-block rounded bg-[#090f1e] px-1.5 py-0.5 text-fuchsia-200">${escaparHtml(s)}</span>`).join("")
           : `<span class="text-slate-400">No se detectaron cadenas legibles adicionales.</span>`;
       } else {
         manifestStringsBox.textContent = "Este paquete no contiene AndroidManifest.xml en la raíz.";
       }
 
-      // Mostrar secciones activas
       panelResumenApk.classList.remove("hidden");
+      seccionCanalesTvApk.classList.remove("hidden");
       seccionHerramientasRapidas.classList.remove("hidden");
       seccionHerramientasRapidas.classList.add("grid");
       seccionExploradorArchivos.classList.remove("hidden");
@@ -917,12 +1134,10 @@
       badgeEstadoApk.textContent = `APK cargado (${entradasApk.length})`;
       badgeEstadoApk.className = "rounded-full border border-emerald-400/40 bg-emerald-400/15 px-3 py-1 text-[11px] font-bold text-emerald-300";
 
+      renderizarCanalesTv();
       renderizarListaArchivos();
     }
 
-    /**
-     * Carga un archivo .apk o .zip real usando JSZip.
-     */
     async function cargarArchivoApkDesdeBlob(fileOrBlob, nombreArchivo) {
       if (typeof JSZip === "undefined") {
         mostrarAviso("No se pudo cargar la librería JSZip. Revisá tu conexión a internet.");
@@ -935,16 +1150,13 @@
         zipActual = await JSZip.loadAsync(arrayBuffer);
         nombreArchivoApkOriginal = nombreArchivo || "app_dnplus.apk";
         await indexarContenidoZip();
-        mostrarAviso(`APK "${nombreArchivoApkOriginal}" cargado (${entradasApk.length} archivos).`);
+        mostrarAviso(`APK "${nombreArchivoApkOriginal}" cargado (${canalesTvExtraidos.length} canales/streams TV detectados).`);
       } catch (err) {
         console.error(err);
         mostrarAviso("El archivo seleccionado no es un APK/ZIP válido o está dañado.");
       }
     }
 
-    /**
-     * Genera un APK Demo DNPlus completo en memoria para probar el explorador al instante.
-     */
     async function crearApkDemoEnMemoria() {
       if (typeof JSZip === "undefined") return;
       const demoZip = new JSZip();
@@ -960,37 +1172,25 @@
     </application>
 </manifest>`);
 
-      demoZip.file("assets/index.html", `<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <title>DNPlus TV App</title>
-</head>
-<body style="background:#070b14;color:#fff;font-family:sans-serif;">
-  <h1>DNPlus TV Streaming</h1>
-  <p>Servidor IPTV: http://31.43.191.125:8080</p>
-</body>
-</html>`);
+      demoZip.file("assets/canales_tv.m3u", `#EXTM3U
+#EXTINF:-1 tvg-logo="https://i.imgur.com/XR4Qq5x.jpeg" group-title="Canales VIP",Canal VIP 1 HD
+http://31.43.191.125:8080/live/vip7151790513216/8ae600c643bf/1001.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/XR4Qq5x.jpeg" group-title="Deportes TV",Deportes en Vivo FHD
+http://31.43.191.125:8080/live/vip7151790513216/8ae600c643bf/1002.m3u8`);
 
       demoZip.file("assets/canales.json", JSON.stringify([
         {
-          titulo: "Canales VIP HD",
-          cat: "tv-en-vivo",
-          url: "http://31.43.191.125:8080/live/vip7151790513216/8ae600c643bf/1001.m3u8"
-        }
-      ], null, 2));
-
-      demoZip.file("assets/Filme.json", JSON.stringify([
+          titulo: "Noticias 24 Horas TV",
+          cat: "Noticias TV",
+          url: "http://31.43.191.125:8080/live/vip7151790513216/8ae600c643bf/1003.m3u8"
+        },
         {
-          tipo: "serie",
-          titulo: "Steven Universe",
-          cat: "animados",
-          temporada: 1,
-          url: "http://31.43.191.125:8080/series/vip7151790513216/8ae600c643bf/555996.mkv"
+          titulo: "Infantil TV Kids",
+          cat: "Infantil TV",
+          url: "http://31.43.191.125:8080/live/vip7151790513216/8ae600c643bf/1004.m3u8"
         }
       ], null, 2));
 
-      // Generar un ícono PNG 192x192 de prueba
       const canvas = document.createElement("canvas");
       canvas.width = 192;
       canvas.height = 192;
@@ -998,18 +1198,12 @@
       const pngDataUrl = canvas.toDataURL("image/png").split(",")[1];
       demoZip.file("res/mipmap-xxxhdpi-v4/ic_launcher.png", pngDataUrl, { base64: true });
 
-      demoZip.file("META-INF/CERT.SF", "Signature-Version: 1.0\nCreated-By: DNPlus Demo");
-      demoZip.file("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\nCreated-By: DNPlus Demo");
-
       zipActual = demoZip;
-      nombreArchivoApkOriginal = "DNPlus_TV_Demo.apk";
+      nombreArchivoApkOriginal = "DNPlus_TV_Canales_Demo.apk";
       await indexarContenidoZip();
-      mostrarAviso("APK Demo DNPlus cargado listo para explorar y editar.");
+      mostrarAviso("APK Demo cargado con canales TV listos para copiar.");
     }
 
-    /**
-     * Renderiza la lista filtrada de archivos internos del APK.
-     */
     function renderizarListaArchivos() {
       const textoFiltro = (inpFiltroArchivos.value || "").trim().toLowerCase();
 
@@ -1063,8 +1257,8 @@
                 ${badgeEstado}
                 <span class="text-[11px] text-slate-400">${formatearBytes(item.size)}</span>
               </div>
-              <p class="mt-0.5 truncate text-xs font-extrabold text-white" title="${item.path}">
-                ${item.path}
+              <p class="mt-0.5 truncate text-xs font-extrabold text-white" title="${escaparHtml(item.path)}">
+                ${escaparHtml(item.path)}
               </p>
             </div>
           </div>
@@ -1078,9 +1272,6 @@
       });
     }
 
-    /**
-     * Abre un archivo del APK dentro del modal según su tipo (Imagen, Texto o Binario).
-     */
     async function abrirArchivoEnModal(path) {
       if (!zipActual) return;
       const zipObj = zipActual.file(path);
@@ -1138,9 +1329,6 @@
       rutaArchivoAbierto = "";
     }
 
-    /**
-     * Dibuja un ícono cuadrado DNPlus en un elemento <canvas>.
-     */
     function dibujarIconoDnPlus(canvas, monograma = "DN", subtitulo = "PLUS TV", estilo = "cyber") {
       const size = canvas.width;
       const ctx = canvas.getContext("2d");
@@ -1161,7 +1349,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, size, size);
 
-      // Borde interior brillante
       const pad = Math.round(size * 0.06);
       const rad = Math.round(size * 0.18);
       ctx.beginPath();
@@ -1192,7 +1379,42 @@
       }
     }
 
-    // Eventos Drag & Drop y selector de archivo APK
+    // Copiados masivos de canales TV extraídos
+    document.getElementById("btnCopiarTodosCanalesM3u").addEventListener("click", () => {
+      copiarTextoSeguro(
+        construirExtM3uDesdeCanales(canalesTvExtraidos),
+        `Copiados ${canalesTvExtraidos.length} canales en formato #EXTM3U.`
+      );
+    });
+
+    document.getElementById("btnCopiarSoloUrlsTv").addEventListener("click", () => {
+      const urls = canalesTvExtraidos.map((c) => c.url).join("\n");
+      copiarTextoSeguro(urls, `Copiadas ${canalesTvExtraidos.length} URLs de TV.`);
+    });
+
+    document.getElementById("btnCopiarCanalesJson").addEventListener("click", () => {
+      copiarTextoSeguro(
+        JSON.stringify(canalesTvExtraidos, null, 2),
+        `Copiados ${canalesTvExtraidos.length} canales en JSON.`
+      );
+    });
+
+    document.getElementById("btnDescargarCanalesM3u").addEventListener("click", () => {
+      if (!canalesTvExtraidos.length) {
+        mostrarAviso("No hay canales TV extraídos para descargar.");
+        return;
+      }
+      const base = nombreArchivoApkOriginal.replace(/\.(apk|zip)$/i, "");
+      const blob = new Blob([construirExtM3uDesdeCanales(canalesTvExtraidos)], {
+        type: "audio/x-mpegurl;charset=utf-8"
+      });
+      descargarBlob(blob, `${base}_canales_tv.m3u`);
+      mostrarAviso("Descargando lista .m3u de canales TV...");
+    });
+
+    inpBuscarCanalTv.addEventListener("input", renderizarCanalesTv);
+
+    // Eventos Drag & Drop y selector APK
     document.getElementById("btnSeleccionarApk").addEventListener("click", (e) => {
       e.stopPropagation();
       inputCargarApk.click();
@@ -1226,7 +1448,6 @@
       crearApkDemoEnMemoria();
     });
 
-    // Filtros del explorador
     inpFiltroArchivos.addEventListener("input", renderizarListaArchivos);
 
     document.querySelectorAll("[data-tipo-filtro]").forEach((btn) => {
@@ -1237,7 +1458,6 @@
       });
     });
 
-    // Acciones del Modal Editor
     document.getElementById("btnCerrarModalArchivo").addEventListener("click", cerrarModalArchivo);
 
     document.getElementById("btnGuardarCambiosTexto").addEventListener("click", async () => {
@@ -1263,7 +1483,6 @@
       copiarTextoSeguro(txtEditorContenido.value, "Contenido del archivo copiado.");
     });
 
-    // Reemplazar imagen subiendo desde dispositivo
     inpReemplazarImagenFile.addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file || !zipActual || !rutaArchivoAbierto) return;
@@ -1278,7 +1497,6 @@
       mostrarAviso(`Imagen "${rutaArchivoAbierto}" reemplazada.`);
     });
 
-    // Generar ícono DNPlus en Canvas y reemplazar la imagen abierta
     document.getElementById("btnGenerarYReemplazarIcono").addEventListener("click", async () => {
       if (!zipActual || !rutaArchivoAbierto) return;
       const w = imgPreviewActual.naturalWidth > 0 ? imgPreviewActual.naturalWidth : 512;
@@ -1305,7 +1523,6 @@
       mostrarAviso(`Ícono DNPlus generado y aplicado en "${rutaArchivoAbierto}".`);
     });
 
-    // Reemplazar archivo binario
     inpReemplazarBinarioFile.addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file || !zipActual || !rutaArchivoAbierto) return;
@@ -1318,7 +1535,6 @@
       mostrarAviso(`Archivo binario "${rutaArchivoAbierto}" reemplazado.`);
     });
 
-    // Renombrar archivo dentro del APK
     document.getElementById("btnAplicarRenombre").addEventListener("click", async () => {
       if (!zipActual || !rutaArchivoAbierto) return;
       const nuevaRuta = inpRenombrarRuta.value.trim().replace(/^\/+/, "");
@@ -1339,7 +1555,6 @@
       mostrarAviso(`Renombrado a "${nuevaRuta}".`);
     });
 
-    // Extraer archivo individual del APK
     document.getElementById("btnDescargarArchivoIndividual").addEventListener("click", async () => {
       if (!zipActual || !rutaArchivoAbierto) return;
       const blob = await zipActual.file(rutaArchivoAbierto).async("blob");
@@ -1348,7 +1563,6 @@
       mostrarAviso(`Extrayendo "${nombreSolo}"...`);
     });
 
-    // Eliminar archivo del APK
     document.getElementById("btnEliminarArchivoModal").addEventListener("click", async () => {
       if (!zipActual || !rutaArchivoAbierto) return;
       const eliminada = rutaArchivoAbierto;
@@ -1359,7 +1573,6 @@
       mostrarAviso(`"${eliminada}" eliminado del APK.`);
     });
 
-    // Reemplazo rápido masivo de URLs / texto en todos los archivos editables del APK
     document.getElementById("btnEjecutarReemplazoLote").addEventListener("click", async () => {
       if (!zipActual) return;
       const buscar = document.getElementById("inpBuscarTextoLote").value;
@@ -1393,7 +1606,6 @@
       mostrarAviso(`Se reemplazó en ${archivosModificados} archivo(s) del APK.`);
     });
 
-    // Agregar nuevo archivo al APK (subiendo archivo o creando uno vacío)
     document.getElementById("inpSubirNuevoArchivo").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file || !zipActual) return;
@@ -1437,7 +1649,6 @@
       mostrarAviso(`Archivo "${rutaDestino}" creado y abierto para editar.`);
     });
 
-    // Reempaquetar y descargar el .APK modificado
     document.getElementById("btnReempaquetarApk").addEventListener("click", async () => {
       if (!zipActual) return;
 
@@ -1470,7 +1681,6 @@
       }
     });
 
-    // Exportar solo carpeta assets/ e imágenes modificadas en un .ZIP
     document.getElementById("btnExportarAssetsZip").addEventListener("click", async () => {
       if (!zipActual) return;
       const assetsZip = new JSZip();
@@ -1494,13 +1704,13 @@
       mostrarAviso(`Exportados ${count} archivo(s) en ZIP.`);
     });
 
-    // Exportar reporte JSON de estructura y cambios del APK
     document.getElementById("btnExportarReporteJson").addEventListener("click", () => {
       if (!entradasApk.length) return;
       const reporte = {
         apk: nombreArchivoApkOriginal,
         exportedAt: new Date().toISOString(),
         totalFiles: entradasApk.length,
+        extractedTvChannels: canalesTvExtraidos,
         files: entradasApk.map((f) => ({
           path: f.path,
           size: f.size,
@@ -1510,9 +1720,8 @@
       };
       const blob = new Blob([JSON.stringify(reporte, null, 2)], { type: "application/json;charset=utf-8" });
       descargarBlob(blob, "dnplus_apk_estructura.json");
-      mostrarAviso("Backup JSON de estructura descargado.");
+      mostrarAviso("Backup JSON de estructura y canales descargado.");
     });
   </script>
 </body>
 </html>
-```
