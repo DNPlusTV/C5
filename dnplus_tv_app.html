@@ -62,6 +62,54 @@
       display: block;
     }
 
+    /* Fondo negro sólido y spinner blanco de carga antes de reproducir */
+    .player-loading-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 13;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background-color: #090b0e;
+      pointer-events: none;
+    }
+
+    .player-loading-overlay.active {
+      display: flex;
+    }
+
+    .white-spinner {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 3.5px solid rgba(255, 255, 255, 0.22);
+      border-top-color: #ffffff;
+      animation: spinWhite 0.85s linear infinite;
+    }
+
+    @keyframes spinWhite {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Escudo superior para tapar definitivamente el título/programa que pone YouTube */
+    .yt-top-title-mask {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      z-index: 15;
+      display: none;
+      background: linear-gradient(180deg, #090b0e 0%, rgba(9, 11, 14, 0.92) 72%, rgba(9, 11, 14, 0) 100%);
+      pointer-events: none;
+    }
+
+    .yt-top-title-mask.active {
+      display: block;
+    }
+
     .yt-touch-shield {
       position: absolute;
       inset: 58px 64px 72px 64px;
@@ -291,7 +339,7 @@
       inset: 0;
       z-index: 35;
       display: none;
-      background: rgba(15, 23, 42, 0.18);
+      background: rgba(0, 0, 0, 0.08);
     }
 
     .category-drawer-backdrop.open {
@@ -299,35 +347,36 @@
     }
 
     .category-drawer {
-      width: min(92vw, 560px);
+      width: min(74vw, 370px);
       height: 100%;
       display: flex;
-      background: rgba(214, 219, 226, 0.44);
-      backdrop-filter: blur(14px) saturate(125%);
-      -webkit-backdrop-filter: blur(14px) saturate(125%);
-      border-right: 1px solid rgba(255, 255, 255, 0.34);
-      box-shadow: 10px 0 36px rgba(0, 0, 0, 0.38);
+      background: rgba(12, 15, 22, 0.34);
+      backdrop-filter: blur(10px) saturate(115%);
+      -webkit-backdrop-filter: blur(10px) saturate(115%);
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 8px 0 28px rgba(0, 0, 0, 0.32);
       overflow: hidden;
     }
 
+    /* Columna izquierda: Categorías en negro transparente */
     .category-col {
-      width: 36%;
-      min-width: 118px;
-      max-width: 185px;
+      width: 38%;
+      min-width: 104px;
+      max-width: 142px;
       height: 100%;
       overflow-y: auto;
-      background: rgba(226, 231, 238, 0.36);
-      border-right: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(8, 10, 15, 0.56);
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
       padding: 6px 0;
     }
 
     .category-tab {
       width: 100%;
-      padding: 13px 14px;
+      padding: 12px 11px;
       text-align: left;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 500;
-      color: #111827;
+      color: #f1f5f9;
       background: transparent;
       border: none;
       cursor: pointer;
@@ -338,51 +387,52 @@
     }
 
     .category-tab:hover {
-      background: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .category-tab.active {
-      background: #2f7cf6;
+      background: rgba(47, 124, 246, 0.85);
       color: #ffffff;
       font-weight: 700;
     }
 
+    /* Columna derecha: Sub-categoría / Canales en gris negro más transparente */
     .channels-col {
       flex: 1;
       height: 100%;
       overflow-y: auto;
-      background: rgba(203, 210, 219, 0.34);
+      background: rgba(38, 42, 50, 0.28);
       padding: 6px 0;
     }
 
     .channel-row {
       width: 100%;
-      padding: 10px 14px;
+      padding: 9px 11px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       text-align: left;
       background: transparent;
       border: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       cursor: pointer;
       transition: background-color 0.14s ease;
     }
 
     .channel-row:hover {
-      background: rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.12);
     }
 
     .channel-row.active {
-      background: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.18);
     }
 
     .channel-logo-box {
-      width: 42px;
-      height: 28px;
+      width: 38px;
+      height: 26px;
       border-radius: 5px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -397,32 +447,30 @@
     }
 
     .channel-num {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      color: #1f2937;
-      min-width: 30px;
+      color: #cbd5e1;
+      min-width: 26px;
       font-variant-numeric: tabular-nums;
     }
 
     .channel-name {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      color: #0f172a;
+      color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
     }
 
     .channel-row.active .channel-num,
     .channel-row.active .channel-name {
-      color: #1d4ed8;
+      color: #7dd3fc;
       font-weight: 700;
     }
 
-    .glass-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 42;
+    /* Modales transparentes gris negro para Calidad / Lista / Ayuda */
       display: none;
       align-items: center;
       justify-content: center;
@@ -493,6 +541,10 @@
       allowfullscreen
       referrerpolicy="strict-origin-when-cross-origin"
     ></iframe>
+    <div id="playerLoadingOverlay" class="player-loading-overlay active">
+      <div class="white-spinner" aria-label="Cargando"></div>
+    </div>
+    <div id="ytTopTitleMask" class="yt-top-title-mask"></div>
     <div id="ytTouchShield" class="yt-touch-shield"></div>
 
     <div id="channelWatermark" class="watermark-logo hidden-wm">
@@ -647,7 +699,9 @@
         id="txtListaPersonalizada"
         rows="8"
         class="w-full rounded-xl border border-slate-900/20 bg-white/60 p-2.5 font-mono text-xs text-slate-900 focus:outline-none"
-        placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;TV en Vivo&quot;,Canal 1&#10;https://..."
+        placeholder="#EXTM3U
+#EXTINF:-1 group-title="TV en Vivo",Canal 1
+https://..."
       ></textarea>
 
       <div class="flex flex-wrap justify-between gap-2">
@@ -728,6 +782,8 @@
     const playerStage = document.getElementById("playerStage");
     const tvVideo = document.getElementById("tvVideo");
     const ytPlayerFrame = document.getElementById("ytPlayerFrame");
+    const playerLoadingOverlay = document.getElementById("playerLoadingOverlay");
+    const ytTopTitleMask = document.getElementById("ytTopTitleMask");
     const ytTouchShield = document.getElementById("ytTouchShield");
     const channelWatermark = document.getElementById("channelWatermark");
     const hudLayer = document.getElementById("hudLayer");
@@ -815,9 +871,19 @@
         autoplay: "1",
         rel: "0",
         modestbranding: "1",
-        playsinline: "1"
+        playsinline: "1",
+        showinfo: "0",
+        iv_load_policy: "3"
       });
       return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+    }
+
+    function mostrarLoaderContinuo() {
+      playerLoadingOverlay.classList.add("active");
+    }
+
+    function ocultarLoader() {
+      playerLoadingOverlay.classList.remove("active");
     }
 
     function destruirReproductoresActivos() {
@@ -843,12 +909,14 @@
         ytPlayerFrame.removeAttribute("src");
         ytPlayerFrame.classList.remove("active");
       } catch (_e) {}
+      ytTopTitleMask.classList.remove("active");
       ytTouchShield.classList.remove("active");
       currentEngine = "none";
     }
 
     function limpiarEstadoSinCanales() {
       destruirReproductoresActivos();
+      mostrarLoaderContinuo();
       currentChannelTitle.textContent = "";
       wmMain.textContent = "";
       wmSub.textContent = "";
@@ -965,11 +1033,12 @@
       activeCategoryIndex = catIdx;
       activeChannelIndex = chIdx;
       const ch = cat.channels[chIdx];
+      const nombrePropio = String(ch.name || ch.titulo || ch.title || "").trim();
 
-      currentChannelTitle.textContent = ch.name || "";
-      wmMain.textContent = (ch.logoText || (ch.name || "").slice(0, 3)).toLowerCase();
+      currentChannelTitle.textContent = nombrePropio;
+      wmMain.textContent = (ch.logoText || nombrePropio.slice(0, 3)).toLowerCase();
       wmSub.textContent = (cat.name || "").toLowerCase();
-      channelWatermark.classList.toggle("hidden-wm", !(ch.name || ch.logoText));
+      channelWatermark.classList.toggle("hidden-wm", !(nombrePropio || ch.logoText));
 
       const favKey = `${cat.name}|${ch.num}`;
       const isFav = favoritesSet.has(favKey);
@@ -979,11 +1048,12 @@
       savePrefs();
 
       destruirReproductoresActivos();
-      const rawFuente = String(ch.url || ch.yt || ch.youtube || ch.videoId || "").trim();
+      mostrarLoaderContinuo();
+
+      const rawFuente = String(ch.url || ch.video || ch.stream || ch.link || ch.yt || ch.youtube || ch.videoId || "").trim();
       const formato = String(ch.format || "auto").toLowerCase().trim();
 
       if (!rawFuente) {
-        showToast(`${ch.num} · ${ch.name}`);
         return;
       }
 
@@ -991,21 +1061,35 @@
       if (formato === "youtube" || ytId) {
         const finalYtId = ytId || rawFuente;
         currentEngine = "youtube";
+        ytTopTitleMask.classList.add("active");
+        ytTouchShield.classList.add("active");
+        ytPlayerFrame.onload = () => {
+          currentChannelTitle.textContent = nombrePropio;
+          setTimeout(() => {
+            if (currentEngine === "youtube") {
+              ocultarLoader();
+              applyVolume(volumeVal);
+            }
+          }, 900);
+        };
         ytPlayerFrame.src = construirUrlEmbedYouTube(finalYtId);
         ytPlayerFrame.classList.add("active");
-        ytTouchShield.classList.add("active");
-        applyVolume(volumeVal);
-        showToast(`${ch.num} · ${ch.name}`);
         return;
       }
 
       const okEmbedUrl = extraerIdOkRu(rawFuente);
       if (formato === "okru" || okEmbedUrl) {
         currentEngine = "youtube";
+        ytTopTitleMask.classList.add("active");
+        ytTouchShield.classList.add("active");
+        ytPlayerFrame.onload = () => {
+          currentChannelTitle.textContent = nombrePropio;
+          setTimeout(() => {
+            if (currentEngine === "youtube") ocultarLoader();
+          }, 800);
+        };
         ytPlayerFrame.src = okEmbedUrl || rawFuente;
         ytPlayerFrame.classList.add("active");
-        ytTouchShield.classList.add("active");
-        showToast(`${ch.num} · ${ch.name}`);
         return;
       }
 
@@ -1016,14 +1100,13 @@
         hlsPlayer.loadSource(rawFuente);
         hlsPlayer.attachMedia(tvVideo);
         hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
-          tvVideo.play().catch(() => {});
+          tvVideo.play().then(() => ocultarLoader()).catch(() => {});
         });
         hlsPlayer.on(Hls.Events.ERROR, (_ev, data) => {
           if (data && data.fatal) {
-            showToast("Flujo HLS no disponible");
+            mostrarLoaderContinuo();
           }
         });
-        showToast(`${ch.num} · ${ch.name}`);
         return;
       }
 
@@ -1038,20 +1121,34 @@
           });
           mpegtsPlayer.attachMediaElement(tvVideo);
           mpegtsPlayer.load();
-          mpegtsPlayer.play().catch(() => {});
-          showToast(`${ch.num} · ${ch.name}`);
+          mpegtsPlayer.play().then(() => ocultarLoader()).catch(() => {});
           return;
         } catch (_tsErr) {
           destruirReproductoresActivos();
+          mostrarLoaderContinuo();
+          return;
         }
       }
 
       currentEngine = "html5";
       tvVideo.src = rawFuente;
       tvVideo.load();
-      tvVideo.play().catch(() => {});
-      showToast(`${ch.num} · ${ch.name}`);
+      tvVideo.play().then(() => ocultarLoader()).catch(() => {});
     }
+
+    tvVideo.addEventListener("playing", () => {
+      if (currentEngine === "html5" || currentEngine === "hls" || currentEngine === "mpegts") {
+        ocultarLoader();
+      }
+    });
+
+    tvVideo.addEventListener("waiting", () => {
+      mostrarLoaderContinuo();
+    });
+
+    tvVideo.addEventListener("error", () => {
+      mostrarLoaderContinuo();
+    });
 
     function renderCategoriesAndChannels() {
       categoryListCol.innerHTML = "";
