@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNPlus Caaguazú - Pantalla Inicio TV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html, body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: #131138;
+            color: #ffffff;
+        }
+
+        .tv-stage {
+            width: 100%;
+            max-width: min(96vw, 1120px);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(10px, 2vh, 20px);
+            padding: clamp(10px, 2vh, 22px) clamp(10px, 2vw, 24px);
+        }
+
+        .cards-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: clamp(8px, 1.8vw, 22px);
+        }
+
+        .main-card-box {
+            width: 100%;
+            aspect-ratio: 1 / 0.96;
+            max-height: clamp(170px, 44vh, 340px);
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+        }
+
+        .bottom-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: clamp(8px, 1.8vw, 22px);
+        }
+
+        .tv-background {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 12% 15%, rgba(28, 52, 138, 0.9) 0%, transparent 45%),
+                radial-gradient(circle at 85% 45%, rgba(192, 38, 211, 0.55) 0%, transparent 50%),
+                radial-gradient(circle at 50% 60%, rgba(109, 40, 217, 0.65) 0%, transparent 60%),
+                radial-gradient(circle at 15% 85%, rgba(14, 116, 144, 0.7) 0%, transparent 50%),
+                linear-gradient(135deg, #0f1742 0%, #24135e 50%, #361059 100%);
+        }
+
+        .wave-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .card-frame-red {
+            border: 3px solid #ff6b8b;
+            box-shadow: 0 0 18px rgba(255, 75, 110, 0.85), inset 0 0 12px rgba(255, 75, 110, 0.6);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card-frame-blue {
+            border: 3px solid #60a5fa;
+            box-shadow: 0 0 18px rgba(59, 130, 246, 0.85), inset 0 0 12px rgba(168, 85, 247, 0.6);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .card-frame-green {
+            border: 3px solid #bef264;
+            box-shadow: 0 0 18px rgba(163, 230, 53, 0.85), inset 0 0 12px rgba(163, 230, 53, 0.6);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .inner-red {
+            background: linear-gradient(160deg, #ef233c 0%, #ff3b5c 100%);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .inner-blue {
+            background: linear-gradient(160deg, #1d2499 0%, #0266d6 100%);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .inner-green {
+            background: linear-gradient(160deg, #84cc16 0%, #65a30d 100%);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .bottom-frame-yellow {
+            border: 2.5px solid #fde047;
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.85);
+            background: rgba(255, 255, 255, 0.96);
+        }
+        .bottom-inner-yellow {
+            background: linear-gradient(180deg, #facc15 0%, #eab308 55%, #ca8a04 100%);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.65);
+        }
+
+        .bottom-frame-pink {
+            border: 2.5px solid #f472b6;
+            box-shadow: 0 0 16px rgba(236, 72, 153, 0.85);
+            background: rgba(255, 255, 255, 0.96);
+        }
+        .bottom-inner-pink {
+            background: linear-gradient(180deg, #f9a8d4 0%, #ec4899 55%, #db2777 100%);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.65);
+        }
+
+        .bottom-frame-cyan {
+            border: 2.5px solid #38bdf8;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.85);
+            background: rgba(255, 255, 255, 0.96);
+        }
+        .bottom-inner-cyan {
+            background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 55%, #0284c7 100%);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.65);
+        }
+
+        .social-pill-fb {
+            background: linear-gradient(90deg, rgba(29, 78, 216, 0.45) 0%, rgba(30, 58, 138, 0.35) 100%);
+            border: 1.5px solid rgba(96, 165, 250, 0.7);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+        }
+        .social-pill-tt {
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.7) 0%, rgba(157, 23, 77, 0.55) 100%);
+            border: 1.5px solid rgba(244, 114, 182, 0.7);
+            box-shadow: 0 0 12px rgba(236, 72, 153, 0.35);
+        }
+        .social-pill-tg {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.45) 0%, rgba(3, 105, 161, 0.35) 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.7);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+        }
+
+        .tv-focusable {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+            outline: none;
+        }
+
+        .tv-focusable:hover,
+        .tv-focusable:focus {
+            transform: scale(1.03);
+            filter: brightness(1.1);
+            z-index: 30;
+        }
+
+        .card-frame-red:focus, .card-frame-red:hover {
+            box-shadow: 0 0 32px #ff4d79, 0 0 12px #ffffff;
+        }
+        .card-frame-blue:focus, .card-frame-blue:hover {
+            box-shadow: 0 0 32px #3b82f6, 0 0 12px #ffffff;
+        }
+        .card-frame-green:focus, .card-frame-green:hover {
+            box-shadow: 0 0 32px #a3e635, 0 0 12px #ffffff;
+        }
+        .social-pill-fb:focus, .social-pill-fb:hover,
+        .social-pill-tt:focus, .social-pill-tt:hover,
+        .social-pill-tg:focus, .social-pill-tg:hover {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.85);
+            border-color: #ffffff;
+        }
+    </style>
+</head>
+<body class="min-h-[100dvh] w-full flex items-center justify-center">
+
+    <div class="tv-stage">
+
+        <!-- Fondo luminoso -->
+        <div class="tv-background"></div>
+        <svg class="wave-overlay" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+            <path d="M0,780 C450,620 820,920 1320,640 C1620,470 1800,520 1920,480 L1920,1080 L0,1080 Z" fill="url(#waveGrad1)"></path>
+            <path d="M0,350 C520,520 980,220 1480,460 C1720,570 1850,420 1920,380 L1920,0 L0,0 Z" fill="url(#waveGrad2)"></path>
+            <defs>
+                <linearGradient id="waveGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.25"></stop>
+                    <stop offset="50%" stop-color="#a855f7" stop-opacity="0.35"></stop>
+                    <stop offset="100%" stop-color="#ec4899" stop-opacity="0.3"></stop>
+                </linearGradient>
+                <linearGradient id="waveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.3"></stop>
+                    <stop offset="100%" stop-color="#c026d3" stop-opacity="0.25"></stop>
+                </linearGradient>
+            </defs>
+        </svg>
+
+        <!-- ENCABEZADO SUPERIOR -->
+        <header class="w-full flex flex-row items-center justify-between gap-2 shrink-0">
+
+            <!-- Logo y Nombre -> abre dnplus_tv_app.html -->
+            <a href="dnplus_tv_app.html"
+               tabindex="1"
+               class="tv-focusable flex items-center gap-1.5 sm:gap-2.5 shrink-0 rounded-full pr-2 py-0.5 cursor-pointer">
+                <div class="relative w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 flex items-center justify-center shrink-0">
+                    <svg class="w-full h-full drop-shadow-[0_0_12px_rgba(56,189,248,0.75)]" viewBox="0 0 100 100" fill="none">
+                        <path d="M16 14 C16 10, 21 8, 25 10 L86 46 C90 48.5, 90 53.5, 86 56 L25 92 C21 94, 16 92, 16 88 Z"
+                              stroke="url(#dnLogoStroke)" stroke-width="4.5" fill="rgba(12, 18, 52, 0.75)"></path>
+                        <path d="M84 18 V32 M77 25 H91" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"></path>
+                        <defs>
+                            <linearGradient id="dnLogoStroke" x1="15" y1="10" x2="85" y2="90" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#38bdf8"></stop>
+                                <stop offset="55%" stop-color="#818cf8"></stop>
+                                <stop offset="100%" stop-color="#f43f5e"></stop>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-start justify-center pl-2 sm:pl-2.5 md:pl-3 pt-0.5 pointer-events-none">
+                        <span class="text-[6.5px] sm:text-[7.5px] md:text-[9px] font-extrabold leading-none text-white tracking-tight">DNPlus</span>
+                        <span class="text-[4.5px] sm:text-[5.5px] md:text-[6.5px] font-semibold leading-tight text-cyan-200">Caaguazú</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col">
+                    <span class="text-xs sm:text-base md:text-xl lg:text-2xl font-bold tracking-tight text-white whitespace-nowrap drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] leading-tight">
+                        DNPlus Caaguazú
+                    </span>
+                    <span id="sessionStatusBadge" class="hidden text-[9px] sm:text-[11px] font-semibold text-cyan-300 leading-none">
+                        Sesión: Invitado
+                    </span>
+                </div>
+            </a>
+
+            <!-- Redes Sociales -->
+            <nav aria-label="Redes Sociales" class="flex flex-nowrap items-center gap-1 sm:gap-2 md:gap-3 shrink-0">
+                <a href="https://www.facebook.com/profile.php?id=61578235681061"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   tabindex="2"
+                   class="tv-focusable social-pill-fb flex items-center gap-1 sm:gap-1.5 pr-2 sm:pr-3 md:pr-3.5 pl-0.5 py-0.5 rounded-full backdrop-blur-md cursor-pointer">
+                    <span class="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 rounded-full bg-[#1877F2] flex items-center justify-center text-white shadow-md shrink-0">
+                        <i class="fab fa-facebook-f text-[9px] sm:text-xs"></i>
+                    </span>
+                    <span class="font-bold text-[8px] sm:text-[10px] md:text-xs tracking-wider text-white whitespace-nowrap">FACEBOOK</span>
+                </a>
+
+                <a href="https://www.tiktok.com/@dn.music.s"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   tabindex="3"
+                   class="tv-focusable social-pill-tt flex items-center gap-1 sm:gap-1.5 pr-2 sm:pr-3 md:pr-3.5 pl-0.5 py-0.5 rounded-full backdrop-blur-md cursor-pointer">
+                    <span class="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 rounded-full bg-black border border-cyan-400/60 flex items-center justify-center text-white shadow-md shrink-0">
+                        <i class="fab fa-tiktok text-[9px] sm:text-xs drop-shadow-[1px_1px_0px_#ec4899]"></i>
+                    </span>
+                    <span class="font-bold text-[8px] sm:text-[10px] md:text-xs tracking-wider text-white whitespace-nowrap">TIKTOK</span>
+                </a>
+
+                <a href="https://t.me/dnplus_tv"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   tabindex="4"
+                   class="tv-focusable social-pill-tg flex items-center gap-1 sm:gap-1.5 pr-2 sm:pr-3 md:pr-3.5 pl-0.5 py-0.5 rounded-full backdrop-blur-md cursor-pointer">
+                    <span class="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 rounded-full bg-[#26A5E4] flex items-center justify-center text-white shadow-md shrink-0">
+                        <i class="fas fa-paper-plane text-[9px] sm:text-xs"></i>
+                    </span>
+                    <span class="font-bold text-[8px] sm:text-[10px] md:text-xs tracking-wider text-white whitespace-nowrap">TELEGRAM</span>
+                </a>
+            </nav>
+        </header>
+
+        <!-- SECCIÓN CENTRAL: 3 TARJETAS CON ENLACES DIRECTOS A LOS ARCHIVOS HTML -->
+        <main class="w-full flex items-center justify-center">
+            <div class="cards-row">
+
+                <!-- TARJETA 1: TV EN VIVO -> dnplus_tv_app.html -->
+                <a href="dnplus_tv_app.html"
+                   tabindex="5"
+                   aria-label="Ir a TV EN VIVO"
+                   class="tv-focusable main-card-box card-frame-red rounded-[12px] sm:rounded-[16px] p-1 sm:p-2 cursor-pointer">
+                    <div class="inner-red w-full h-full rounded-[9px] sm:rounded-[11px] flex flex-col items-center justify-between py-2 sm:py-3 md:py-4 px-1.5 sm:px-2 text-white gap-1">
+                        <div class="px-2 py-1 flex items-center justify-center">
+                            <svg class="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16 text-white" viewBox="0 0 80 80" fill="none">
+                                <path d="M27 14L40 26L53 14" stroke="white" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                <rect x="13" y="26" width="54" height="38" rx="8" fill="white"></rect>
+                                <rect x="19" y="32" width="42" height="26" rx="4" fill="#f42b4b"></rect>
+                                <path d="M35 39L48 45L35 51V39Z" fill="white"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xs sm:text-base md:text-xl lg:text-2xl font-bold tracking-wide text-white whitespace-nowrap">
+                            TV EN VIVO
+                        </span>
+                        <div class="flex items-center gap-1.5 text-[7.5px] sm:text-[9.5px] md:text-xs font-semibold tracking-wider text-white/95 whitespace-nowrap">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+                            <span>38368 CANALES</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- TARJETA 2: PELÍCULAS -> películas.html -->
+                <a href="películas.html"
+                   tabindex="6"
+                   aria-label="Ir a PELÍCULAS"
+                   class="tv-focusable main-card-box card-frame-blue rounded-[12px] sm:rounded-[16px] p-1 sm:p-2 cursor-pointer">
+                    <div class="inner-blue w-full h-full rounded-[9px] sm:rounded-[11px] flex flex-col items-center justify-between py-2 sm:py-3 md:py-4 px-1.5 sm:px-2 text-white gap-1">
+                        <div class="px-2 py-1 flex items-center justify-center">
+                            <svg class="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16 text-white" viewBox="0 0 80 80" fill="none">
+                                <circle cx="27" cy="24" r="6.5" stroke="white" stroke-width="4"></circle>
+                                <circle cx="43" cy="21" r="9" stroke="white" stroke-width="4"></circle>
+                                <rect x="14" y="32" width="38" height="28" rx="4" stroke="white" stroke-width="4"></rect>
+                                <path d="M52 40L66 32V60L52 52V40Z" stroke="white" stroke-width="4" stroke-linejoin="round"></path>
+                                <circle cx="33" cy="46" r="8" stroke="white" stroke-width="3.2"></circle>
+                                <path d="M31 42.5L37 46L31 49.5V42.5Z" fill="white"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xs sm:text-base md:text-xl lg:text-2xl font-bold tracking-wide text-white whitespace-nowrap">
+                            PELÍCULAS
+                        </span>
+                        <div class="flex items-center gap-1.5 text-[7.5px] sm:text-[9.5px] md:text-xs font-semibold tracking-wider text-white/95 whitespace-nowrap">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+                            <span>136681 PELÍCULAS</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- TARJETA 3: SERIES -> series.html -->
+                <a href="series.html"
+                   tabindex="7"
+                   aria-label="Ir a SERIES"
+                   class="tv-focusable main-card-box card-frame-green rounded-[12px] sm:rounded-[16px] p-1 sm:p-2 cursor-pointer">
+                    <div class="inner-green w-full h-full rounded-[9px] sm:rounded-[11px] flex flex-col items-center justify-between py-2 sm:py-3 md:py-4 px-1.5 sm:px-2 text-white gap-1">
+                        <div class="px-2 py-1 flex items-center justify-center">
+                            <svg class="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16 text-white" viewBox="0 0 80 80" fill="none">
+                                <rect x="16" y="18" width="48" height="46" rx="11" stroke="white" stroke-width="4.5"></rect>
+                                <path d="M16 31H64" stroke="white" stroke-width="4.5"></path>
+                                <path d="M29 18L34 31M46 18L51 31" stroke="white" stroke-width="4.5"></path>
+                                <path d="M34 39L49 47.5L34 56V39Z" fill="white"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xs sm:text-base md:text-xl lg:text-2xl font-bold tracking-wide text-white whitespace-nowrap">
+                            SERIES
+                        </span>
+                        <div class="flex items-center gap-1.5 text-[7.5px] sm:text-[9.5px] md:text-xs font-semibold tracking-wider text-white/95 whitespace-nowrap">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+                            <span>34831 SERIES</span>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+        </main>
+
+        <!-- FILA INFERIOR: SIGN OUT | TELEGRAM | SIGN IN -->
+        <footer class="w-full shrink-0">
+            <div class="bottom-row">
+                <button type="button"
+                        onclick="openModal('SIGN OUT', '¿Deseas cerrar tu sesión en DNPlus Caaguazú?')"
+                        tabindex="8"
+                        class="tv-focusable bottom-frame-yellow rounded-[10px] sm:rounded-[14px] p-1 cursor-pointer">
+                    <div class="bottom-inner-yellow w-full py-1.5 sm:py-2 rounded-[7px] sm:rounded-[10px] text-center">
+                        <span class="text-white font-bold text-[10px] sm:text-sm md:text-base tracking-wider drop-shadow whitespace-nowrap">
+                            SIGN OUT
+                        </span>
+                    </div>
+                </button>
+
+                <a href="https://t.me/dnplus_tv"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   tabindex="9"
+                   class="tv-focusable bottom-frame-pink rounded-[10px] sm:rounded-[14px] p-1 cursor-pointer block">
+                    <div class="bottom-inner-pink w-full py-1.5 sm:py-2 rounded-[7px] sm:rounded-[10px] text-center">
+                        <span class="text-white font-bold text-[10px] sm:text-sm md:text-base tracking-wider drop-shadow whitespace-nowrap">
+                            TELEGRAM
+                        </span>
+                    </div>
+                </a>
+
+                <button type="button"
+                        onclick="openModal('SIGN IN', 'Ingresa tu usuario y contraseña de DNPlus Caaguazú')"
+                        tabindex="10"
+                        class="tv-focusable bottom-frame-cyan rounded-[10px] sm:rounded-[14px] p-1 cursor-pointer">
+                    <div class="bottom-inner-cyan w-full py-1.5 sm:py-2 rounded-[7px] sm:rounded-[10px] text-center">
+                        <span class="text-white font-bold text-[10px] sm:text-sm md:text-base tracking-wider drop-shadow whitespace-nowrap">
+                            SIGN IN
+                        </span>
+                    </div>
+                </button>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- MODAL DE INICIO / CIERRE DE SESIÓN -->
+    <div id="customModal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="bg-[#161442] border-2 border-cyan-400 rounded-3xl max-w-md w-full p-6 sm:p-7 text-center shadow-[0_0_45px_rgba(56,189,248,0.5)]">
+            <h3 id="modalTitle" class="text-2xl font-extrabold text-white mb-1">DNPlus Caaguazú</h3>
+            <p id="modalMessage" class="text-cyan-100 text-sm mb-5">Cargando...</p>
+
+            <!-- Formulario de Inicio de Sesión -->
+            <form id="loginForm" onsubmit="handleLogin(event)" class="hidden space-y-3 mb-5 text-left">
+                <div>
+                    <label for="loginUserInput" class="block text-xs font-semibold text-cyan-200 mb-1">Usuario</label>
+                    <input id="loginUserInput" type="text" required placeholder="Ingresa tu usuario"
+                           class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-cyan-500/50 text-white focus:border-cyan-300 focus:outline-none">
+                </div>
+                <div>
+                    <label for="loginPassInput" class="block text-xs font-semibold text-cyan-200 mb-1">Contraseña</label>
+                    <input id="loginPassInput" type="password" required placeholder="Ingresa tu contraseña"
+                           class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-cyan-500/50 text-white focus:border-cyan-300 focus:outline-none">
+                </div>
+                <p id="loginFeedback" class="hidden text-xs font-semibold text-rose-300 pt-1"></p>
+                <button type="submit"
+                        class="w-full py-3 mt-1 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-extrabold tracking-wider hover:brightness-110 focus:ring-4 focus:ring-cyan-300 outline-none cursor-pointer">
+                    ENTRAR
+                </button>
+            </form>
+
+            <!-- Confirmación de Cierre de Sesión -->
+            <div id="logoutPanel" class="hidden mb-5">
+                <button type="button" onclick="handleLogout()"
+                        class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-extrabold tracking-wider hover:brightness-110 focus:ring-4 focus:ring-amber-300 outline-none cursor-pointer">
+                    CERRAR SESIÓN
+                </button>
+            </div>
+
+            <button id="modalCloseBtn" onclick="closeModal()" class="px-8 py-2.5 rounded-xl bg-slate-800 border border-cyan-400/50 text-white font-bold tracking-wider hover:bg-slate-700 focus:ring-4 focus:ring-cyan-300 outline-none cursor-pointer">
+                VOLVER
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function updateSessionUI() {
+            const badge = document.getElementById('sessionStatusBadge');
+            try {
+                const savedUser = localStorage.getItem('dnplus_user');
+                if (savedUser) {
+                    badge.textContent = 'Sesión: ' + savedUser;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            } catch (e) {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function openModal(title, message) {
+            const modal = document.getElementById('customModal');
+            const loginForm = document.getElementById('loginForm');
+            const logoutPanel = document.getElementById('logoutPanel');
+            const feedback = document.getElementById('loginFeedback');
+
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            feedback.classList.add('hidden');
+
+            if (title === 'SIGN IN') {
+                loginForm.classList.remove('hidden');
+                logoutPanel.classList.add('hidden');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => document.getElementById('loginUserInput').focus(), 50);
+                return;
+            }
+
+            if (title === 'SIGN OUT') {
+                loginForm.classList.add('hidden');
+                logoutPanel.classList.remove('hidden');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.getElementById('modalCloseBtn').focus();
+                return;
+            }
+
+            loginForm.classList.add('hidden');
+            logoutPanel.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('modalCloseBtn').focus();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('loginUserInput').value.trim();
+            const pass = document.getElementById('loginPassInput').value.trim();
+            const feedback = document.getElementById('loginFeedback');
+
+            if (!user || !pass) {
+                feedback.textContent = 'Completa usuario y contraseña para entrar.';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                localStorage.setItem('dnplus_user', user);
+            } catch (e) {}
+
+            updateSessionUI();
+            document.getElementById('loginPassInput').value = '';
+            closeModal();
+        }
+
+        function handleLogout() {
+            try {
+                localStorage.removeItem('dnplus_user');
+            } catch (e) {}
+            updateSessionUI();
+            closeModal();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Control total con flechas del control remoto de Smart TV / Android TV Box
+        document.addEventListener('keydown', function(e) {
+            const activeTag = document.activeElement?.tagName;
+            if (activeTag === 'INPUT' && !['Escape'].includes(e.key)) {
+                return;
+            }
+
+            const focusables = Array.from(document.querySelectorAll('.tv-focusable'));
+            const currentIndex = focusables.indexOf(document.activeElement);
+
+            if (e.key === 'Escape' || e.key === 'Backspace') {
+                const modal = document.getElementById('customModal');
+                if (!modal.classList.contains('hidden')) {
+                    closeModal();
+                    return;
+                }
+            }
+
+            if (currentIndex === -1 && ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+                e.preventDefault();
+                focusables[4]?.focus();
+                return;
+            }
+
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                focusables[(currentIndex + 1) % focusables.length].focus();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                focusables[(currentIndex - 1 + focusables.length) % focusables.length].focus();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                focusables[Math.min(currentIndex + 3, focusables.length - 1)].focus();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                focusables[Math.max(currentIndex - 3, 0)].focus();
+            }
+        });
+
+        window.onload = function() {
+            updateSessionUI();
+            const defaultCard = document.querySelectorAll('.tv-focusable')[4];
+            if (defaultCard) defaultCard.focus();
+        };
+    </script>
+</body>
+</html>
