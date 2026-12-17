@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DNPlus Panel ES/IT + Reproductor</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <title>Panel DNPlus Filme</title>
   <style>
     :root {
       --bg: #070b14;
@@ -13,10 +12,10 @@
       --border: rgba(148, 163, 184, 0.18);
       --text: #ffffff;
       --muted: #94a3b8;
-      --blue: #2563eb;
       --cyan: #38bdf8;
-      --pink-lilac: #f0abfc;
+      --blue: #2563eb;
       --ok: #22c55e;
+      --warn: #f59e0b;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -25,10 +24,9 @@
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      min-height: 100%;
     }
-    .wrap {
-      max-width: 960px;
+    .app {
+      max-width: 780px;
       margin: 0 auto;
       padding: 14px;
     }
@@ -37,616 +35,1074 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       margin-bottom: 12px;
     }
-    .brand {
-      font-size: 1.05rem;
+    .top-title {
+      font-size: 1rem;
       font-weight: 900;
-      letter-spacing: 0.3px;
+      color: var(--cyan);
     }
-    .brand span { color: var(--cyan); }
-    .badge-lang {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--pink-lilac);
-      background: rgba(240, 171, 252, 0.12);
-      border: 1px solid rgba(240, 171, 252, 0.35);
-      padding: 4px 10px;
+    .top-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .badge-edit {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+      padding: 5px 10px;
       border-radius: 999px;
-    }
-    .player-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-    .player-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-    }
-    .player-title {
-      font-size: 0.9rem;
+      font-size: 0.76rem;
       font-weight: 800;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .player-meta {
-      font-size: 0.72rem;
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #cbd5e1;
       font-weight: 800;
-      color: var(--cyan);
-      flex: 0 0 auto;
+      font-size: 0.88rem;
+      cursor: pointer;
     }
-    .video-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 340px;
-      background: #000000;
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #ffffff;
+      border-color: transparent;
     }
-    .video-box video {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: contain;
-    }
-    .corner-tag {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      font-size: 0.66rem;
-      font-weight: 800;
-      color: var(--pink-lilac);
-      background: rgba(15, 10, 26, 0.75);
-      border: 1px solid rgba(240, 171, 252, 0.35);
-      padding: 2px 7px;
-      border-radius: 999px;
-      pointer-events: none;
-    }
-    .controls-panel {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-    .filters-row {
-      display: flex;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      flex-wrap: wrap;
+    }
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .field {
       margin-bottom: 10px;
     }
-    select, input[type="search"] {
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 0.86rem;
-      outline: none;
-    }
-    select#selectCategoria { flex: 1 1 200px; }
-    input#buscarTitulo { width: 100%; }
-    .status-line {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-    .grid-row {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 6px 2px 10px;
-      scrollbar-width: none;
-    }
-    .grid-row::-webkit-scrollbar { display: none; }
-    .card {
-      flex: 0 0 124px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .card-thumb {
-      width: 124px;
-      height: 168px;
-      object-fit: cover;
-      background: var(--surface-2);
+    label {
       display: block;
-      cursor: pointer;
-    }
-    .card-body {
-      padding: 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-      justify-content: space-between;
-    }
-    .card-name {
       font-size: 0.78rem;
       font-weight: 700;
-      line-height: 1.25;
-      color: #f1f5f9;
-      cursor: pointer;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
-    .card-actions {
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input[type="file"] {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+    }
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+    .serie-box {
+      display: none;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .serie-box.active { display: block; }
+    .ep-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .ep-top {
       display: flex;
-      gap: 4px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
     .btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: #ffffff;
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.74rem;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.85rem;
       font-weight: 800;
       cursor: pointer;
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--blue), var(--cyan));
       border-color: transparent;
-      flex: 1;
     }
     .btn-ok {
-      background: rgba(34, 197, 94, 0.18);
+      background: rgba(34, 197, 94, 0.16);
       border-color: rgba(34, 197, 94, 0.5);
       color: #86efac;
     }
-    .series-box {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
     }
-    .series-box.visible { display: block; }
-    .series-title {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--cyan);
-      margin: 0 0 8px;
-    }
-    .ep-list {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .ep-btn {
-      flex: 0 0 auto;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: #ffffff;
-      border-radius: 9px;
-      padding: 7px 11px;
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 5px 9px;
       font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
     }
-    .export-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-    .export-head {
+    .list-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .export-title {
-      font-size: 0.88rem;
-      font-weight: 800;
-    }
-    .export-btns {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    textarea {
-      width: 100%;
-      min-height: 130px;
-      background: #050811;
-      color: #cbd5e1;
+      gap: 10px;
+      padding: 10px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.75rem;
-      resize: vertical;
+      margin-bottom: 8px;
     }
+    .list-meta {
+      min-width: 0;
+    }
+    .list-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .list-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .code-out {
+      width: 100%;
+      min-height: 130px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      background: #050811;
+      color: #bae6fd;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--cyan);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="app">
     <div class="top-bar">
-      <div class="brand">DNPlus <span>Panel + Reproductor</span></div>
-      <span class="badge-lang">SOLO ESPAÑOL E ITALIANO</span>
+      <div>
+        <div class="top-title">Panel DNPlus Filme</div>
+        <div class="top-sub">Subida de archivos M3U, temporadas y episodios hacia Inicio.html</div>
+      </div>
+      <span class="badge-edit" id="badgeModoEdicion" style="display:none;">Editando guardado</span>
     </div>
 
-    <section class="player-card">
-      <div class="player-head">
-        <div class="player-title" id="reproTitulo">Seleccioná un título para reproducir</div>
-        <div class="player-meta" id="reproEstado">LISTO</div>
-      </div>
-      <div class="video-box">
-        <span class="corner-tag">DNPlus filme</span>
-        <video id="videoPlayer" controls playsinline webkit-playsinline autoplay></video>
-      </div>
-    </section>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="btnModoPeli">🎬 Película / Título</button>
+      <button type="button" class="mode-btn" id="btnModoSerie">📺 Serie (Temporadas y Episodios)</button>
+    </div>
 
-    <section class="controls-panel">
-      <div class="filters-row">
-        <select id="tipoContenido">
-          <option value="vod">Películas (VOD)</option>
-          <option value="series">Series</option>
-          <option value="live">TV en Vivo</option>
-        </select>
-
-        <select id="selectCategoria">
-          <option value="">Cargando categorías...</option>
-        </select>
-      </div>
-      <input type="search" id="buscarTitulo" placeholder="Filtrar títulos de la categoría actual..." />
-      <div class="status-line" id="estadoCarga">Conectando con el servidor...</div>
-    </section>
-
-    <section class="series-box" id="cajaEpisodios">
-      <h2 class="series-title" id="tituloSerieEps">Episodios</h2>
-      <div class="ep-list" id="listaEpisodios"></div>
-    </section>
-
-    <section id="gridNetflix" class="grid-row"></section>
-
-    <section class="export-box">
-      <div class="export-head">
-        <div class="export-title">Exportar a Filme.json (<span id="contadorGuardados">0</span> guardados)</div>
-        <div class="export-btns">
-          <button type="button" class="btn btn-ok" id="btnCopiarJson">Copiar JSON</button>
-          <button type="button" class="btn btn-primary" id="btnDescargarJson">Descargar Filme.json</button>
-          <button type="button" class="btn" id="btnLimpiarJson">Limpiar</button>
+    <div class="card">
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpTitulo">Título / Colección</label>
+          <input type="text" id="inpTitulo" placeholder="Ej: Selena, Tintín o Estreno" />
+        </div>
+        <div class="field">
+          <label for="inpCat">Categoría</label>
+          <select id="inpCat">
+            <option value="películas">Películas</option>
+            <option value="seríes" selected>Seríes</option>
+            <option value="acción">Acción</option>
+            <option value="terror">Terror</option>
+            <option value="novelas">Novelas</option>
+            <option value="drama">Drama</option>
+            <option value="comedia">Comedia</option>
+            <option value="animados">Animados</option>
+            <option value="cine">Cine</option>
+            <option value="trailler">Trailler</option>
+            <option value="general">General</option>
+          </select>
         </div>
       </div>
-      <textarea id="salidaJson" readonly placeholder="Tocá '+ Lista' en las películas o episodios que quieras armar para tu Filme.json..."></textarea>
-    </section>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpImg">URL Portada (Imagen)</label>
+          <input type="text" id="inpImg" placeholder="https://i.imgur.com/XR4Qq5x.jpeg" />
+        </div>
+        <div class="field">
+          <label for="inpDur">Duración por defecto (segundos, ej. 3360 = 56:00)</label>
+          <input type="number" id="inpDur" value="3360" min="1" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inpDesc">Sinopsis</label>
+        <textarea id="inpDesc" placeholder="Descripción corta..."></textarea>
+      </div>
+
+      <div id="boxPeli">
+        <div class="field">
+          <label for="inpUrlPeli">Link .m3u8 o .mp4 (o código JWPlayer)</label>
+          <input type="text" id="inpUrlPeli" placeholder="Ej: https://cdn.jwplayer.com/manifests/NbFlkd6R.m3u8" />
+        </div>
+
+        <div class="field">
+          <label for="fileM3uCatalogo">Elegir archivo .m3u / .m3u8 para importar varios títulos</label>
+          <input type="file" id="fileM3uCatalogo" accept=".m3u,.m3u8,text/plain,application/x-mpegurl,application/vnd.apple.mpegurl" />
+        </div>
+
+        <div class="field">
+          <label for="inpM3uCatalogoRaw">O pegar lista #EXTM3U / .m3u para importar varios títulos a la categoría elegida</label>
+          <textarea id="inpM3uCatalogoRaw" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://...&quot;,Título 1&#10;https://.../video1.m3u8&#10;#EXTINF:-1 tvg-logo=&quot;https://...&quot;,Título 2&#10;https://.../video2.mp4"></textarea>
+        </div>
+
+        <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" id="btnImportarCatalogoM3u">Importar lista M3U a Guardados</button>
+          <button type="button" class="btn" id="btnLimpiarCatalogoM3u">Limpiar caja M3U</button>
+        </div>
+      </div>
+
+      <div class="serie-box" id="boxSerie">
+        <div class="grid-2">
+          <div class="field">
+            <label for="inpTemporada">Temporada activa</label>
+            <select id="inpTemporada">
+              <option value="1" selected>Temporada 1</option>
+              <option value="2">Temporada 2</option>
+              <option value="3">Temporada 3</option>
+              <option value="4">Temporada 4</option>
+              <option value="5">Temporada 5</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inpSaga">Grupo / Saga (`group`)</label>
+            <input type="text" id="inpSaga" placeholder="Ej: Selena - Temporada 1" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inpPrefijoEp">Prefijo del título de episodios (opcional)</label>
+          <input type="text" id="inpPrefijoEp" placeholder="Ej: S01 E (queda S01 E1, S01 E2...)" />
+        </div>
+
+        <div class="field">
+          <label for="fileM3uSerie">Elegir archivo .m3u / .m3u8 de episodios</label>
+          <input type="file" id="fileM3uSerie" accept=".m3u,.m3u8,text/plain,application/x-mpegurl,application/vnd.apple.mpegurl" />
+        </div>
+
+        <div class="field">
+          <label for="inpM3uRaw">O pegar lista #EXTM3U / .m3u de episodios (o links .m3u8 / .mp4 uno por línea)</label>
+          <textarea id="inpM3uRaw" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://i.imgur.com/XR4Qq5x.jpeg&quot; group-title=&quot;Selena - Temporada 1&quot;,Selena S01 E01&#10;https://cdn.jwplayer.com/manifests/NbFlkd6R.m3u8"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="inpFiltroGrupoM3u">Filtrar por Grupo (`group-title`) al importar M3U (opcional)</label>
+          <input type="text" id="inpFiltroGrupoM3u" placeholder="Dejá vacío para importar toda la lista" />
+        </div>
+
+        <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" id="btnImportarM3u">Importar #EXTM3U / M3U</button>
+          <button type="button" class="btn" id="btnGenerarLoteEp">Generar por links</button>
+          <button type="button" class="btn btn-warn" id="btnAplicarTempTodos">Aplicar Temp y Grupo a todos</button>
+          <button type="button" class="btn" id="btnAgregarEp">+ Agregar 1 Episodio</button>
+          <button type="button" class="btn btn-danger" id="btnLimpiarEp" style="padding:9px 12px; font-size:0.82rem;">Limpiar lista</button>
+        </div>
+
+        <div id="listaEpisodios"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btnGuardarItem">Guardar en Panel</button>
+        <button type="button" class="btn btn-warn" id="btnCancelarEdicion" style="display:none;">Cancelar edición</button>
+        <button type="button" class="btn btn-ok" id="btnEnviarInicio">Cargar y enviar a Inicio.html</button>
+        <button type="button" class="btn" id="btnCargarAnimadosJson">Cargar animadostv.json</button>
+        <button type="button" class="btn" id="btnCopiarCodigo">Copiar JSON / Código</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top-title" style="font-size:0.92rem; margin-bottom:8px;">Guardados en este panel</div>
+      <div id="listaGuardados"></div>
+    </div>
+
+    <div class="card">
+      <label for="txtSalida">Salida JSON lista para copiar o subir al repo</label>
+      <textarea id="txtSalida" class="code-out" readonly></textarea>
+    </div>
   </div>
 
+  <div class="toast" id="toast">Listo</div>
+
   <script>
-    const XTREAM_HOST = "http://31.43.191.125:8080";
-    const XTREAM_USER = "vip7151790513216";
-    const XTREAM_PASS = "8ae600c643bf";
-    const FALLBACK_IMG = "https://i.imgur.com/XR4Qq5x.jpeg";
+    const STORAGE_KEY = "dnplus_panel_filme_items_v1";
+    const ENVIO_BRIDGE_KEY = "dnplus_filme_envio_bridge_v1";
+    const RECIBIDOS_VIEWER_KEY = "dnplus_filme_recibidos_v1";
+    const INICIO_URL = "https://dnplustv.github.io/DNPlus-TV-S-per-/Inicio.html";
+    const ANIMADOS_JSON_URL = "https://dnplustv.github.io/DNPlus-TV-S-per-/animados_tv.json";
 
-    const tipoEl = document.getElementById("tipoContenido");
-    const catEl = document.getElementById("selectCategoria");
-    const buscarEl = document.getElementById("buscarTitulo");
-    const gridEl = document.getElementById("gridNetflix");
-    const estadoEl = document.getElementById("estadoCarga");
-    const videoEl = document.getElementById("videoPlayer");
-    const reproTituloEl = document.getElementById("reproTitulo");
-    const reproEstadoEl = document.getElementById("reproEstado");
-    const cajaEpsEl = document.getElementById("cajaEpisodios");
-    const tituloSerieEpsEl = document.getElementById("tituloSerieEps");
-    const listaEpsEl = document.getElementById("listaEpisodios");
-    const salidaJsonEl = document.getElementById("salidaJson");
-    const contadorGuardadosEl = document.getElementById("contadorGuardados");
+    const CATEGORIAS_PERMITIDAS = [
+      "películas",
+      "seríes",
+      "acción",
+      "terror",
+      "novelas",
+      "drama",
+      "comedia",
+      "animados",
+      "cine",
+      "trailler",
+      "general"
+    ];
 
-    let hlsInstance = null;
-    let itemsActuales = [];
-    let exportList = [];
+    const filmeChannel = (typeof BroadcastChannel !== "undefined")
+      ? new BroadcastChannel("dnplus_filme_canal_v1")
+      : null;
 
-    function esCategoriaPermitida(nombreRaw) {
-      const n = String(nombreRaw || "").trim().toUpperCase();
-      if (!n) return false;
+    let tipoActual = "pelicula";
+    let editIndex = -1;
+    let episodiosDraft = [
+      { num: 1, titulo: "Episodio 1", url: "", duracion: 3360, group: "", temporada: 1 }
+    ];
 
-      const bloqueados = /(^|[\s|\[\(\-_])(EN|ENG|USA|UK|ENGLISH|FR|FRA|FRENCH|FRANCAIS|FRANÇAIS|VOSTFR|PT|POR|BR|DE|GER|AR|RU|TR|IN|NL|PL)([\s|\]\)\-_:]|$)/i;
-      if (bloqueados.test(n)) return false;
+    const btnModoPeli = document.getElementById("btnModoPeli");
+    const btnModoSerie = document.getElementById("btnModoSerie");
+    const boxPeli = document.getElementById("boxPeli");
+    const boxSerie = document.getElementById("boxSerie");
+    const listaEpEl = document.getElementById("listaEpisodios");
+    const listaGuardadosEl = document.getElementById("listaGuardados");
+    const txtSalida = document.getElementById("txtSalida");
+    const toastEl = document.getElementById("toast");
+    const badgeEdicion = document.getElementById("badgeModoEdicion");
+    const btnGuardarItem = document.getElementById("btnGuardarItem");
+    const btnCancelarEdicion = document.getElementById("btnCancelarEdicion");
 
-      const permitidos = /(^|[\s|\[\(\-_])(ES|ESP|SPA|SPAIN|ESPAÑA|ESPANA|LAT|LATINO|LATINA|CASTELLANO|ITALIA|ITALIANO|ITALIANA|IT|ITA)([\s|\]\)\-_:]|$)/i;
-      return permitidos.test(n);
+    function mostrarAviso(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1800);
     }
 
-    function reproducirUrl(url, titulo, etiqueta) {
-      if (!url) {
-        reproEstadoEl.textContent = "SIN URL";
-        return;
-      }
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-      reproTituloEl.textContent = titulo || "Reproduciendo";
-      reproEstadoEl.textContent = etiqueta || "CARGANDO";
-
-      const esHls = /\.m3u8(\?|#|$)/i.test(url);
-      if (esHls && window.Hls && Hls.isSupported()) {
-        hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
-        hlsInstance.loadSource(url);
-        hlsInstance.attachMedia(videoEl);
-        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-          videoEl.play().catch(() => {});
-          reproEstadoEl.textContent = "EN VIVO / HLS";
-        });
-        hlsInstance.on(Hls.Events.ERROR, (_e, data) => {
-          if (data.fatal) reproEstadoEl.textContent = "ERROR STREAM";
-        });
-      } else {
-        videoEl.src = url;
-        videoEl.play().then(() => {
-          reproEstadoEl.textContent = "REPRODUCIENDO";
-        }).catch(() => {
-          reproEstadoEl.textContent = "TOCA PLAY";
-        });
-      }
+    function normalizarCategoria(rawCat) {
+      const limpia = String(rawCat || "").trim().toLowerCase();
+      if (limpia === "pelicula" || limpia === "peliculas" || limpia === "movies") return "películas";
+      if (limpia === "serie" || limpia === "series") return "seríes";
+      if (limpia === "accion") return "acción";
+      if (limpia === "trailer" || limpia === "trailler-dnplus-pelis") return "trailler";
+      if (CATEGORIAS_PERMITIDAS.includes(limpia)) return limpia;
+      return "general";
     }
 
-    function actualizarExportBox() {
-      contadorGuardadosEl.textContent = String(exportList.length);
-      salidaJsonEl.value = exportList.length ? JSON.stringify(exportList, null, 2) : "";
+    function normalizarUrlImagen(rawImg) {
+      const val = String(rawImg || "").trim();
+      if (!val) return "https://i.imgur.com/XR4Qq5x.jpeg";
+      if (/^https?:\/\//i.test(val) || val.startsWith("data:")) return val;
+      if (/^hancho-iptv\//i.test(val)) return `https://telechancho.github.io/${val}`;
+      return `https://dnplustv.github.io/${val.replace(/^\/+/, "")}`;
     }
 
-    function agregarAExport(itemObj) {
-      if (!itemObj || !itemObj.titulo) return;
-      const idx = exportList.findIndex(
-        (x) => x.titulo === itemObj.titulo && String(x.cat) === String(itemObj.cat)
-      );
-      if (idx >= 0) {
-        exportList[idx] = itemObj;
-      } else {
-        exportList.push(itemObj);
-      }
-      actualizarExportBox();
+    function detectarFormato(urlStr) {
+      const limpio = String(urlStr || "").split("?")[0].toLowerCase();
+      if (limpio.endsWith(".mkv")) return "mkv";
+      if (limpio.endsWith(".mp4")) return "mp4";
+      if (limpio.endsWith(".m3u8")) return "m3u8";
+      return "auto";
     }
 
-    async function abrirSerieEpisodios(serie, catNombre) {
-      cajaEpsEl.classList.add("visible");
-      tituloSerieEpsEl.textContent = `${serie.name || "Serie"} — Cargando episodios...`;
-      listaEpsEl.innerHTML = "";
+    function obtenerPrefijoEpisodio() {
+      const raw = (document.getElementById("inpPrefijoEp")?.value || "").trim();
+      return raw || "Episodio";
+    }
 
-      try {
-        const res = await fetch(
-          `${XTREAM_HOST}/player_api.php?username=${XTREAM_USER}&password=${XTREAM_PASS}&action=get_series_info&series_id=${encodeURIComponent(serie.series_id)}`
-        );
-        const info = await res.json();
-        const episodiosMap = info?.episodes && typeof info.episodes === "object" ? info.episodes : {};
-        const temps = Object.keys(episodiosMap).sort((a, b) => Number(a) - Number(b));
+    function parsearLoteEpisodios(textoRaw, durDefault, prefijo, grupoDefault, tempDefault) {
+      const partes = String(textoRaw || "")
+        .split(/[\n,]+/)
+        .map((p) => p.trim())
+        .filter((p) => p && !p.startsWith("#"));
 
-        const epsNormalizados = [];
-        temps.forEach((tempKey) => {
-          const listaTemp = Array.isArray(episodiosMap[tempKey]) ? episodiosMap[tempKey] : [];
-          listaTemp.forEach((ep, idx) => {
-            const ext = ep.container_extension || "mp4";
-            epsNormalizados.push({
-              temporada: Number(tempKey) || 1,
-              episodio: Number(ep.episode_num) || idx + 1,
-              titulo: ep.title || `Episodio ${Number(ep.episode_num) || idx + 1}`,
-              img: ep.info?.movie_image || serie.cover || FALLBACK_IMG,
-              url: `${XTREAM_HOST}/series/${XTREAM_USER}/${XTREAM_PASS}/${ep.id}.${ext}`
-            });
-          });
-        });
+      return partes.map((urlItem, idx) => ({
+        num: idx + 1,
+        titulo: `${prefijo} ${idx + 1}`,
+        url: urlItem,
+        duracion: Number(durDefault) || 3360,
+        group: grupoDefault || "",
+        temporada: Number(tempDefault) || 1
+      }));
+    }
 
-        tituloSerieEpsEl.textContent = `${serie.name || "Serie"} (${epsNormalizados.length} episodios)`;
-        if (!epsNormalizados.length) {
-          listaEpsEl.innerHTML = `<span style="color:#94a3b8;font-size:0.8rem;">No se encontraron episodios en esta serie.</span>`;
-          return;
+    function parsearExtM3u(textoM3u, durDefault, grupoFiltro, grupoFallback, tempDefault) {
+      const lineas = String(textoM3u || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const items = [];
+      let metaActual = null;
+      let portadaEncontrada = "";
+      let grupoDetectado = "";
+
+      for (const linea of lineas) {
+        if (linea.toUpperCase().startsWith("#EXTM3U")) continue;
+
+        if (linea.toUpperCase().startsWith("#EXTINF:")) {
+          const logoMatch = linea.match(/tvg-logo=["']([^"']*)["']/i);
+          const groupMatch = linea.match(/group-title=["']([^"']*)["']/i);
+          const comaIdx = linea.lastIndexOf(",");
+          const tituloExtraido = comaIdx >= 0 ? linea.slice(comaIdx + 1).trim() : "";
+
+          const grp = (groupMatch ? groupMatch[1].trim() : "") || grupoFallback || "";
+          const logo = logoMatch ? logoMatch[1].trim() : "";
+          if (!portadaEncontrada && logo) portadaEncontrada = logo;
+          if (!grupoDetectado && grp) grupoDetectado = grp;
+
+          metaActual = {
+            titulo: tituloExtraido,
+            group: grp,
+            img: logo
+          };
+          continue;
         }
 
-        epsNormalizados.forEach((ep) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "ep-btn";
-          btn.textContent = `T${ep.temporada}·E${ep.episodio} ${ep.titulo}`;
-          btn.onclick = () => {
-            reproducirUrl(ep.url, `${serie.name} · ${ep.titulo}`, `T${ep.temporada} E${ep.episodio}`);
-          };
-          listaEpsEl.appendChild(btn);
-        });
+        if (linea.startsWith("#")) continue;
 
-        agregarAExport({
-          tipo: "temporada",
-          titulo: serie.name || "Serie",
-          cat: String(catNombre || "series").trim().toLowerCase(),
-          temporada: Number(temps[0]) || 1,
-          img: serie.cover || FALLBACK_IMG,
-          descripcion: serie.plot || info?.info?.plot || "",
-          url: epsNormalizados[0].url,
-          episodios: epsNormalizados
+        const grpFinal = (metaActual && metaActual.group) || grupoFallback || "";
+        if (grupoFiltro && grpFinal.toLowerCase() !== grupoFiltro.toLowerCase()) {
+          metaActual = null;
+          continue;
+        }
+
+        const idx = items.length + 1;
+        items.push({
+          num: idx,
+          titulo: (metaActual && metaActual.titulo) || `${obtenerPrefijoEpisodio()} ${idx}`,
+          url: linea,
+          duracion: Number(durDefault) || 3360,
+          group: grpFinal,
+          temporada: Number(tempDefault) || 1,
+          img: (metaActual && metaActual.img) || ""
         });
-      } catch (e) {
-        tituloSerieEpsEl.textContent = `${serie.name || "Serie"} — Error al cargar episodios`;
+        metaActual = null;
       }
+
+      return { items, portadaEncontrada, grupoDetectado };
     }
 
-    function pintarTarjetas() {
-      const tipo = tipoEl.value;
-      const catNombre = catEl.options[catEl.selectedIndex]?.textContent || "general";
-      const filtroTexto = buscarEl.value.trim().toLowerCase();
+    function leerArchivoM3u(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const contenido = String(ev.target?.result || "");
+        callback(contenido, file.name);
+      };
+      reader.onerror = () => mostrarAviso("No se pudo leer el archivo M3U");
+      reader.readAsText(file, "utf-8");
+    }
 
-      const visibles = itemsActuales.filter((it) => {
-        const nombre = String(it.name || "").toLowerCase();
-        return !filtroTexto || nombre.includes(filtroTexto);
-      });
+    function actualizarEstadoEdicion() {
+      const editando = editIndex >= 0;
+      badgeEdicion.style.display = editando ? "inline-block" : "none";
+      btnCancelarEdicion.style.display = editando ? "inline-block" : "none";
+      btnGuardarItem.textContent = editando ? "Actualizar guardado" : "Guardar en Panel";
+    }
 
-      gridEl.innerHTML = "";
-      if (!visibles.length) {
-        gridEl.innerHTML = `<p style="color:#94a3b8;font-size:0.84rem;">No hay títulos para mostrar.</p>`;
-        return;
-      }
+    function setTipo(tipo) {
+      tipoActual = tipo;
+      const esSerie = tipo === "serie";
+      btnModoPeli.classList.toggle("active", !esSerie);
+      btnModoSerie.classList.toggle("active", esSerie);
+      boxPeli.style.display = esSerie ? "none" : "block";
+      boxSerie.classList.toggle("active", esSerie);
+      renderEpisodiosDraft();
+    }
 
-      visibles.forEach((it) => {
-        const titulo = it.name || "Sin título";
-        const img = it.stream_icon || it.cover || FALLBACK_IMG;
-        const ext = it.container_extension || "mp4";
-        const urlPlay = tipo === "vod"
-          ? `${XTREAM_HOST}/movie/${XTREAM_USER}/${XTREAM_PASS}/${it.stream_id}.${ext}`
-          : (tipo === "live"
-            ? `${XTREAM_HOST}/live/${XTREAM_USER}/${XTREAM_PASS}/${it.stream_id}.m3u8`
-            : "");
+    function renderEpisodiosDraft() {
+      listaEpEl.innerHTML = "";
+      const tempGeneral = Number(document.getElementById("inpTemporada")?.value) || 1;
+      const grpGeneral = document.getElementById("inpSaga")?.value.trim() || "";
 
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <img class="card-thumb" src="${img}" alt="${titulo}" loading="lazy" />
-          <div class="card-body">
-            <div class="card-name">${titulo}</div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-primary btn-ver">▶ Ver</button>
-              <button type="button" class="btn btn-add">+ JSON</button>
+      episodiosDraft.forEach((ep, idx) => {
+        const epTemp = Number(ep.temporada) || tempGeneral;
+        const epGrp = ep.group !== undefined && ep.group !== "" ? ep.group : grpGeneral;
+        const div = document.createElement("div");
+        div.className = "ep-item";
+        div.innerHTML = `
+          <div class="ep-top">
+            <span>Episodio ${idx + 1} · T${epTemp}${epGrp ? " · " + epGrp : ""}</span>
+            ${episodiosDraft.length > 1 ? `<button type="button" class="btn btn-danger" data-del="${idx}">Quitar</button>` : ""}
+          </div>
+          <div class="grid-3">
+            <div class="field" style="margin-bottom:6px;">
+              <label>Título del episodio</label>
+              <input type="text" data-ep-titulo="${idx}" value="${ep.titulo}" placeholder="Ej: S01 E01" />
+            </div>
+            <div class="field" style="margin-bottom:6px;">
+              <label>Temporada</label>
+              <select data-ep-temp="${idx}">
+                ${[1, 2, 3, 4, 5].map((t) => `<option value="${t}" ${epTemp === t ? "selected" : ""}>Temp ${t}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:6px;">
+              <label>Duración (seg)</label>
+              <input type="number" data-ep-dur="${idx}" value="${ep.duracion || 3360}" min="1" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label>Grupo del episodio</label>
+              <input type="text" data-ep-group="${idx}" value="${epGrp}" placeholder="Grupo o saga" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Link .m3u8 / .mp4 o código JWPlayer</label>
+              <input type="text" data-ep-url="${idx}" value="${ep.url}" placeholder="URL del episodio" />
             </div>
           </div>
         `;
+        listaEpEl.appendChild(div);
+      });
 
-        const accionVer = () => {
-          if (tipo === "series") {
-            abrirSerieEpisodios(it, catNombre);
-          } else {
-            reproducirUrl(urlPlay, titulo, tipo.toUpperCase());
-          }
+      listaEpEl.querySelectorAll("[data-ep-titulo]").forEach((inp) => {
+        inp.oninput = () => { episodiosDraft[inp.dataset.epTitulo].titulo = inp.value; actualizarSalida(); };
+      });
+      listaEpEl.querySelectorAll("[data-ep-temp]").forEach((sel) => {
+        sel.onchange = () => {
+          episodiosDraft[sel.dataset.epTemp].temporada = Number(sel.value) || 1;
+          renderEpisodiosDraft();
+          actualizarSalida();
         };
-
-        card.querySelector(".card-thumb").onclick = accionVer;
-        card.querySelector(".card-name").onclick = accionVer;
-        card.querySelector(".btn-ver").onclick = accionVer;
-        card.querySelector(".btn-add").onclick = () => {
-          if (tipo === "series") {
-            abrirSerieEpisodios(it, catNombre);
-            return;
-          }
-          agregarAExport({
-            tipo: tipo === "live" ? "vivo" : "pelicula",
-            titulo,
-            cat: String(catNombre).trim().toLowerCase(),
-            temporada: 1,
-            img,
-            descripcion: it.plot || "",
-            url: urlPlay,
-            episodios: []
-          });
+      });
+      listaEpEl.querySelectorAll("[data-ep-dur]").forEach((inp) => {
+        inp.oninput = () => { episodiosDraft[inp.dataset.epDur].duracion = Number(inp.value) || 3360; actualizarSalida(); };
+      });
+      listaEpEl.querySelectorAll("[data-ep-group]").forEach((inp) => {
+        inp.oninput = () => { episodiosDraft[inp.dataset.epGroup].group = inp.value; actualizarSalida(); };
+      });
+      listaEpEl.querySelectorAll("[data-ep-url]").forEach((inp) => {
+        inp.oninput = () => { episodiosDraft[inp.dataset.epUrl].url = inp.value.trim(); actualizarSalida(); };
+      });
+      listaEpEl.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.onclick = () => {
+          episodiosDraft.splice(Number(btn.dataset.del), 1);
+          renderEpisodiosDraft();
+          actualizarSalida();
         };
-
-        gridEl.appendChild(card);
       });
     }
 
-    async function cargarCategoriasXtream() {
-      const tipo = tipoEl.value;
-      const actionCat = tipo === "vod"
-        ? "get_vod_categories"
-        : (tipo === "series" ? "get_series_categories" : "get_live_categories");
-
-      catEl.innerHTML = `<option value="">Cargando...</option>`;
-      gridEl.innerHTML = "";
-      cajaEpsEl.classList.remove("visible");
-      itemsActuales = [];
-      estadoEl.textContent = "Consultando categorías ES / IT...";
-
+    function leerGuardados() {
       try {
-        const res = await fetch(
-          `${XTREAM_HOST}/player_api.php?username=${XTREAM_USER}&password=${XTREAM_PASS}&action=${actionCat}`
-        );
-        const cats = await res.json();
-        const catsFiltradas = (Array.isArray(cats) ? cats : []).filter((c) =>
-          esCategoriaPermitida(c.category_name)
-        );
-
-        catEl.innerHTML = `<option value="">-- Elegí categoría (ES / IT) --</option>`;
-        catsFiltradas.forEach((c) => {
-          const opt = document.createElement("option");
-          opt.value = c.category_id;
-          opt.textContent = c.category_name;
-          catEl.appendChild(opt);
-        });
-
-        estadoEl.textContent = catsFiltradas.length
-          ? `${catsFiltradas.length} categorías ES/IT disponibles.`
-          : "No se encontraron categorías ES/IT en este apartado.";
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(raw) ? raw.map((it) => ({ ...it, cat: normalizarCategoria(it.cat) })) : [];
       } catch (e) {
-        catEl.innerHTML = `<option value="">Error de conexión</option>`;
-        estadoEl.textContent = "No se pudo conectar (revisá si estás en HTTPS/Mixed Content o sin red).";
+        return [];
       }
     }
 
-    async function cargarItemsPorCategoria() {
-      const tipo = tipoEl.value;
-      const catId = catEl.value;
-      cajaEpsEl.classList.remove("visible");
-      if (!catId) {
-        itemsActuales = [];
-        gridEl.innerHTML = "";
+    function guardarLista(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      renderGuardados();
+      actualizarSalida();
+    }
+
+    function construirItemActual() {
+      const titulo = document.getElementById("inpTitulo").value.trim() || "Sin título";
+      const cat = normalizarCategoria(document.getElementById("inpCat").value);
+      const img = normalizarUrlImagen(document.getElementById("inpImg").value);
+      const duracion = Number(document.getElementById("inpDur").value) || 3360;
+      const descripcion = document.getElementById("inpDesc").value.trim() || "Sin descripción disponible.";
+
+      if (tipoActual === "serie") {
+        const temporada = Number(document.getElementById("inpTemporada").value) || 1;
+        const saga = document.getElementById("inpSaga").value.trim() || "serie-temporadas";
+        const prefijo = obtenerPrefijoEpisodio();
+        const eps = episodiosDraft.map((e, i) => ({
+          episodio: i + 1,
+          titulo: e.titulo.trim() || `${prefijo} ${i + 1}`,
+          url: (e.url || "").trim(),
+          duracion: Number(e.duracion) || duracion,
+          format: detectarFormato(e.url),
+          group: e.group || saga,
+          temporada: Number(e.temporada) || temporada,
+          img: normalizarUrlImagen(e.img || img)
+        }));
+        const primerUrl = eps[0] ? eps[0].url : "";
+        return {
+          tipo: "serie",
+          titulo,
+          cat,
+          group: saga,
+          saga,
+          temporada,
+          episodios: eps,
+          duracion: eps[0] ? eps[0].duracion : duracion,
+          format: eps[0] ? eps[0].format : "auto",
+          descripcion,
+          img,
+          url: primerUrl
+        };
+      }
+
+      const urlPeli = document.getElementById("inpUrlPeli").value.trim();
+      return {
+        tipo: "pelicula",
+        titulo,
+        cat,
+        group: "",
+        saga: "",
+        duracion,
+        format: detectarFormato(urlPeli),
+        descripcion,
+        img,
+        url: urlPeli
+      };
+    }
+
+    function cargarItemParaEditar(item, idx) {
+      editIndex = idx;
+      actualizarEstadoEdicion();
+      document.getElementById("inpTitulo").value = item.titulo || "";
+      document.getElementById("inpCat").value = normalizarCategoria(item.cat);
+      document.getElementById("inpImg").value = item.img || "";
+      document.getElementById("inpDur").value = item.duracion || 3360;
+      document.getElementById("inpDesc").value = item.descripcion || "";
+
+      if (item.tipo === "serie") {
+        document.getElementById("inpTemporada").value = String(item.temporada || 1);
+        document.getElementById("inpSaga").value = item.group || item.saga || "";
+        episodiosDraft = (item.episodios && item.episodios.length ? item.episodios : [{
+          num: 1,
+          titulo: "Episodio 1",
+          url: item.url || "",
+          duracion: item.duracion || 3360,
+          group: item.group || item.saga || "",
+          temporada: item.temporada || 1
+        }]).map((e, i) => ({
+          num: i + 1,
+          titulo: e.titulo || `Episodio ${i + 1}`,
+          url: e.url || "",
+          duracion: Number(e.duracion) || Number(item.duracion) || 3360,
+          group: e.group || item.group || item.saga || "",
+          temporada: Number(e.temporada) || Number(item.temporada) || 1,
+          img: e.img || item.img || ""
+        }));
+        setTipo("serie");
+      } else {
+        document.getElementById("inpUrlPeli").value = item.url || "";
+        setTipo("pelicula");
+      }
+
+      actualizarSalida();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      mostrarAviso(`Editando "${item.titulo || "ítem"}"`);
+    }
+
+    function cancelarEdicion() {
+      editIndex = -1;
+      actualizarEstadoEdicion();
+      actualizarSalida();
+      mostrarAviso("Edición cancelada");
+    }
+
+    function actualizarSalida() {
+      const guardados = leerGuardados();
+      const actual = construirItemActual();
+      txtSalida.value = JSON.stringify(guardados.length ? guardados : [actual], null, 2);
+    }
+
+    function renderGuardados() {
+      const items = leerGuardados();
+      listaGuardadosEl.innerHTML = "";
+      if (!items.length) {
+        listaGuardadosEl.innerHTML = `<div class="list-sub">Todavía no guardaste nada aquí.</div>`;
         return;
       }
 
-      const actionItems = tipo === "vod"
-        ? "get_vod_streams"
-        : (tipo === "series" ? "get_series" : "get_live_streams");
+      items.forEach((it, i) => {
+        const catLimpieza = normalizarCategoria(it.cat);
+        const row = document.createElement("div");
+        row.className = "list-item";
+        const grpLabel = it.group || it.saga ? ` · Grupo: ${it.group || it.saga}` : "";
+        const detalle = it.tipo === "serie"
+          ? `Serie · Temp ${it.temporada || 1} · ${(it.episodios || []).length} ep.${grpLabel}`
+          : `Película · ${catLimpieza} · ${it.format || detectarFormato(it.url)}`;
+        row.innerHTML = `
+          <div class="list-meta">
+            <div class="list-title">${it.titulo}</div>
+            <div class="list-sub">${detalle}</div>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="btn btn-warn" data-edit="${i}" style="padding:6px 10px; font-size:0.78rem;">Editar</button>
+            <button type="button" class="btn btn-ok" data-send="${i}" style="padding:6px 10px; font-size:0.78rem;">Cargar y enviar</button>
+            <button type="button" class="btn btn-danger" data-remove="${i}">Borrar</button>
+          </div>
+        `;
+        listaGuardadosEl.appendChild(row);
+      });
 
-      estadoEl.textContent = "Cargando títulos...";
-      gridEl.innerHTML = `<p style="color:#94a3b8;font-size:0.84rem;">Cargando...</p>`;
-
-      try {
-        const res = await fetch(
-          `${XTREAM_HOST}/player_api.php?username=${XTREAM_USER}&password=${XTREAM_PASS}&action=${actionItems}&category_id=${encodeURIComponent(catId)}`
-        );
-        const items = await res.json();
-        itemsActuales = Array.isArray(items) ? items : [];
-        estadoEl.textContent = `${itemsActuales.length} títulos encontrados.`;
-        pintarTarjetas();
-      } catch (e) {
-        itemsActuales = [];
-        gridEl.innerHTML = `<p style="color:#f87171;font-size:0.84rem;">Error al cargar los títulos.</p>`;
-        estadoEl.textContent = "Error al obtener el listado.";
-      }
+      listaGuardadosEl.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.edit);
+          cargarItemParaEditar(items[i], i);
+        };
+      });
+      listaGuardadosEl.querySelectorAll("[data-send]").forEach((btn) => {
+        btn.onclick = () => enviarAInicio(items[Number(btn.dataset.send)]);
+      });
+      listaGuardadosEl.querySelectorAll("[data-remove]").forEach((btn) => {
+        btn.onclick = () => {
+          const remIdx = Number(btn.dataset.remove);
+          items.splice(remIdx, 1);
+          if (editIndex === remIdx) {
+            editIndex = -1;
+            actualizarEstadoEdicion();
+          } else if (editIndex > remIdx) {
+            editIndex -= 1;
+          }
+          guardarLista(items);
+        };
+      });
     }
 
-    document.getElementById("btnCopiarJson").onclick = async () => {
-      if (!salidaJsonEl.value) return;
+    function enviarAInicio(item) {
+      const objetivo = item || construirItemActual();
+      const urlDestino = objetivo.url || (objetivo.episodios && objetivo.episodios[0] && objetivo.episodios[0].url) || "";
+      if (!urlDestino) {
+        mostrarAviso("Cargá primero un link .m3u8 / .mp4 o código");
+        return;
+      }
+
+      const catFinal = normalizarCategoria(objetivo.cat);
+      const itemLimpio = {
+        ...objetivo,
+        cat: catFinal,
+        img: normalizarUrlImagen(objetivo.img),
+        url: urlDestino,
+        format: objetivo.format || detectarFormato(urlDestino),
+        temporada: Number(objetivo.temporada) || 1,
+        episodios: Array.isArray(objetivo.episodios)
+          ? objetivo.episodios.map((ep, idx) => ({
+              episodio: Number(ep.episodio) || idx + 1,
+              titulo: ep.titulo || `${obtenerPrefijoEpisodio()} ${idx + 1}`,
+              url: ep.url || "",
+              duracion: Number(ep.duracion) || Number(objetivo.duracion) || 3360,
+              format: ep.format || detectarFormato(ep.url),
+              temporada: Number(ep.temporada) || Number(objetivo.temporada) || 1,
+              group: ep.group || objetivo.group || objetivo.saga || "",
+              img: normalizarUrlImagen(ep.img || objetivo.img)
+            }))
+          : []
+      };
+
       try {
-        await navigator.clipboard.writeText(salidaJsonEl.value);
-        estadoEl.textContent = "JSON copiado al portapapeles.";
+        const existentes = JSON.parse(localStorage.getItem(RECIBIDOS_VIEWER_KEY) || "[]");
+        const arr = Array.isArray(existentes) ? existentes : [];
+        const sinDup = arr.filter((x) => x && x.titulo !== itemLimpio.titulo);
+        sinDup.unshift(itemLimpio);
+        localStorage.setItem(RECIBIDOS_VIEWER_KEY, JSON.stringify(sinDup));
+      } catch (e) {}
+
+      const mensaje = {
+        type: "DNPLUS_FILME_ENVIAR",
+        item: itemLimpio,
+        ts: Date.now()
+      };
+
+      try { localStorage.setItem(ENVIO_BRIDGE_KEY, JSON.stringify(mensaje)); } catch (e) {}
+      if (filmeChannel) {
+        try { filmeChannel.postMessage(mensaje); } catch (e) {}
+      }
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(mensaje, "*");
+        }
+      } catch (e) {}
+
+      const params = new URLSearchParams({
+        peli: urlDestino,
+        titulo: itemLimpio.titulo,
+        cat: catFinal,
+        dur: String(itemLimpio.duracion || 3360),
+        fmt: itemLimpio.format || detectarFormato(urlDestino),
+        group: itemLimpio.group || itemLimpio.saga || "",
+        temp: String(itemLimpio.temporada || 1),
+        img: itemLimpio.img || "",
+        desc: itemLimpio.descripcion || ""
+      });
+      window.location.href = `${INICIO_URL}?${params.toString()}`;
+    }
+
+    document.getElementById("fileM3uCatalogo").addEventListener("change", (ev) => {
+      const file = ev.target.files?.[0];
+      leerArchivoM3u(file, (contenido, fileName) => {
+        document.getElementById("inpM3uCatalogoRaw").value = contenido;
+        if (!document.getElementById("inpTitulo").value.trim() && fileName) {
+          document.getElementById("inpTitulo").value = fileName.replace(/\.(m3u8?|txt)$/i, "");
+        }
+        actualizarSalida();
+        mostrarAviso(`Archivo "${fileName}" cargado`);
+      });
+    });
+
+    document.getElementById("fileM3uSerie").addEventListener("change", (ev) => {
+      const file = ev.target.files?.[0];
+      leerArchivoM3u(file, (contenido, fileName) => {
+        document.getElementById("inpM3uRaw").value = contenido;
+        if (!document.getElementById("inpTitulo").value.trim() && fileName) {
+          document.getElementById("inpTitulo").value = fileName.replace(/\.(m3u8?|txt)$/i, "");
+        }
+        const durBase = Number(document.getElementById("inpDur").value) || 3360;
+        const filtroGrupo = document.getElementById("inpFiltroGrupoM3u").value.trim();
+        const sagaInput = document.getElementById("inpSaga").value.trim();
+        const tempBase = Number(document.getElementById("inpTemporada").value) || 1;
+        const res = parsearExtM3u(contenido, durBase, filtroGrupo, sagaInput, tempBase);
+        if (res.items.length) {
+          if (!sagaInput && res.grupoDetectado) {
+            document.getElementById("inpSaga").value = res.grupoDetectado;
+          }
+          if (!document.getElementById("inpImg").value.trim() && res.portadaEncontrada) {
+            document.getElementById("inpImg").value = normalizarUrlImagen(res.portadaEncontrada);
+          }
+          episodiosDraft = res.items;
+          renderEpisodiosDraft();
+        }
+        actualizarSalida();
+        mostrarAviso(`Archivo "${fileName}" importado`);
+      });
+    });
+
+    document.getElementById("btnImportarCatalogoM3u").onclick = () => {
+      const rawM3u = document.getElementById("inpM3uCatalogoRaw").value;
+      const catElegida = normalizarCategoria(document.getElementById("inpCat").value);
+      const durBase = Number(document.getElementById("inpDur").value) || 3360;
+      const descBase = document.getElementById("inpDesc").value.trim() || "Importado desde lista M3U.";
+      const imgBase = document.getElementById("inpImg").value.trim();
+
+      const res = parsearExtM3u(rawM3u, durBase, "", "", 1);
+      if (!res.items.length) {
+        mostrarAviso("No se encontraron enlaces válidos en la lista M3U");
+        return;
+      }
+
+      const guardados = leerGuardados();
+      const nuevosItems = res.items.map((entry, idx) => ({
+        tipo: "pelicula",
+        titulo: entry.titulo || `Título ${idx + 1}`,
+        cat: catElegida,
+        group: entry.group || "",
+        saga: entry.group || "",
+        duracion: entry.duracion || durBase,
+        format: detectarFormato(entry.url),
+        descripcion: descBase,
+        img: normalizarUrlImagen(entry.img || imgBase),
+        url: entry.url
+      }));
+
+      guardarLista([...nuevosItems, ...guardados]);
+      mostrarAviso(`Importados ${nuevosItems.length} títulos en ${catElegida.toUpperCase()}`);
+    };
+
+    document.getElementById("btnLimpiarCatalogoM3u").onclick = () => {
+      document.getElementById("inpM3uCatalogoRaw").value = "";
+      document.getElementById("fileM3uCatalogo").value = "";
+      mostrarAviso("Caja M3U limpia");
+    };
+
+    document.getElementById("btnImportarM3u").onclick = () => {
+      const rawM3u = document.getElementById("inpM3uRaw").value;
+      const durBase = Number(document.getElementById("inpDur").value) || 3360;
+      const filtroGrupo = document.getElementById("inpFiltroGrupoM3u").value.trim();
+      const sagaInput = document.getElementById("inpSaga").value.trim();
+      const tempBase = Number(document.getElementById("inpTemporada").value) || 1;
+
+      const res = parsearExtM3u(rawM3u, durBase, filtroGrupo, sagaInput, tempBase);
+      if (!res.items.length) {
+        mostrarAviso("No se encontraron enlaces válidos en la lista M3U");
+        return;
+      }
+
+      if (!sagaInput && res.grupoDetectado) {
+        document.getElementById("inpSaga").value = res.grupoDetectado;
+      }
+      if (!document.getElementById("inpImg").value.trim() && res.portadaEncontrada) {
+        document.getElementById("inpImg").value = normalizarUrlImagen(res.portadaEncontrada);
+      }
+
+      episodiosDraft = res.items;
+      renderEpisodiosDraft();
+      actualizarSalida();
+      mostrarAviso(`Importados ${res.items.length} episodios desde M3U`);
+    };
+
+    document.getElementById("btnAplicarTempTodos").onclick = () => {
+      const tempNueva = Number(document.getElementById("inpTemporada").value) || 1;
+      const grpNuevo = document.getElementById("inpSaga").value.trim();
+      episodiosDraft = episodiosDraft.map((ep) => ({
+        ...ep,
+        temporada: tempNueva,
+        group: grpNuevo || ep.group || ""
+      }));
+      renderEpisodiosDraft();
+      actualizarSalida();
+      mostrarAviso(`Aplicada Temporada ${tempNueva} a todos los episodios`);
+    };
+
+    document.getElementById("btnCargarAnimadosJson").onclick = async () => {
+      try {
+        const res = await fetch(ANIMADOS_JSON_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        txtSalida.value = JSON.stringify(data, null, 2);
+        mostrarAviso(`Cargados ${Array.isArray(data) ? data.length : 0} animados`);
       } catch (e) {
-        salidaJsonEl.select();
-        document.execCommand("copy");
-        estadoEl.textContent = "JSON seleccionado/copiado.";
+        mostrarAviso("No se pudo leer animadostv.json aún");
       }
     };
 
-    document.getElementById("btnDescargarJson").onclick = () => {
-      if (!salidaJsonEl.value) return;
-      const blob = new Blob([salidaJsonEl.value], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Filme.json";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    btnModoPeli.onclick = () => { setTipo("pelicula"); actualizarSalida(); };
+    btnModoSerie.onclick = () => { setTipo("serie"); actualizarSalida(); };
+
+    document.getElementById("btnGenerarLoteEp").onclick = () => {
+      const loteRaw = document.getElementById("inpM3uRaw").value;
+      const durBase = Number(document.getElementById("inpDur").value) || 3360;
+      const prefijo = obtenerPrefijoEpisodio();
+      const grupoActual = document.getElementById("inpSaga").value.trim();
+      const tempActual = Number(document.getElementById("inpTemporada").value) || 1;
+      const generados = parsearLoteEpisodios(loteRaw, durBase, prefijo, grupoActual, tempActual);
+
+      if (!generados.length) {
+        mostrarAviso("Pegá al menos 1 link o código");
+        return;
+      }
+
+      episodiosDraft = generados;
+      renderEpisodiosDraft();
+      actualizarSalida();
+      mostrarAviso(`Se cargaron ${generados.length} episodios`);
     };
 
-    document.getElementById("btnLimpiarJson").onclick = () => {
-      exportList = [];
-      actualizarExportBox();
+    document.getElementById("btnAgregarEp").onclick = () => {
+      const nextNum = episodiosDraft.length + 1;
+      const prefijo = obtenerPrefijoEpisodio();
+      episodiosDraft.push({
+        num: nextNum,
+        titulo: `${prefijo} ${nextNum}`,
+        url: "",
+        duracion: Number(document.getElementById("inpDur").value) || 3360,
+        group: document.getElementById("inpSaga").value.trim(),
+        temporada: Number(document.getElementById("inpTemporada").value) || 1
+      });
+      renderEpisodiosDraft();
+      actualizarSalida();
     };
 
-    tipoEl.addEventListener("change", cargarCategoriasXtream);
-    catEl.addEventListener("change", cargarItemsPorCategoria);
-    buscarEl.addEventListener("input", pintarTarjetas);
+    document.getElementById("btnLimpiarEp").onclick = () => {
+      const prefijo = obtenerPrefijoEpisodio();
+      episodiosDraft = [{
+        num: 1,
+        titulo: `${prefijo} 1`,
+        url: "",
+        duracion: Number(document.getElementById("inpDur").value) || 3360,
+        group: document.getElementById("inpSaga").value.trim(),
+        temporada: Number(document.getElementById("inpTemporada").value) || 1
+      }];
+      document.getElementById("inpM3uRaw").value = "";
+      document.getElementById("fileM3uSerie").value = "";
+      renderEpisodiosDraft();
+      actualizarSalida();
+      mostrarAviso("Lista de episodios reiniciada");
+    };
 
-    cargarCategoriasXtream();
+    btnGuardarItem.onclick = () => {
+      const items = leerGuardados();
+      const nuevo = construirItemActual();
+      if (editIndex >= 0 && items[editIndex]) {
+        items[editIndex] = nuevo;
+        editIndex = -1;
+        actualizarEstadoEdicion();
+        guardarLista(items);
+        mostrarAviso("Guardado actualizado");
+      } else {
+        items.unshift(nuevo);
+        guardarLista(items);
+        mostrarAviso("Guardado en el panel");
+      }
+    };
+
+    btnCancelarEdicion.onclick = cancelarEdicion;
+
+    document.getElementById("btnEnviarInicio").onclick = () => enviarAInicio();
+
+    document.getElementById("btnCopiarCodigo").onclick = () => {
+      actualizarSalida();
+      navigator.clipboard?.writeText(txtSalida.value).catch(() => {});
+      mostrarAviso("Copiado");
+    };
+
+    ["inpTitulo", "inpCat", "inpImg", "inpDur", "inpDesc", "inpUrlPeli", "inpTemporada", "inpSaga", "inpPrefijoEp"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", actualizarSalida);
+    });
+
+    actualizarEstadoEdicion();
+    renderEpisodiosDraft();
+    renderGuardados();
+    actualizarSalida();
   </script>
 </body>
 </html>
