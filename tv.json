@@ -10,9 +10,8 @@
     "tipo": "hls"
   },
   {
-    "title": "TyC Sports",
-    "url": "https://live-04-11-tyc-app-web.vodgc.net/tyc24/index.m3u8",
-    "tipo": "hls",
-    "user_agent": "Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.6998.166 Safari/537.36"
+    "nombre": "TyC Sports",
+    "url": "https://amg26268-amg26268c14-freelivesports-emea-10267.playouts.now.amagi.tv/ts-us-e2-n2/playlist/amg26268-sportsstudio-tycsports-freelivesportsemea/playlist.m3u8",
+    "tipo": "hls"
   }
 ]
