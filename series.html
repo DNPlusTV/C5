@@ -19,14 +19,13 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       overflow-x: hidden;
       background-color: #0b0d10;
       color: #f8fafc;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     }
 
-    /* Carrusel destacado superior (Hero) */
     .hero-carousel {
       position: relative;
       width: 100%;
@@ -72,8 +71,8 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(11, 13, 16, 0.1) 0%,
-        rgba(11, 13, 16, 0.55) 55%,
+        rgba(11, 13, 16, 0.08) 0%,
+        rgba(11, 13, 16, 0.58) 55%,
         rgba(11, 13, 16, 0.96) 100%
       );
       display: flex;
@@ -104,22 +103,33 @@
       background: #e50914;
     }
 
-    /* Secciones con carrusel horizontal */
     .section-title {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      padding: 14px 14px 8px;
+    }
+
+    .section-title-left {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: #ffffff;
-      padding: 12px 14px 8px;
+    }
+
+    .section-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
     }
 
     .row-carousel {
       display: flex;
       gap: 12px;
       overflow-x: auto;
-      padding: 2px 14px 14px;
+      padding: 2px 14px 12px;
       scroll-snap-type: x proximity;
       scrollbar-width: none;
     }
@@ -205,11 +215,20 @@
     }
     .player-overlay.open { display: flex; }
 
+    .player-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+    }
+
     video#epVideo {
       width: 100%;
       height: 100%;
       background: #000000;
       object-fit: contain;
+      display: none;
     }
 
     iframe#epFrame {
@@ -218,6 +237,19 @@
       border: 0;
       background: #000000;
       display: none;
+    }
+
+    .player-black-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 62;
+      background: #000000;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .player-black-curtain.hidden-curtain {
+      opacity: 0;
     }
 
     .player-header {
@@ -245,31 +277,16 @@
   </style>
 </head>
 <body>
-  <!-- Vista Principal: Carrusel destacado + Filas horizontales -->
-  <main id="catalogView" class="pb-10">
-    <!-- Carrusel Destacado con sinopsis -->
+  <main id="catalogView" class="pb-14">
     <div class="hero-carousel">
       <div id="heroTrack" class="hero-track"></div>
       <div id="heroDots" class="hero-dots"></div>
     </div>
 
-    <!-- Fila: Series Recientes -->
-    <div class="section-title">
-      <span>Series Recientes</span>
-      <span class="text-slate-400 text-sm">≡</span>
-    </div>
-    <div id="seriesRow" class="row-carousel"></div>
-
-    <!-- Fila: Destacadas / Todas -->
-    <div class="section-title">
-      <span>Explorar Todo</span>
-      <span class="text-slate-400 text-sm">≡</span>
-    </div>
-    <div id="allSeriesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 px-3.5"></div>
+    <div id="rowsContainer"></div>
   </main>
 
-  <!-- Vista de Detalle de Serie -->
-  <section id="detailView" class="hidden p-4 pb-10 max-w-4xl mx-auto">
+  <section id="detailView" class="hidden p-4 pb-12 max-w-4xl mx-auto">
     <div class="mb-3">
       <button type="button" id="btnBackFromDetail" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-extrabold text-white">
         ← Volver al catálogo
@@ -296,7 +313,6 @@
     <div id="episodesList" class="flex flex-col gap-2.5"></div>
   </section>
 
-  <!-- Reproductor a pantalla completa -->
   <div id="playerOverlay" class="player-overlay">
     <div class="player-header">
       <div class="flex items-center gap-2 min-w-0">
@@ -308,8 +324,16 @@
       <button type="button" id="btnPlayerHome" class="btn-home">Inicio</button>
     </div>
 
-    <video id="epVideo" playsinline webkit-playsinline controls autoplay></video>
-    <iframe id="epFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <div class="player-stage">
+      <div id="blackCurtain" class="player-black-curtain"></div>
+      <video id="epVideo" playsinline webkit-playsinline controls autoplay></video>
+      <iframe
+        id="epFrame"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    </div>
 
     <div class="player-footer">
       <button type="button" id="btnPrevEp" class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white">
@@ -318,21 +342,6 @@
       <button type="button" id="btnNextEp" class="rounded-lg bg-[#2f7cf6] px-3 py-1.5 text-xs font-extrabold text-white">
         Siguiente ⏭
       </button>
-    </div>
-  </div>
-
-  <!-- Modal JSON -->
-  <div id="jsonModal" class="fixed inset-0 z-70 hidden items-center justify-center bg-black/75 p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-[#141820] border border-white/15 p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold uppercase text-white">Editar lista de Series (JSON)</h3>
-        <button type="button" id="btnCloseJson" class="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-bold text-white">✕</button>
-      </div>
-      <textarea id="jsonInput" rows="10" class="w-full rounded-xl bg-[#0b0d10] border border-white/20 p-2.5 font-mono text-xs text-slate-100 outline-none"></textarea>
-      <div class="flex justify-end gap-2">
-        <button type="button" id="btnResetJson" class="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-slate-200">Restaurar</button>
-        <button type="button" id="btnSaveJson" class="rounded-lg bg-[#2f7cf6] px-4 py-2 text-xs font-extrabold text-white">Guardar</button>
-      </div>
     </div>
   </div>
 
@@ -346,14 +355,24 @@
       ? new BroadcastChannel("dnplus_filme_canal_v1")
       : null;
 
+    const FIXED_CATEGORIES = [
+      "Series",
+      "Películas",
+      "Comedia",
+      "Cine",
+      "Novelas"
+    ];
+
     const DEFAULT_SERIES = [
       {
         id: "la-viuda-negra",
         title: "La viuda negra",
         year: "Temporada 1",
+        category: "Series",
+        recommended: true,
         poster: "https://via.placeholder.com/300x450/141820/ffffff?text=La+Viuda+Negra",
         backdrop: "https://via.placeholder.com/900x450/1e293b/ffffff?text=La+Viuda+Negra",
-        description: "Temporada 1 completa. Sincronizá tus enlaces desde Panel_series.html o editá el catálogo.",
+        description: "Temporada 1 completa. Sincronizá tus enlaces desde Panel_series.html.",
         seasons: [
           {
             name: "Temporada 1",
@@ -375,21 +394,32 @@
     let hlsInstance = null;
     let heroIdx = 0;
     let heroTimer = null;
+    let curtainTimer = null;
 
     const catalogView = document.getElementById("catalogView");
     const detailView = document.getElementById("detailView");
     const heroTrack = document.getElementById("heroTrack");
     const heroDots = document.getElementById("heroDots");
-    const seriesRow = document.getElementById("seriesRow");
-    const allSeriesGrid = document.getElementById("allSeriesGrid");
+    const rowsContainer = document.getElementById("rowsContainer");
     const seasonSelect = document.getElementById("seasonSelect");
     const episodesList = document.getElementById("episodesList");
     const playerOverlay = document.getElementById("playerOverlay");
+    const blackCurtain = document.getElementById("blackCurtain");
     const epVideo = document.getElementById("epVideo");
     const epFrame = document.getElementById("epFrame");
     const playerEpTitle = document.getElementById("playerEpTitle");
-    const jsonModal = document.getElementById("jsonModal");
-    const jsonInput = document.getElementById("jsonInput");
+
+    function normalizarCategoria(rawCat, tipo) {
+      const val = String(rawCat || "").trim();
+      if (!val) return tipo === "pelicula" ? "Películas" : "Series";
+      const lower = val.toLowerCase();
+      if (lower === "serie" || lower === "series") return "Series";
+      if (lower === "pelicula" || lower === "películas" || lower === "peliculas") return "Películas";
+      if (lower === "comedia" || lower === "comedias") return "Comedia";
+      if (lower === "cine") return "Cine";
+      if (lower === "novela" || lower === "novelas" || lower === "telenovela" || lower === "telenovelas") return "Novelas";
+      return val.charAt(0).toUpperCase() + val.slice(1);
+    }
 
     function normalizarItemPanelASerie(rawItem) {
       if (!rawItem || typeof rawItem !== "object") return null;
@@ -401,6 +431,11 @@
       const backdrop = String(rawItem.backdrop || rawItem.banner || poster).trim();
       const tempDef = Number(rawItem.temporada) || 1;
       const grupoDef = String(rawItem.group || rawItem.saga || "").trim();
+      const category = normalizarCategoria(
+        rawItem.category || rawItem.categoria || rawItem.genero || rawItem.group,
+        rawItem.tipo
+      );
+      const recommended = Boolean(rawItem.recommended || rawItem.recomendado || rawItem.destacado);
       const desc = String(rawItem.descripcion || rawItem.desc || "").trim() ||
         (grupoDef ? `${grupoDef} · Temporada ${tempDef}` : `Temporada ${tempDef}`);
 
@@ -440,6 +475,8 @@
         id: titulo.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + tempDef,
         title: titulo,
         year: grupoDef ? `${grupoDef} · Temp ${tempDef}` : `Temporada ${tempDef}`,
+        category,
+        recommended,
         poster,
         backdrop,
         description: desc,
@@ -537,11 +574,38 @@
       return card;
     }
 
+    function appendRow(title, items, limit = null) {
+      const list = typeof limit === "number" ? items.slice(0, limit) : items;
+      const section = document.createElement("section");
+
+      const header = document.createElement("div");
+      header.className = "section-title";
+      header.innerHTML = `
+        <div class="section-title-left">
+          <span>${title}</span>
+          <span class="text-slate-500 text-sm">≡</span>
+        </div>
+        <span class="section-count">${list.length}${typeof limit === "number" ? `/${limit}` : ""}</span>
+      `;
+      section.appendChild(header);
+
+      const row = document.createElement("div");
+      row.className = "row-carousel";
+
+      if (!list.length) {
+        row.innerHTML = `<div class="text-xs text-slate-500 py-4">Sin contenido en esta fila todavía.</div>`;
+      } else {
+        list.forEach((serie) => row.appendChild(createSeriesCard(serie)));
+      }
+
+      section.appendChild(row);
+      rowsContainer.appendChild(section);
+    }
+
     function renderCatalog() {
       catalogView.classList.remove("hidden");
       detailView.classList.add("hidden");
 
-      // 1) Carrusel destacado (primeras 5 series)
       const featured = seriesCatalog.slice(0, 5);
       heroTrack.innerHTML = "";
       heroDots.innerHTML = "";
@@ -552,7 +616,7 @@
         slide.innerHTML = `
           <img src="${serie.backdrop || serie.poster || ''}" alt="${serie.title}" onerror="this.src='https://via.placeholder.com/900x450/141820/94a3b8?text=DNPlus';" />
           <div class="hero-gradient">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-400 mb-0.5">${serie.year || "Serie"}</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-400 mb-0.5">${serie.category || serie.year || "Serie"}</span>
             <h2 class="text-lg sm:text-2xl font-extrabold text-white drop-shadow truncate">${serie.title}</h2>
             <p class="text-xs sm:text-sm text-slate-200/90 line-clamp-2 mt-1">${serie.description || "Tocá para ver todos los episodios disponibles."}</p>
           </div>
@@ -571,19 +635,31 @@
       });
       startHeroAutoSlide(featured.length);
 
-      // 2) Fila horizontal: Series Recientes
-      seriesRow.innerHTML = "";
+      rowsContainer.innerHTML = "";
+
+      appendRow("Reciente", seriesCatalog, 10);
+
+      const recs = seriesCatalog.filter((s) => s.recommended);
+      appendRow("Recomendados", recs.length ? recs : seriesCatalog, 10);
+
+      const grouped = new Map();
+      FIXED_CATEGORIES.forEach((cat) => grouped.set(cat.toLowerCase(), { label: cat, items: [] }));
+
       seriesCatalog.forEach((serie) => {
-        seriesRow.appendChild(createSeriesCard(serie));
+        const label = normalizarCategoria(serie.category || serie.group, "serie");
+        const key = label.toLowerCase();
+        if (!grouped.has(key)) grouped.set(key, { label, items: [] });
+        grouped.get(key).items.push(serie);
       });
 
-      // 3) Grilla inferior: Explorar Todo
-      allSeriesGrid.innerHTML = "";
-      seriesCatalog.forEach((serie) => {
-        const card = createSeriesCard(serie);
-        card.style.flex = "unset";
-        card.style.width = "100%";
-        allSeriesGrid.appendChild(card);
+      const fixedKeys = new Set(FIXED_CATEGORIES.map((c) => c.toLowerCase()));
+      FIXED_CATEGORIES.forEach((cat) => {
+        const bucket = grouped.get(cat.toLowerCase());
+        appendRow(bucket.label, bucket.items, null);
+      });
+
+      grouped.forEach((bucket, key) => {
+        if (!fixedKeys.has(key)) appendRow(bucket.label, bucket.items, null);
       });
     }
 
@@ -642,7 +718,31 @@
       });
     }
 
+    function extraerIdYouTube(rawUrl) {
+      const m = String(rawUrl || "").match(
+        /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+      );
+      return m ? m[1] : "";
+    }
+
+    function construirEmbedYouTube(videoId) {
+      const params = new URLSearchParams({
+        autoplay: "1",
+        mute: "0",
+        controls: "1",
+        rel: "0",
+        modestbranding: "1",
+        iv_load_policy: "3",
+        fs: "1",
+        playsinline: "1",
+        disablekb: "0"
+      });
+      return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+    }
+
     function stopPlayer() {
+      clearTimeout(curtainTimer);
+      blackCurtain.classList.remove("hidden-curtain");
       if (hlsInstance) {
         try { hlsInstance.destroy(); } catch (_e) {}
         hlsInstance = null;
@@ -651,8 +751,15 @@
       epVideo.removeAttribute("src");
       epVideo.load();
       epVideo.style.display = "none";
-      epFrame.src = "";
+      epFrame.src = "about:blank";
       epFrame.style.display = "none";
+    }
+
+    function revelarPantallaNegra(delayMs = 650) {
+      clearTimeout(curtainTimer);
+      curtainTimer = setTimeout(() => {
+        blackCurtain.classList.add("hidden-curtain");
+      }, delayMs);
     }
 
     function playEpisode(idx) {
@@ -667,30 +774,46 @@
 
       const rawUrl = String(ep.url || "").trim();
       if (!rawUrl) {
-        alert("Este episodio todavía no tiene enlace. Podés enviarlo desde Panel_series.html o editarlo.");
+        revelarPantallaNegra(150);
+        alert("Este episodio todavía no tiene enlace. Podés enviarlo desde Panel_series.html.");
         return;
       }
 
-      const isEmbed = /youtube\.com|youtu\.be|ok\.ru/i.test(rawUrl) || ep.type === "embed";
-      if (isEmbed) {
+      const ytId = extraerIdYouTube(rawUrl);
+      const isDirectVideo = /\.(mp4|m3u8|webm|ogg|mov|m4v)(\?|#|$)/i.test(rawUrl) && ep.type !== "embed";
+
+      if (ytId) {
         epFrame.style.display = "block";
-        epFrame.src = rawUrl;
+        epFrame.src = construirEmbedYouTube(ytId);
+        epFrame.onload = () => revelarPantallaNegra(700);
+        revelarPantallaNegra(1500);
         return;
       }
 
-      epVideo.style.display = "block";
-      if (/\.m3u8(\?|#|$)/i.test(rawUrl) && window.Hls && Hls.isSupported()) {
-        hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
-        hlsInstance.loadSource(rawUrl);
-        hlsInstance.attachMedia(epVideo);
-        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+      if (isDirectVideo) {
+        epVideo.style.display = "block";
+        if (/\.m3u8(\?|#|$)/i.test(rawUrl) && window.Hls && Hls.isSupported()) {
+          hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
+          hlsInstance.loadSource(rawUrl);
+          hlsInstance.attachMedia(epVideo);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+            epVideo.play().catch(() => {});
+            revelarPantallaNegra(250);
+          });
+        } else {
+          epVideo.src = rawUrl;
+          epVideo.load();
           epVideo.play().catch(() => {});
-        });
-      } else {
-        epVideo.src = rawUrl;
-        epVideo.load();
-        epVideo.play().catch(() => {});
+          revelarPantallaNegra(250);
+        }
+        return;
       }
+
+      // Cualquier otra URL de página web o embed
+      epFrame.style.display = "block";
+      epFrame.src = rawUrl;
+      epFrame.onload = () => revelarPantallaNegra(400);
+      revelarPantallaNegra(1200);
     }
 
     function closePlayer() {
@@ -701,18 +824,11 @@
 
     function goHome() {
       closePlayer();
-      jsonModal.classList.add("hidden");
-      jsonModal.classList.remove("flex");
       currentSeries = null;
       renderCatalog();
     }
 
     function goBack() {
-      if (!jsonModal.classList.contains("hidden")) {
-        jsonModal.classList.add("hidden");
-        jsonModal.classList.remove("flex");
-        return true;
-      }
       if (playerOverlay.classList.contains("open")) {
         closePlayer();
         return true;
@@ -764,33 +880,6 @@
     document.getElementById("btnNextEp").addEventListener("click", () => {
       const eps = currentSeries?.seasons?.[currentSeasonIdx]?.episodes || [];
       if (currentEpIdx + 1 < eps.length) playEpisode(currentEpIdx + 1);
-    });
-
-    document.getElementById("btnCloseJson").addEventListener("click", () => {
-      jsonModal.classList.add("hidden");
-      jsonModal.classList.remove("flex");
-    });
-
-    document.getElementById("btnResetJson").addEventListener("click", () => {
-      seriesCatalog = [...DEFAULT_SERIES];
-      importarDesdePanelStorage();
-      saveSeries();
-      jsonInput.value = JSON.stringify(seriesCatalog, null, 2);
-      renderCatalog();
-    });
-
-    document.getElementById("btnSaveJson").addEventListener("click", () => {
-      try {
-        const parsed = JSON.parse(jsonInput.value);
-        if (!Array.isArray(parsed)) throw new Error("Debe ser un arreglo []");
-        seriesCatalog = parsed;
-        saveSeries();
-        jsonModal.classList.add("hidden");
-        jsonModal.classList.remove("flex");
-        renderCatalog();
-      } catch (err) {
-        alert("JSON inválido: " + err.message);
-      }
     });
 
     if (filmeBroadcast) {
