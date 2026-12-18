@@ -26,19 +26,6 @@
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     }
 
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      background: rgba(11, 13, 16, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
     .btn-home {
       display: inline-flex;
       align-items: center;
@@ -169,30 +156,6 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="flex items-center gap-3 min-w-0">
-      <button type="button" id="btnBackTop" class="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-bold text-white">
-        ←
-      </button>
-      <div class="min-w-0">
-        <h1 id="headerTitle" class="truncate text-base font-extrabold tracking-tight text-white">Series</h1>
-        <p id="headerSubtitle" class="truncate text-[11px] text-slate-400">DNPlus TV · Sync Panel</p>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <button type="button" id="btnSyncPanel" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-cyan-300">
-        ↻ Sync
-      </button>
-      <button type="button" id="btnEditarJson" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-slate-200">
-        Editar
-      </button>
-      <button type="button" id="btnInicioTop" class="btn-home">
-        Inicio
-      </button>
-    </div>
-  </header>
-
   <main id="catalogView">
     <div id="seriesGrid" class="series-grid"></div>
   </main>
@@ -296,8 +259,6 @@
     const catalogView = document.getElementById("catalogView");
     const detailView = document.getElementById("detailView");
     const seriesGrid = document.getElementById("seriesGrid");
-    const headerTitle = document.getElementById("headerTitle");
-    const headerSubtitle = document.getElementById("headerSubtitle");
     const seasonSelect = document.getElementById("seasonSelect");
     const episodesList = document.getElementById("episodesList");
     const playerOverlay = document.getElementById("playerOverlay");
@@ -431,8 +392,6 @@
     function renderCatalog() {
       catalogView.classList.remove("hidden");
       detailView.classList.add("hidden");
-      headerTitle.textContent = "Series";
-      headerSubtitle.textContent = `${seriesCatalog.length} disponibles · Sync Panel`;
       seriesGrid.innerHTML = "";
 
       seriesCatalog.forEach((serie) => {
@@ -457,8 +416,6 @@
       catalogView.classList.add("hidden");
       detailView.classList.remove("hidden");
 
-      headerTitle.textContent = serie.title;
-      headerSubtitle.textContent = serie.year || "DNPlus Series";
       document.getElementById("detailPoster").src = serie.poster || "";
       document.getElementById("detailTitle").textContent = serie.title;
       document.getElementById("detailMeta").textContent = serie.year || "";
@@ -616,14 +573,7 @@
       renderEpisodes();
     });
 
-    document.getElementById("btnSyncPanel").addEventListener("click", () => {
-      importarDesdePanelStorage();
-      renderCatalog();
-    });
-
     document.getElementById("btnPlayFirst").addEventListener("click", () => playEpisode(0));
-    document.getElementById("btnBackTop").addEventListener("click", () => { if (!goBack()) goHome(); });
-    document.getElementById("btnInicioTop").addEventListener("click", goHome);
     document.getElementById("btnPlayerHome").addEventListener("click", goHome);
     document.getElementById("btnClosePlayer").addEventListener("click", closePlayer);
 
@@ -634,12 +584,6 @@
     document.getElementById("btnNextEp").addEventListener("click", () => {
       const eps = currentSeries?.seasons?.[currentSeasonIdx]?.episodes || [];
       if (currentEpIdx + 1 < eps.length) playEpisode(currentEpIdx + 1);
-    });
-
-    document.getElementById("btnEditarJson").addEventListener("click", () => {
-      jsonInput.value = JSON.stringify(seriesCatalog, null, 2);
-      jsonModal.classList.remove("hidden");
-      jsonModal.classList.add("flex");
     });
 
     document.getElementById("btnCloseJson").addEventListener("click", () => {
