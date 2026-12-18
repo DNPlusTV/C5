@@ -395,6 +395,8 @@
     const STORAGE_KEY = "dnplus_panel_filme_items_v1";
     const ENVIO_BRIDGE_KEY = "dnplus_filme_envio_bridge_v1";
     const RECIBIDOS_VIEWER_KEY = "dnplus_filme_recibidos_v1";
+    const SERIES_CATALOG_KEY = "dnplus_series_catalog_v1";
+    const PANEL_FILME_DELETE_BRIDGE_KEY = "dnplus_filme_eliminar_bridge_v1";
     const INICIO_URL = "https://dnplustv.github.io/DNPlus-TV-S-per-/Inicio.html";
     const ANIMADOS_JSON_URL = "https://dnplustv.github.io/DNPlus-TV-S-per-/animados_tv.json";
 
@@ -469,6 +471,63 @@
     function obtenerPrefijoEpisodio() {
       const raw = (document.getElementById("inpPrefijoEp")?.value || "").trim();
       return raw || "Episodio";
+    }
+
+    function eliminarSerieEnTodo(serie) {
+      if (!serie) return;
+      const payload = {
+        type: "DNPLUS_FILME_ELIMINAR",
+        id: serie.id || "",
+        titulo: serie.titulo || serie.title || "",
+        ts: Date.now()
+      };
+      const targetTitle = String(payload.titulo).toLowerCase().trim();
+
+      // 1. Limpia storages locales del panel, recibidos y catálogo de series
+      [STORAGE_KEY, RECIBIDOS_VIEWER_KEY, SERIES_CATALOG_KEY].forEach((key) => {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return;
+          const arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) return;
+          const filtrados = arr.filter((item) => {
+            const t = String(item?.titulo || item?.title || "").toLowerCase().trim();
+            const i = String(item?.id || "").trim();
+            return !(targetTitle && t === targetTitle) && !(payload.id && i === String(payload.id));
+          });
+          localStorage.setItem(key, JSON.stringify(filtrados));
+        } catch (_e) {}
+      });
+
+      try {
+        const bridgeRaw = localStorage.getItem(ENVIO_BRIDGE_KEY);
+        if (bridgeRaw) {
+          const bridge = JSON.parse(bridgeRaw);
+          const bItem = bridge && bridge.item ? bridge.item : bridge;
+          const bTitle = String(bItem?.titulo || bItem?.title || "").toLowerCase().trim();
+          if (targetTitle && bTitle === targetTitle) {
+            localStorage.removeItem(ENVIO_BRIDGE_KEY);
+          }
+        }
+      } catch (_e) {}
+
+      // 2. Dispara bridge para pestañas/WebViews que escuchan storage
+      try {
+        localStorage.setItem(PANEL_FILME_DELETE_BRIDGE_KEY, JSON.stringify(payload));
+      } catch (_e) {}
+
+      // 3. Avisa por BroadcastChannel
+      if (filmeChannel) {
+        try { filmeChannel.postMessage(payload); } catch (_e) {}
+      }
+
+      // 4. Avisa si series.html está embebido en iframe o ventana hija
+      document.querySelectorAll("iframe").forEach((frame) => {
+        try {
+          frame.contentWindow?.postMessage(payload, "*");
+          frame.contentWindow?.DNPlusSeriesApp?.deleteSeries?.(payload);
+        } catch (_e) {}
+      });
     }
 
     function parsearLoteEpisodios(textoRaw, durDefault, prefijo, grupoDefault, tempDefault) {
@@ -807,6 +866,7 @@
       listaGuardadosEl.querySelectorAll("[data-remove]").forEach((btn) => {
         btn.onclick = () => {
           const remIdx = Number(btn.dataset.remove);
+          const eliminado = items[remIdx];
           items.splice(remIdx, 1);
           if (editIndex === remIdx) {
             editIndex = -1;
@@ -815,6 +875,8 @@
             editIndex -= 1;
           }
           guardarLista(items);
+          eliminarSerieEnTodo(eliminado);
+          mostrarAviso(`Borrado "${eliminado?.titulo || "ítem"}"`);
         };
       });
     }
