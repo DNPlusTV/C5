@@ -369,6 +369,12 @@
     const PANEL_FILME_BRIDGE_KEY = "dnplus_filme_envio_bridge_v1";
     const PANEL_FILME_RECIBIDOS_KEY = "dnplus_filme_recibidos_v1";
     const PANEL_FILME_DELETE_BRIDGE_KEY = "dnplus_filme_eliminar_bridge_v1";
+    const DELETED_SERIES_KEY = "dnplus_filme_borrados_v1";
+
+    const SERIES_JSON_URLS = [
+      "./series.json",
+      "https://dnplustv.github.io/DNPlus-TV-S-per-/series.json"
+    ];
 
     const filmeBroadcast = (typeof BroadcastChannel !== "undefined")
       ? new BroadcastChannel("dnplus_filme_canal_v1")
@@ -410,6 +416,35 @@
 
     function normalizarClaveTitulo(valor) {
       return String(valor || "").toLowerCase().trim();
+    }
+
+    function leerBorrados() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DELETED_SERIES_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_e) {
+        return [];
+      }
+    }
+
+    function registrarBorrado(titulo, id) {
+      const lista = leerBorrados();
+      const t = normalizarClaveTitulo(titulo);
+      const i = String(id || "").trim();
+      const existe = lista.some((x) => (t && x.t === t) || (i && x.i && x.i === i));
+      if (!existe && (t || i)) {
+        lista.push({ t, i });
+        try {
+          localStorage.setItem(DELETED_SERIES_KEY, JSON.stringify(lista));
+        } catch (_e) {}
+      }
+    }
+
+    function estaBorrado(serie) {
+      const lista = leerBorrados();
+      const t = normalizarClaveTitulo(serie?.title || serie?.titulo);
+      const i = String(serie?.id || "").trim();
+      return lista.some((x) => (t && x.t === t) || (i && x.i && x.i === i));
     }
 
     function normalizarCategoria(rawCat, tipo) {
@@ -491,6 +526,17 @@
       };
     }
 
+    function unirCatalogoSinDuplicados(listaItems) {
+      const mapaUnico = new Map();
+      listaItems.forEach((s) => {
+        if (!s || !s.title) return;
+        if (estaBorrado(s)) return;
+        const key = normalizarClaveTitulo(s.title);
+        if (!mapaUnico.has(key)) mapaUnico.set(key, s);
+      });
+      return Array.from(mapaUnico.values());
+    }
+
     function importarDesdePanelStorage() {
       const candidatas = [];
       [PANEL_FILME_RECIBIDOS_KEY, PANEL_FILME_ITEMS_KEY].forEach((k) => {
@@ -512,37 +558,51 @@
       } catch (_e) {}
 
       const convertidas = candidatas.map(normalizarItemPanelASerie).filter(Boolean);
-      if (!convertidas.length) {
-        seriesCatalog = [];
-        return false;
-      }
+      const limpias = unirCatalogoSinDuplicados(convertidas);
+      if (!limpias.length) return false;
 
-      const mapaUnico = new Map();
-      convertidas.forEach((s) => {
-        if (!s || !s.title) return;
-        const key = normalizarClaveTitulo(s.title);
-        if (!mapaUnico.has(key)) mapaUnico.set(key, s);
-      });
-
-      seriesCatalog = Array.from(mapaUnico.values());
+      seriesCatalog = unirCatalogoSinDuplicados([...limpias, ...seriesCatalog]);
       saveSeries();
       return true;
     }
 
     function loadSeries() {
       seriesCatalog = [];
-      importarDesdePanelStorage();
-      if (!seriesCatalog.length) {
-        try {
-          const raw = localStorage.getItem(STORAGE_SERIES_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              seriesCatalog = parsed.map(normalizarItemPanelASerie).filter(Boolean);
-            }
+      try {
+        const raw = localStorage.getItem(STORAGE_SERIES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            seriesCatalog = unirCatalogoSinDuplicados(
+              parsed.map(normalizarItemPanelASerie).filter(Boolean)
+            );
           }
+        }
+      } catch (_e) {}
+
+      importarDesdePanelStorage();
+    }
+
+    async function sincronizarSeriesJson() {
+      for (const url of SERIES_JSON_URLS) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const itemsRaw = Array.isArray(data)
+            ? data
+            : (Array.isArray(data?.items) ? data.items : (Array.isArray(data?.series) ? data.series : []));
+          if (!itemsRaw.length) continue;
+
+          const remotas = itemsRaw.map(normalizarItemPanelASerie).filter(Boolean);
+          // Prioriza lo enviado por el panel/storage y completa con series.json
+          seriesCatalog = unirCatalogoSinDuplicados([...seriesCatalog, ...remotas]);
+          saveSeries();
+          renderCatalog();
+          return true;
         } catch (_e) {}
       }
+      return false;
     }
 
     function saveSeries() {
@@ -559,12 +619,13 @@
         if (!Array.isArray(parsed)) return;
 
         const claveTitulo = normalizarClaveTitulo(titulo);
+        const idNorm = String(id || "").trim();
         const filtrada = parsed.filter((item) => {
           if (!item || typeof item !== "object") return true;
           const itemTitulo = normalizarClaveTitulo(item.titulo || item.title);
           const itemId = String(item.id || "").trim();
           const coincideTitulo = claveTitulo && itemTitulo === claveTitulo;
-          const coincideId = id && itemId && itemId === String(id).trim();
+          const coincideId = idNorm && itemId && itemId === idNorm;
           return !coincideTitulo && !coincideId;
         });
 
@@ -578,20 +639,24 @@
       const titulo = target.titulo || target.title || "";
       const id = target.id || "";
       const claveTitulo = normalizarClaveTitulo(titulo);
+      const idNorm = String(id || "").trim();
 
-      if (!claveTitulo && !id) return;
+      if (!claveTitulo && !idNorm) return;
+
+      registrarBorrado(titulo, idNorm);
 
       seriesCatalog = seriesCatalog.filter((serie) => {
         const serieTitulo = normalizarClaveTitulo(serie.title || serie.titulo);
         const serieId = String(serie.id || "").trim();
         const coincideTitulo = claveTitulo && serieTitulo === claveTitulo;
-        const coincideId = id && serieId && serieId === String(id).trim();
+        const coincideId = idNorm && serieId && serieId === idNorm;
         return !coincideTitulo && !coincideId;
       });
 
       saveSeries();
-      quitarDeStorageLista(PANEL_FILME_ITEMS_KEY, titulo, id);
-      quitarDeStorageLista(PANEL_FILME_RECIBIDOS_KEY, titulo, id);
+      quitarDeStorageLista(PANEL_FILME_ITEMS_KEY, titulo, idNorm);
+      quitarDeStorageLista(PANEL_FILME_RECIBIDOS_KEY, titulo, idNorm);
+      quitarDeStorageLista(STORAGE_SERIES_KEY, titulo, idNorm);
 
       try {
         const bridgeRaw = localStorage.getItem(PANEL_FILME_BRIDGE_KEY);
@@ -608,7 +673,7 @@
       if (currentSeries) {
         const actualTitulo = normalizarClaveTitulo(currentSeries.title);
         const actualId = String(currentSeries.id || "").trim();
-        if ((claveTitulo && actualTitulo === claveTitulo) || (id && actualId === String(id).trim())) {
+        if ((claveTitulo && actualTitulo === claveTitulo) || (idNorm && actualId === idNorm)) {
           goHome();
           return;
         }
@@ -923,7 +988,7 @@
       if (!msgData || typeof msgData !== "object") return;
       const item = msgData.type === "DNPLUS_FILME_ENVIAR" ? msgData.item : msgData;
       const serieConvertida = normalizarItemPanelASerie(item);
-      if (!serieConvertida) return;
+      if (!serieConvertida || estaBorrado(serieConvertida)) return;
 
       const idxExistente = seriesCatalog.findIndex(
         (s) => normalizarClaveTitulo(s.title) === normalizarClaveTitulo(serieConvertida.title)
@@ -1012,10 +1077,13 @@
         importarDesdePanelStorage();
         renderCatalog();
       },
+      syncRemoteSeries: sincronizarSeriesJson,
       deleteSeries: (payload) => eliminarSerieDelCatalogo(payload),
       setCatalog: (list) => {
         if (Array.isArray(list)) {
-          seriesCatalog = list.map(normalizarItemPanelASerie).filter(Boolean);
+          seriesCatalog = unirCatalogoSinDuplicados(
+            list.map(normalizarItemPanelASerie).filter(Boolean)
+          );
           saveSeries();
           renderCatalog();
         }
@@ -1024,6 +1092,7 @@
 
     loadSeries();
     renderCatalog();
+    sincronizarSeriesJson();
   </script>
 </body>
 </html>
