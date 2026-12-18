@@ -26,32 +26,107 @@
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     }
 
-    .btn-home {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 10px;
-      background: #2f7cf6;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      border: none;
+    /* Carrusel destacado superior (Hero) */
+    .hero-carousel {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 12px 14px 8px;
+    }
+
+    .hero-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    .hero-track::-webkit-scrollbar { display: none; }
+
+    .hero-slide {
+      position: relative;
+      min-width: 100%;
+      height: 210px;
+      border-radius: 18px;
+      overflow: hidden;
+      scroll-snap-align: center;
+      background: #141820;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       cursor: pointer;
     }
 
-    .btn-home:active {
-      transform: scale(0.95);
+    @media (min-width: 640px) {
+      .hero-slide { height: 280px; }
     }
 
-    .series-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 14px;
+    .hero-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(11, 13, 16, 0.1) 0%,
+        rgba(11, 13, 16, 0.55) 55%,
+        rgba(11, 13, 16, 0.96) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
       padding: 16px;
     }
 
+    .hero-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .hero-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .hero-dot.active {
+      width: 20px;
+      background: #e50914;
+    }
+
+    /* Secciones con carrusel horizontal */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      padding: 12px 14px 8px;
+    }
+
+    .row-carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 2px 14px 14px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+    .row-carousel::-webkit-scrollbar { display: none; }
+
     .series-card {
+      flex: 0 0 132px;
       background: #141820;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
@@ -61,6 +136,11 @@
       text-align: left;
       padding: 0;
       color: inherit;
+      scroll-snap-align: start;
+    }
+
+    @media (min-width: 640px) {
+      .series-card { flex: 0 0 156px; }
     }
 
     .series-card:hover,
@@ -77,6 +157,22 @@
       background: #0f172a;
       display: block;
     }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: #2f7cf6;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-home:active { transform: scale(0.95); }
 
     .ep-row {
       width: 100%;
@@ -107,10 +203,7 @@
       display: none;
       flex-direction: column;
     }
-
-    .player-overlay.open {
-      display: flex;
-    }
+    .player-overlay.open { display: flex; }
 
     video#epVideo {
       width: 100%;
@@ -129,9 +222,7 @@
 
     .player-header {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       z-index: 65;
       display: flex;
       align-items: center;
@@ -142,9 +233,7 @@
 
     .player-footer {
       position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: 0; left: 0; right: 0;
       z-index: 65;
       display: flex;
       align-items: center;
@@ -156,11 +245,37 @@
   </style>
 </head>
 <body>
-  <main id="catalogView">
-    <div id="seriesGrid" class="series-grid"></div>
+  <!-- Vista Principal: Carrusel destacado + Filas horizontales -->
+  <main id="catalogView" class="pb-10">
+    <!-- Carrusel Destacado con sinopsis -->
+    <div class="hero-carousel">
+      <div id="heroTrack" class="hero-track"></div>
+      <div id="heroDots" class="hero-dots"></div>
+    </div>
+
+    <!-- Fila: Series Recientes -->
+    <div class="section-title">
+      <span>Series Recientes</span>
+      <span class="text-slate-400 text-sm">≡</span>
+    </div>
+    <div id="seriesRow" class="row-carousel"></div>
+
+    <!-- Fila: Destacadas / Todas -->
+    <div class="section-title">
+      <span>Explorar Todo</span>
+      <span class="text-slate-400 text-sm">≡</span>
+    </div>
+    <div id="allSeriesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 px-3.5"></div>
   </main>
 
+  <!-- Vista de Detalle de Serie -->
   <section id="detailView" class="hidden p-4 pb-10 max-w-4xl mx-auto">
+    <div class="mb-3">
+      <button type="button" id="btnBackFromDetail" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-extrabold text-white">
+        ← Volver al catálogo
+      </button>
+    </div>
+
     <div class="flex flex-col sm:flex-row gap-4 mb-5 bg-[#141820] border border-white/10 rounded-2xl p-4">
       <img id="detailPoster" src="" alt="" class="w-28 sm:w-36 aspect-[2/3] object-cover rounded-xl bg-slate-900 shrink-0" />
       <div class="flex flex-col justify-between min-w-0">
@@ -181,6 +296,7 @@
     <div id="episodesList" class="flex flex-col gap-2.5"></div>
   </section>
 
+  <!-- Reproductor a pantalla completa -->
   <div id="playerOverlay" class="player-overlay">
     <div class="player-header">
       <div class="flex items-center gap-2 min-w-0">
@@ -205,6 +321,7 @@
     </div>
   </div>
 
+  <!-- Modal JSON -->
   <div id="jsonModal" class="fixed inset-0 z-70 hidden items-center justify-center bg-black/75 p-4">
     <div class="w-full max-w-lg rounded-2xl bg-[#141820] border border-white/15 p-4 space-y-3">
       <div class="flex items-center justify-between">
@@ -235,7 +352,8 @@
         title: "La viuda negra",
         year: "Temporada 1",
         poster: "https://via.placeholder.com/300x450/141820/ffffff?text=La+Viuda+Negra",
-        description: "Temporada 1 (Episodios 1 al 11).",
+        backdrop: "https://via.placeholder.com/900x450/1e293b/ffffff?text=La+Viuda+Negra",
+        description: "Temporada 1 completa. Sincronizá tus enlaces desde Panel_series.html o editá el catálogo.",
         seasons: [
           {
             name: "Temporada 1",
@@ -255,10 +373,15 @@
     let currentSeasonIdx = 0;
     let currentEpIdx = 0;
     let hlsInstance = null;
+    let heroIdx = 0;
+    let heroTimer = null;
 
     const catalogView = document.getElementById("catalogView");
     const detailView = document.getElementById("detailView");
-    const seriesGrid = document.getElementById("seriesGrid");
+    const heroTrack = document.getElementById("heroTrack");
+    const heroDots = document.getElementById("heroDots");
+    const seriesRow = document.getElementById("seriesRow");
+    const allSeriesGrid = document.getElementById("allSeriesGrid");
     const seasonSelect = document.getElementById("seasonSelect");
     const episodesList = document.getElementById("episodesList");
     const playerOverlay = document.getElementById("playerOverlay");
@@ -275,6 +398,7 @@
 
       const poster = String(rawItem.img || rawItem.poster || "").trim() ||
         "https://via.placeholder.com/300x450/141820/94a3b8?text=DNPlus";
+      const backdrop = String(rawItem.backdrop || rawItem.banner || poster).trim();
       const tempDef = Number(rawItem.temporada) || 1;
       const grupoDef = String(rawItem.group || rawItem.saga || "").trim();
       const desc = String(rawItem.descripcion || rawItem.desc || "").trim() ||
@@ -295,10 +419,7 @@
       epsRaw.forEach((ep, idx) => {
         const tNum = Number(ep.temporada) || tempDef;
         if (!porTemporada.has(tNum)) {
-          porTemporada.set(tNum, {
-            name: `Temporada ${tNum}`,
-            episodes: []
-          });
+          porTemporada.set(tNum, { name: `Temporada ${tNum}`, episodes: [] });
         }
         const bucket = porTemporada.get(tNum);
         bucket.episodes.push({
@@ -320,6 +441,7 @@
         title: titulo,
         year: grupoDef ? `${grupoDef} · Temp ${tempDef}` : `Temporada ${tempDef}`,
         poster,
+        backdrop,
         description: desc,
         seasons
       };
@@ -327,9 +449,7 @@
 
     function importarDesdePanelStorage() {
       const candidatas = [];
-      const keys = [PANEL_FILME_RECIBIDOS_KEY, PANEL_FILME_ITEMS_KEY];
-
-      keys.forEach((k) => {
+      [PANEL_FILME_RECIBIDOS_KEY, PANEL_FILME_ITEMS_KEY].forEach((k) => {
         try {
           const raw = localStorage.getItem(k);
           if (!raw) return;
@@ -347,19 +467,14 @@
         }
       } catch (_e) {}
 
-      const convertidas = candidatas
-        .map(normalizarItemPanelASerie)
-        .filter(Boolean);
-
+      const convertidas = candidatas.map(normalizarItemPanelASerie).filter(Boolean);
       if (!convertidas.length) return false;
 
       const mapaUnico = new Map();
       [...convertidas, ...seriesCatalog].forEach((s) => {
         if (!s || !s.title) return;
         const key = s.title.toLowerCase().trim();
-        if (!mapaUnico.has(key)) {
-          mapaUnico.set(key, s);
-        }
+        if (!mapaUnico.has(key)) mapaUnico.set(key, s);
       });
 
       seriesCatalog = Array.from(mapaUnico.values());
@@ -389,28 +504,98 @@
       } catch (_e) {}
     }
 
-    function renderCatalog() {
-      catalogView.classList.remove("hidden");
-      detailView.classList.add("hidden");
-      seriesGrid.innerHTML = "";
-
-      seriesCatalog.forEach((serie) => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "series-card";
-        card.innerHTML = `
-          <img class="series-poster" src="${serie.poster || ''}" alt="${serie.title}" onerror="this.src='https://via.placeholder.com/300x450/141820/94a3b8?text=DNPlus';" />
-          <div class="p-2.5">
-            <div class="truncate text-sm font-bold text-white">${serie.title}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${serie.year || (serie.seasons?.length + " Temp.")}</div>
-          </div>
-        `;
-        card.addEventListener("click", () => openSeriesDetail(serie));
-        seriesGrid.appendChild(card);
+    function updateHeroDots(idx) {
+      heroIdx = idx;
+      heroDots.querySelectorAll(".hero-dot").forEach((d, i) => {
+        d.classList.toggle("active", i === idx);
       });
     }
 
+    function startHeroAutoSlide(count) {
+      clearInterval(heroTimer);
+      if (count <= 1) return;
+      heroTimer = setInterval(() => {
+        const next = (heroIdx + 1) % count;
+        const slideWidth = heroTrack.clientWidth + 12;
+        heroTrack.scrollTo({ left: next * slideWidth, behavior: "smooth" });
+        updateHeroDots(next);
+      }, 5000);
+    }
+
+    function createSeriesCard(serie) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "series-card";
+      card.innerHTML = `
+        <img class="series-poster" src="${serie.poster || ''}" alt="${serie.title}" onerror="this.src='https://via.placeholder.com/300x450/141820/94a3b8?text=DNPlus';" />
+        <div class="p-2.5">
+          <div class="truncate text-sm font-bold text-white">${serie.title}</div>
+          <div class="truncate text-[11px] text-slate-400 mt-0.5">${serie.year || (serie.seasons?.length + " Temp.")}</div>
+        </div>
+      `;
+      card.addEventListener("click", () => openSeriesDetail(serie));
+      return card;
+    }
+
+    function renderCatalog() {
+      catalogView.classList.remove("hidden");
+      detailView.classList.add("hidden");
+
+      // 1) Carrusel destacado (primeras 5 series)
+      const featured = seriesCatalog.slice(0, 5);
+      heroTrack.innerHTML = "";
+      heroDots.innerHTML = "";
+
+      featured.forEach((serie, idx) => {
+        const slide = document.createElement("div");
+        slide.className = "hero-slide";
+        slide.innerHTML = `
+          <img src="${serie.backdrop || serie.poster || ''}" alt="${serie.title}" onerror="this.src='https://via.placeholder.com/900x450/141820/94a3b8?text=DNPlus';" />
+          <div class="hero-gradient">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-red-400 mb-0.5">${serie.year || "Serie"}</span>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-white drop-shadow truncate">${serie.title}</h2>
+            <p class="text-xs sm:text-sm text-slate-200/90 line-clamp-2 mt-1">${serie.description || "Tocá para ver todos los episodios disponibles."}</p>
+          </div>
+        `;
+        slide.addEventListener("click", () => openSeriesDetail(serie));
+        heroTrack.appendChild(slide);
+
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "hero-dot" + (idx === 0 ? " active" : "");
+        dot.addEventListener("click", () => {
+          heroTrack.scrollTo({ left: idx * (heroTrack.clientWidth + 12), behavior: "smooth" });
+          updateHeroDots(idx);
+        });
+        heroDots.appendChild(dot);
+      });
+      startHeroAutoSlide(featured.length);
+
+      // 2) Fila horizontal: Series Recientes
+      seriesRow.innerHTML = "";
+      seriesCatalog.forEach((serie) => {
+        seriesRow.appendChild(createSeriesCard(serie));
+      });
+
+      // 3) Grilla inferior: Explorar Todo
+      allSeriesGrid.innerHTML = "";
+      seriesCatalog.forEach((serie) => {
+        const card = createSeriesCard(serie);
+        card.style.flex = "unset";
+        card.style.width = "100%";
+        allSeriesGrid.appendChild(card);
+      });
+    }
+
+    heroTrack.addEventListener("scroll", () => {
+      const slideWidth = heroTrack.clientWidth + 12;
+      if (slideWidth <= 0) return;
+      const idx = Math.round(heroTrack.scrollLeft / slideWidth);
+      if (idx !== heroIdx) updateHeroDots(idx);
+    });
+
     function openSeriesDetail(serie) {
+      clearInterval(heroTimer);
       currentSeries = serie;
       currentSeasonIdx = 0;
       catalogView.classList.add("hidden");
@@ -430,6 +615,7 @@
       });
 
       renderEpisodes();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function renderEpisodes() {
@@ -548,24 +734,17 @@
       const idxExistente = seriesCatalog.findIndex(
         (s) => s.title.toLowerCase().trim() === serieConvertida.title.toLowerCase().trim()
       );
-      if (idxExistente >= 0) {
-        seriesCatalog[idxExistente] = serieConvertida;
-      } else {
-        seriesCatalog.unshift(serieConvertida);
-      }
+      if (idxExistente >= 0) seriesCatalog[idxExistente] = serieConvertida;
+      else seriesCatalog.unshift(serieConvertida);
       saveSeries();
       openSeriesDetail(serieConvertida);
       const primerConUrl = (serieConvertida.seasons?.[0]?.episodes || []).findIndex((e) => e.url);
-      if (primerConUrl >= 0) {
-        playEpisode(primerConUrl);
-      }
+      if (primerConUrl >= 0) playEpisode(primerConUrl);
     }
 
     epVideo.addEventListener("ended", () => {
       const eps = currentSeries?.seasons?.[currentSeasonIdx]?.episodes || [];
-      if (currentEpIdx + 1 < eps.length) {
-        playEpisode(currentEpIdx + 1);
-      }
+      if (currentEpIdx + 1 < eps.length) playEpisode(currentEpIdx + 1);
     });
 
     seasonSelect.addEventListener("change", (e) => {
@@ -573,6 +752,7 @@
       renderEpisodes();
     });
 
+    document.getElementById("btnBackFromDetail").addEventListener("click", goHome);
     document.getElementById("btnPlayFirst").addEventListener("click", () => playEpisode(0));
     document.getElementById("btnPlayerHome").addEventListener("click", goHome);
     document.getElementById("btnClosePlayer").addEventListener("click", closePlayer);
