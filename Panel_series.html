@@ -18,228 +18,40 @@
       --warn: #f59e0b;
     }
     * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    .app {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 12px;
-    }
-    .top-title {
-      font-size: 1rem;
-      font-weight: 900;
-      color: var(--cyan);
-    }
-    .top-sub {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .badge-edit {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #fcd34d;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .mode-switch {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .mode-btn {
-      flex: 1;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: #cbd5e1;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: linear-gradient(135deg, var(--blue), var(--cyan));
-      color: #ffffff;
-      border-color: transparent;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    @media (max-width: 600px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
-    .field {
-      margin-bottom: 10px;
-    }
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface-2);
-      color: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-    input[type="file"] {
-      padding: 7px 10px;
-      font-size: 0.8rem;
-      color: #e2e8f0;
-    }
-    textarea {
-      min-height: 68px;
-      resize: vertical;
-    }
-    .serie-box {
-      display: none;
-      margin-top: 8px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .app { max-width: 780px; margin: 0 auto; padding: 14px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; }
+    .top-title { font-size: 1rem; font-weight: 900; color: var(--cyan); }
+    .top-sub { font-size: 0.76rem; color: var(--muted); }
+    .badge-edit { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.5); color: #fcd34d; padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
+    .mode-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+    .mode-btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: #cbd5e1; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .mode-btn.active { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #ffffff; border-color: transparent; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; background: var(--surface-2); color: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 0.88rem; outline: none; }
+    input[type="file"] { padding: 7px 10px; font-size: 0.8rem; color: #e2e8f0; }
+    textarea { min-height: 68px; resize: vertical; }
+    .serie-box { display: none; margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--border); }
     .serie-box.active { display: block; }
-    .ep-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-    .ep-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--cyan);
-    }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: #ffffff;
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--blue), var(--cyan));
-      border-color: transparent;
-    }
-    .btn-ok {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: rgba(34, 197, 94, 0.5);
-      color: #86efac;
-    }
-    .btn-warn {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.5);
-      color: #fde68a;
-    }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      padding: 5px 9px;
-      font-size: 0.76rem;
-    }
-    .list-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
-    }
-    .list-meta {
-      min-width: 0;
-    }
-    .list-title {
-      font-size: 0.9rem;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .list-sub {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .code-out {
-      width: 100%;
-      min-height: 130px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.76rem;
-      background: #050811;
-      color: #bae6fd;
-    }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 16px;
-      transform: translateX(-50%);
-      background: #0f172a;
-      border: 1px solid var(--cyan);
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 99;
-    }
+    .ep-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .ep-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.8rem; font-weight: 800; color: var(--cyan); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn { border: 1px solid var(--border); background: var(--surface-2); color: #ffffff; border-radius: 10px; padding: 9px 13px; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--cyan)); border-color: transparent; }
+    .btn-ok { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .btn-warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; padding: 5px 9px; font-size: 0.76rem; }
+    .list-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
+    .list-meta { min-width: 0; }
+    .list-title { font-size: 0.9rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-sub { font-size: 0.76rem; color: var(--muted); }
+    .code-out { width: 100%; min-height: 130px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; background: #050811; color: #bae6fd; }
+    .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: #0f172a; border: 1px solid var(--cyan); color: #ffffff; padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 99; }
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -248,7 +60,7 @@
     <div class="top-bar">
       <div>
         <div class="top-title">Panel DNPlus Filme</div>
-        <div class="top-sub">Subida de archivos M3U, temporadas y episodios hacia Inicio.html</div>
+        <div class="top-sub">YouTube por código de 11 (sin enlaces), Vimeo, OK.ru, Web, MP4, M3U8 y Ter. numerico</div>
       </div>
       <span class="badge-edit" id="badgeModoEdicion" style="display:none;">Editando guardado</span>
     </div>
@@ -301,20 +113,20 @@
       <div id="boxPeli">
         <div class="grid-2">
           <div class="field">
-            <label for="inpFmtPeli">Tipo / Formato</label>
+            <label for="inpFmtPeli">Opción / Formato</label>
             <select id="inpFmtPeli">
-              <option value="auto" selected>Auto</option>
               <option value="mp4">MP4</option>
               <option value="m3u8">M3U8</option>
               <option value="vimeo">Vimeo</option>
-              <option value="youtube">YouTube (URL o Código)</option>
               <option value="okru">OK.ru</option>
-              <option value="embed">Web embed</option>
+              <option value="youtube" selected>YouTube (solo código de 11)</option>
+              <option value="embed">Web</option>
+              <option value="ter_numerico">Ter. numerico</option>
             </select>
           </div>
           <div class="field">
-            <label for="inpUrlPeli">Link .mp4, .m3u8, Vimeo, OK.ru, embed o código YouTube</label>
-            <input type="text" id="inpUrlPeli" placeholder="Ej: FTJHsZaxQ98 o https://.../video.m3u8" />
+            <label for="inpUrlPeli">Código YouTube (11 chars), ID Vimeo/OK.ru, Web o .mp4/.m3u8</label>
+            <input type="text" id="inpUrlPeli" placeholder="Ej: FTJHsZaxQ98 (no enviar enlace YouTube)" />
           </div>
         </div>
 
@@ -325,7 +137,7 @@
 
         <div class="field">
           <label for="inpM3uCatalogoRaw">O pegar lista #EXTM3U / .m3u para importar varios títulos a la categoría elegida</label>
-          <textarea id="inpM3uCatalogoRaw" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://...&quot;,Título 1&#10;https://.../video1.m3u8&#10;#EXTINF:-1 tvg-logo=&quot;https://...&quot;,Título 2&#10;https://.../video2.mp4"></textarea>
+          <textarea id="inpM3uCatalogoRaw" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://...&quot;,Título 1&#10;https://.../video1.m3u8"></textarea>
         </div>
 
         <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
@@ -351,15 +163,15 @@
             <input type="text" id="inpSaga" placeholder="Ej: La viuda negra - Temporada 1" />
           </div>
           <div class="field">
-            <label for="inpFmtSerieDefault">Formato por defecto</label>
+            <label for="inpFmtSerieDefault">Opción por defecto</label>
             <select id="inpFmtSerieDefault">
-              <option value="auto" selected>Auto</option>
               <option value="mp4">MP4</option>
               <option value="m3u8">M3U8</option>
               <option value="vimeo">Vimeo</option>
-              <option value="youtube">YouTube (URL o Código)</option>
               <option value="okru">OK.ru</option>
-              <option value="embed">Web embed</option>
+              <option value="youtube" selected>YouTube (solo código de 11)</option>
+              <option value="embed">Web</option>
+              <option value="ter_numerico">Ter. numerico</option>
             </select>
           </div>
         </div>
@@ -375,8 +187,8 @@
         </div>
 
         <div class="field">
-          <label for="inpM3uRaw">O pegar lista #EXTM3U / .m3u de episodios (o links / códigos YouTube uno por línea)</label>
-          <textarea id="inpM3uRaw" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://i.imgur.com/kFdRMx5.jpeg&quot; group-title=&quot;La viuda negra - Temporada 1&quot;,Episodio 1&#10;FTJHsZaxQ98"></textarea>
+          <label for="inpM3uRaw">O pegar lista #EXTM3U / .m3u de episodios (o códigos de 11 / IDs uno por línea)</label>
+          <textarea id="inpM3uRaw" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://i.imgur.com/kFdRMx5.jpeg&quot;,Episodio 1&#10;FTJHsZaxQ98"></textarea>
         </div>
 
         <div class="field">
@@ -386,8 +198,8 @@
 
         <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
           <button type="button" class="btn btn-primary" id="btnImportarM3u">Importar #EXTM3U / M3U</button>
-          <button type="button" class="btn" id="btnGenerarLoteEp">Generar por links / códigos</button>
-          <button type="button" class="btn btn-warn" id="btnAplicarTempTodos">Aplicar Temp, Grupo y Formato</button>
+          <button type="button" class="btn" id="btnGenerarLoteEp">Generar por códigos / links</button>
+          <button type="button" class="btn btn-warn" id="btnAplicarTempTodos">Aplicar Temp, Grupo y Opción</button>
           <button type="button" class="btn" id="btnAgregarEp">+ Agregar 1 Episodio</button>
           <button type="button" class="btn btn-danger" id="btnLimpiarEp" style="padding:9px 12px; font-size:0.82rem;">Limpiar lista</button>
         </div>
@@ -430,6 +242,15 @@
       "películas", "seríes", "acción", "terror", "novelas",
       "drama", "comedia", "animados", "cine", "trailler", "general"
     ];
+    const OPCIONES_FORMATO = [
+      { value: "mp4", label: "MP4" },
+      { value: "m3u8", label: "M3U8" },
+      { value: "vimeo", label: "Vimeo" },
+      { value: "okru", label: "OK.ru" },
+      { value: "youtube", label: "YouTube (código 11)" },
+      { value: "embed", label: "Web" },
+      { value: "ter_numerico", label: "Ter. numerico" }
+    ];
 
     const filmeChannel = (typeof BroadcastChannel !== "undefined")
       ? new BroadcastChannel("dnplus_filme_canal_v1")
@@ -438,7 +259,7 @@
     let tipoActual = "pelicula";
     let editIndex = -1;
     let episodiosDraft = [
-      { num: 1, titulo: "Episodio 1", url: "", format: "auto", duracion: 3360, group: "", temporada: 1 }
+      { num: 1, titulo: "Episodio 1", url: "", format: "youtube", duracion: 3360, group: "", temporada: 1 }
     ];
 
     const btnModoPeli = document.getElementById("btnModoPeli");
@@ -456,7 +277,7 @@
     function mostrarAviso(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
-      setTimeout(() => toastEl.classList.remove("show"), 1800);
+      setTimeout(() => toastEl.classList.remove("show"), 2000);
     }
 
     function normalizarCategoria(rawCat) {
@@ -477,25 +298,26 @@
       return `https://dnplustv.github.io/${val.replace(/^\/+/, "")}`;
     }
 
-    function extraerIdYouTube(raw) {
-      const val = String(raw || "").trim();
-      const match = val.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
-      if (match) return match[1];
+    // Solo extrae el código de 11 caracteres de YouTube (nunca devuelve un enlace watch?v= / youtu.be).
+    function extraerCodigoYouTube11(raw) {
+      const srcMatch = String(raw || "").match(/src=["']([^"']+)["']/i);
+      const val = (srcMatch ? srcMatch[1] : String(raw || "")).trim();
       if (/^[A-Za-z0-9_-]{11}$/.test(val)) return val;
-      return "";
+      const m = val.match(/(?:youtube\.com\/(?:embed\/|v\/|shorts\/|live\/|watch\?.*v=)|youtube-nocookie\.com\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&/#]|$)/i);
+      return m ? m[1] : "";
     }
 
     function detectarFormato(urlStr, formatoElegido) {
-      const elegido = String(formatoElegido || "auto").toLowerCase().trim();
-      if (elegido && elegido !== "auto") return elegido;
+      const elegido = String(formatoElegido || "").toLowerCase().trim();
+      if (OPCIONES_FORMATO.some((o) => o.value === elegido)) return elegido;
       const raw = String(urlStr || "").trim();
       const limpio = raw.split("?")[0].toLowerCase();
-      if (limpio.endsWith(".mkv")) return "mkv";
       if (limpio.endsWith(".mp4")) return "mp4";
       if (limpio.endsWith(".m3u8")) return "m3u8";
-      if (extraerIdYouTube(raw)) return "youtube";
       if (/vimeo\.com|player\.vimeo\.com/i.test(raw)) return "vimeo";
       if (/(?:ok\.ru|odnoklassniki\.ru)/i.test(raw)) return "okru";
+      if (/^[A-Za-z0-9_-]{11}$/.test(raw) || /(?:youtube\.com|youtu\.be)/i.test(raw)) return "youtube";
+      if (/^\d{5,}$/.test(raw) || /^[A-Za-z0-9]{8}$/.test(raw)) return "ter_numerico";
       return "embed";
     }
 
@@ -503,17 +325,26 @@
       const val = String(rawUrl || "").trim();
       if (!val) return "";
       const fmt = detectarFormato(val, formatoElegido);
+
       if (fmt === "youtube") {
-        const ytId = extraerIdYouTube(val);
-        if (ytId) return `https://www.youtube.com/watch?v=${ytId}`;
+        const code11 = extraerCodigoYouTube11(val);
+        return code11 || "";
       }
-      if (fmt === "vimeo" && /^\d+$/.test(val)) {
-        return `https://vimeo.com/${val}`;
+      if (fmt === "vimeo") {
+        const m = val.match(/(?:player\.vimeo\.com\/video\/|vimeo\.com\/(?:video\/)?)(\d+)/i);
+        const id = m ? m[1] : (/^\d+$/.test(val) ? val : "");
+        return id ? `https://player.vimeo.com/video/${id}` : "";
       }
-      if (fmt === "okru" && /^\d+$/.test(val)) {
-        return `https://ok.ru/video/${val}`;
+      if (fmt === "okru") {
+        const m = val.match(/(?:ok\.ru|odnoklassniki\.ru)\/(?:video|videoembed)\/(\d+)/i);
+        const id = m ? m[1] : (/^\d+$/.test(val) ? val : "");
+        return id ? `https://ok.ru/videoembed/${id}` : "";
       }
-      return val;
+      if (fmt === "ter_numerico") {
+        return val;
+      }
+      const iframeSrc = val.match(/src=["']([^"']+)["']/i);
+      return iframeSrc ? iframeSrc[1].trim() : val;
     }
 
     function obtenerPrefijoEpisodio() {
@@ -546,26 +377,8 @@
         } catch (_e) {}
       });
 
-      try {
-        const bridgeRaw = localStorage.getItem(ENVIO_BRIDGE_KEY);
-        if (bridgeRaw) {
-          const bridge = JSON.parse(bridgeRaw);
-          const bItem = bridge && bridge.item ? bridge.item : bridge;
-          const bTitle = String(bItem?.titulo || bItem?.title || "").toLowerCase().trim();
-          if (targetTitle && bTitle === targetTitle) {
-            localStorage.removeItem(ENVIO_BRIDGE_KEY);
-          }
-        }
-      } catch (_e) {}
-
       try { localStorage.setItem(PANEL_FILME_DELETE_BRIDGE_KEY, JSON.stringify(payload)); } catch (_e) {}
       if (filmeChannel) { try { filmeChannel.postMessage(payload); } catch (_e) {} }
-      document.querySelectorAll("iframe").forEach((frame) => {
-        try {
-          frame.contentWindow?.postMessage(payload, "*");
-          frame.contentWindow?.DNPlusSeriesApp?.deleteSeries?.(payload);
-        } catch (_e) {}
-      });
     }
 
     function parsearLoteEpisodios(textoRaw, durDefault, prefijo, grupoDefault, tempDefault, fmtDefault) {
@@ -579,7 +392,7 @@
         return {
           num: idx + 1,
           titulo: `${prefijo} ${idx + 1}`,
-          url: normalizarOrigenMedia(urlItem, fmt),
+          url: normalizarOrigenMedia(urlItem, fmt) || urlItem,
           format: fmt,
           duracion: Number(durDefault) || 3360,
           group: grupoDefault || "",
@@ -589,11 +402,7 @@
     }
 
     function parsearExtM3u(textoM3u, durDefault, grupoFiltro, grupoFallback, tempDefault, fmtDefault) {
-      const lineas = String(textoM3u || "")
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-
+      const lineas = String(textoM3u || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       const items = [];
       let metaActual = null;
       let portadaEncontrada = "";
@@ -601,36 +410,27 @@
 
       for (const linea of lineas) {
         if (linea.toUpperCase().startsWith("#EXTM3U")) continue;
-
         if (linea.toUpperCase().startsWith("#EXTINF:")) {
           const logoMatch = linea.match(/tvg-logo=["']([^"']*)["']/i);
           const groupMatch = linea.match(/group-title=["']([^"']*)["']/i);
           const comaIdx = linea.lastIndexOf(",");
           const tituloExtraido = comaIdx >= 0 ? linea.slice(comaIdx + 1).trim() : "";
-
           const grp = (groupMatch ? groupMatch[1].trim() : "") || grupoFallback || "";
           const logo = logoMatch ? logoMatch[1].trim() : "";
           if (!portadaEncontrada && logo) portadaEncontrada = logo;
           if (!grupoDetectado && grp) grupoDetectado = grp;
-
           metaActual = { titulo: tituloExtraido, group: grp, img: logo };
           continue;
         }
-
         if (linea.startsWith("#")) continue;
-
         const grpFinal = (metaActual && metaActual.group) || grupoFallback || "";
-        if (grupoFiltro && grpFinal.toLowerCase() !== grupoFiltro.toLowerCase()) {
-          metaActual = null;
-          continue;
-        }
-
+        if (grupoFiltro && grpFinal.toLowerCase() !== grupoFiltro.toLowerCase()) { metaActual = null; continue; }
         const idx = items.length + 1;
         const fmt = detectarFormato(linea, fmtDefault);
         items.push({
           num: idx,
           titulo: (metaActual && metaActual.titulo) || `${obtenerPrefijoEpisodio()} ${idx}`,
-          url: normalizarOrigenMedia(linea, fmt),
+          url: normalizarOrigenMedia(linea, fmt) || linea,
           format: fmt,
           duracion: Number(durDefault) || 3360,
           group: grpFinal,
@@ -639,7 +439,6 @@
         });
         metaActual = null;
       }
-
       return { items, portadaEncontrada, grupoDetectado };
     }
 
@@ -672,7 +471,7 @@
       listaEpEl.innerHTML = "";
       const tempGeneral = Number(document.getElementById("inpTemporada")?.value) || 1;
       const grpGeneral = document.getElementById("inpSaga")?.value.trim() || "";
-      const fmtGeneral = document.getElementById("inpFmtSerieDefault")?.value || "auto";
+      const fmtGeneral = document.getElementById("inpFmtSerieDefault")?.value || "youtube";
 
       episodiosDraft.forEach((ep, idx) => {
         const epTemp = Number(ep.temporada) || tempGeneral;
@@ -697,9 +496,9 @@
               </select>
             </div>
             <div class="field" style="margin-bottom:6px;">
-              <label>Formato</label>
+              <label>Opción</label>
               <select data-ep-fmt="${idx}">
-                ${["auto", "mp4", "m3u8", "vimeo", "youtube", "okru", "embed"].map((f) => `<option value="${f}" ${epFmt === f ? "selected" : ""}>${f === "youtube" ? "YouTube (URL/Código)" : f === "embed" ? "Web embed" : f.toUpperCase()}</option>`).join("")}
+                ${OPCIONES_FORMATO.map((f) => `<option value="${f.value}" ${epFmt === f.value ? "selected" : ""}>${f.label}</option>`).join("")}
               </select>
             </div>
           </div>
@@ -709,66 +508,51 @@
               <input type="text" data-ep-group="${idx}" value="${epGrp}" placeholder="Grupo o saga" />
             </div>
             <div class="field" style="margin-bottom:0;">
-              <label>Link o código YouTube (ej: FTJHsZaxQ98)</label>
-              <input type="text" data-ep-url="${idx}" value="${ep.url}" placeholder="URL o código del episodio" />
+              <label>Código YouTube (11) / ID / URL</label>
+              <input type="text" data-ep-url="${idx}" value="${ep.url}" placeholder="Ej: FTJHsZaxQ98" />
             </div>
           </div>
         `;
         listaEpEl.appendChild(div);
       });
 
-      listaEpEl.querySelectorAll("[data-ep-titulo]").forEach((inp) => {
-        inp.oninput = () => { episodiosDraft[inp.dataset.epTitulo].titulo = inp.value; actualizarSalida(); };
-      });
-      listaEpEl.querySelectorAll("[data-ep-temp]").forEach((sel) => {
-        sel.onchange = () => {
-          episodiosDraft[sel.dataset.epTemp].temporada = Number(sel.value) || 1;
-          renderEpisodiosDraft();
-          actualizarSalida();
-        };
-      });
+      listaEpEl.querySelectorAll("[data-ep-titulo]").forEach((inp) => { inp.oninput = () => { episodiosDraft[inp.dataset.epTitulo].titulo = inp.value; actualizarSalida(); }; });
+      listaEpEl.querySelectorAll("[data-ep-temp]").forEach((sel) => { sel.onchange = () => { episodiosDraft[sel.dataset.epTemp].temporada = Number(sel.value) || 1; renderEpisodiosDraft(); actualizarSalida(); }; });
       listaEpEl.querySelectorAll("[data-ep-fmt]").forEach((sel) => {
         sel.onchange = () => {
           const i = Number(sel.dataset.epFmt);
           episodiosDraft[i].format = sel.value;
-          episodiosDraft[i].url = normalizarOrigenMedia(episodiosDraft[i].url, sel.value);
+          const norm = normalizarOrigenMedia(episodiosDraft[i].url, sel.value);
+          if (norm) episodiosDraft[i].url = norm;
           renderEpisodiosDraft();
           actualizarSalida();
         };
       });
-      listaEpEl.querySelectorAll("[data-ep-group]").forEach((inp) => {
-        inp.oninput = () => { episodiosDraft[inp.dataset.epGroup].group = inp.value; actualizarSalida(); };
-      });
+      listaEpEl.querySelectorAll("[data-ep-group]").forEach((inp) => { inp.oninput = () => { episodiosDraft[inp.dataset.epGroup].group = inp.value; actualizarSalida(); }; });
       listaEpEl.querySelectorAll("[data-ep-url]").forEach((inp) => {
         inp.oninput = () => {
           const i = Number(inp.dataset.epUrl);
-          episodiosDraft[i].url = inp.value.trim();
+          const raw = inp.value.trim();
+          if (episodiosDraft[i].format === "youtube") {
+            const code11 = extraerCodigoYouTube11(raw);
+            episodiosDraft[i].url = code11 || raw;
+          } else {
+            episodiosDraft[i].url = raw;
+          }
           actualizarSalida();
         };
       });
-      listaEpEl.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.onclick = () => {
-          episodiosDraft.splice(Number(btn.dataset.del), 1);
-          renderEpisodiosDraft();
-          actualizarSalida();
-        };
-      });
+      listaEpEl.querySelectorAll("[data-del]").forEach((btn) => { btn.onclick = () => { episodiosDraft.splice(Number(btn.dataset.del), 1); renderEpisodiosDraft(); actualizarSalida(); }; });
     }
 
     function leerGuardados() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
         return Array.isArray(raw) ? raw.map((it) => ({ ...it, cat: normalizarCategoria(it.cat) })) : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
 
-    function guardarLista(items) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-      renderGuardados();
-      actualizarSalida();
-    }
+    function guardarLista(items) { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); renderGuardados(); actualizarSalida(); }
 
     function construirItemActual() {
       const titulo = document.getElementById("inpTitulo").value.trim() || "Sin título";
@@ -780,7 +564,7 @@
       if (tipoActual === "serie") {
         const temporada = Number(document.getElementById("inpTemporada").value) || 1;
         const saga = document.getElementById("inpSaga").value.trim() || "serie-temporadas";
-        const fmtDefault = document.getElementById("inpFmtSerieDefault").value || "auto";
+        const fmtDefault = document.getElementById("inpFmtSerieDefault").value || "youtube";
         const prefijo = obtenerPrefijoEpisodio();
         const eps = episodiosDraft.map((e, i) => {
           const fmt = detectarFormato(e.url, e.format || fmtDefault);
@@ -798,37 +582,16 @@
         });
         const primerEp = eps[0] || {};
         return {
-          tipo: "serie",
-          titulo,
-          cat,
-          group: saga,
-          saga,
-          temporada,
-          episodios: eps,
-          duracion: primerEp.duracion || duracion,
-          format: primerEp.format || "auto",
-          descripcion,
-          img,
-          url: primerEp.url || ""
+          tipo: "serie", titulo, cat, group: saga, saga, temporada, episodios: eps,
+          duracion: primerEp.duracion || duracion, format: primerEp.format || fmtDefault,
+          descripcion, img, url: primerEp.url || ""
         };
       }
 
-      const fmtPeliElegido = document.getElementById("inpFmtPeli").value || "auto";
+      const fmtPeli = detectarFormato("", document.getElementById("inpFmtPeli").value);
       const rawPeli = document.getElementById("inpUrlPeli").value.trim();
-      const fmtPeli = detectarFormato(rawPeli, fmtPeliElegido);
       const urlPeli = normalizarOrigenMedia(rawPeli, fmtPeli);
-      return {
-        tipo: "pelicula",
-        titulo,
-        cat,
-        group: "",
-        saga: "",
-        duracion,
-        format: fmtPeli,
-        descripcion,
-        img,
-        url: urlPeli
-      };
+      return { tipo: "pelicula", titulo, cat, group: "", saga: "", duracion, format: fmtPeli, descripcion, img, url: urlPeli };
     }
 
     function cargarItemParaEditar(item, idx) {
@@ -839,75 +602,40 @@
       document.getElementById("inpImg").value = item.img || "";
       document.getElementById("inpDur").value = item.duracion || 3360;
       document.getElementById("inpDesc").value = item.descripcion || "";
-
       if (item.tipo === "serie") {
         document.getElementById("inpTemporada").value = String(item.temporada || 1);
         document.getElementById("inpSaga").value = item.group || item.saga || "";
-        document.getElementById("inpFmtSerieDefault").value = item.format || "auto";
-        episodiosDraft = (item.episodios && item.episodios.length ? item.episodios : [{
-          num: 1,
-          titulo: "Episodio 1",
-          url: item.url || "",
-          format: item.format || "auto",
-          duracion: item.duracion || 3360,
-          group: item.group || item.saga || "",
-          temporada: item.temporada || 1
-        }]).map((e, i) => ({
-          num: i + 1,
-          titulo: e.titulo || `Episodio ${i + 1}`,
-          url: e.url || "",
-          format: e.format || item.format || "auto",
-          duracion: Number(e.duracion) || Number(item.duracion) || 3360,
-          group: e.group || item.group || item.saga || "",
-          temporada: Number(e.temporada) || Number(item.temporada) || 1,
-          img: e.img || item.img || ""
+        document.getElementById("inpFmtSerieDefault").value = item.format || "youtube";
+        episodiosDraft = (item.episodios && item.episodios.length ? item.episodios : [{ num: 1, titulo: "Episodio 1", url: item.url || "", format: item.format || "youtube", duracion: item.duracion || 3360, group: item.group || item.saga || "", temporada: item.temporada || 1 }]).map((e, i) => ({
+          num: i + 1, titulo: e.titulo || `Episodio ${i + 1}`, url: e.url || "", format: e.format || item.format || "youtube",
+          duracion: Number(e.duracion) || Number(item.duracion) || 3360, group: e.group || item.group || item.saga || "",
+          temporada: Number(e.temporada) || Number(item.temporada) || 1, img: e.img || item.img || ""
         }));
         setTipo("serie");
       } else {
-        document.getElementById("inpFmtPeli").value = item.format || "auto";
+        document.getElementById("inpFmtPeli").value = item.format || "youtube";
         document.getElementById("inpUrlPeli").value = item.url || "";
         setTipo("pelicula");
       }
-
       actualizarSalida();
       window.scrollTo({ top: 0, behavior: "smooth" });
-      mostrarAviso(`Editando "${item.titulo || "ítem"}"`);
     }
 
-    function cancelarEdicion() {
-      editIndex = -1;
-      actualizarEstadoEdicion();
-      actualizarSalida();
-      mostrarAviso("Edición cancelada");
-    }
-
-    function actualizarSalida() {
-      const guardados = leerGuardados();
-      const actual = construirItemActual();
-      txtSalida.value = JSON.stringify(guardados.length ? guardados : [actual], null, 2);
-    }
+    function cancelarEdicion() { editIndex = -1; actualizarEstadoEdicion(); actualizarSalida(); }
+    function actualizarSalida() { const guardados = leerGuardados(); const actual = construirItemActual(); txtSalida.value = JSON.stringify(guardados.length ? guardados : [actual], null, 2); }
 
     function renderGuardados() {
       const items = leerGuardados();
       listaGuardadosEl.innerHTML = "";
-      if (!items.length) {
-        listaGuardadosEl.innerHTML = `<div class="list-sub">Todavía no guardaste nada aquí.</div>`;
-        return;
-      }
-
+      if (!items.length) { listaGuardadosEl.innerHTML = `<div class="list-sub">Todavía no guardaste nada aquí.</div>`; return; }
       items.forEach((it, i) => {
         const catLimpieza = normalizarCategoria(it.cat);
         const row = document.createElement("div");
         row.className = "list-item";
         const grpLabel = it.group || it.saga ? ` · Grupo: ${it.group || it.saga}` : "";
-        const detalle = it.tipo === "serie"
-          ? `Serie · Temp ${it.temporada || 1} · ${(it.episodios || []).length} ep.${grpLabel}`
-          : `Película · ${catLimpieza} · ${it.format || detectarFormato(it.url)}`;
+        const detalle = it.tipo === "serie" ? `Serie · Temp ${it.temporada || 1} · ${(it.episodios || []).length} ep.${grpLabel}` : `Película · ${catLimpieza} · ${it.format || "youtube"}`;
         row.innerHTML = `
-          <div class="list-meta">
-            <div class="list-title">${it.titulo}</div>
-            <div class="list-sub">${detalle}</div>
-          </div>
+          <div class="list-meta"><div class="list-title">${it.titulo}</div><div class="list-sub">${detalle}</div></div>
           <div class="btn-row" style="margin-top:0;">
             <button type="button" class="btn btn-warn" data-edit="${i}" style="padding:6px 10px; font-size:0.78rem;">Editar</button>
             <button type="button" class="btn btn-ok" data-send="${i}" style="padding:6px 10px; font-size:0.78rem;">Cargar y enviar</button>
@@ -916,34 +644,36 @@
         `;
         listaGuardadosEl.appendChild(row);
       });
-
-      listaGuardadosEl.querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.onclick = () => cargarItemParaEditar(items[Number(btn.dataset.edit)], Number(btn.dataset.edit));
-      });
-      listaGuardadosEl.querySelectorAll("[data-send]").forEach((btn) => {
-        btn.onclick = () => enviarAInicio(items[Number(btn.dataset.send)]);
-      });
+      listaGuardadosEl.querySelectorAll("[data-edit]").forEach((btn) => { btn.onclick = () => cargarItemParaEditar(items[Number(btn.dataset.edit)], Number(btn.dataset.edit)); });
+      listaGuardadosEl.querySelectorAll("[data-send]").forEach((btn) => { btn.onclick = () => enviarAInicio(items[Number(btn.dataset.send)]); });
       listaGuardadosEl.querySelectorAll("[data-remove]").forEach((btn) => {
         btn.onclick = () => {
           const remIdx = Number(btn.dataset.remove);
           const eliminado = items[remIdx];
           items.splice(remIdx, 1);
-          if (editIndex === remIdx) { editIndex = -1; actualizarEstadoEdicion(); }
-          else if (editIndex > remIdx) { editIndex -= 1; }
+          if (editIndex === remIdx) { editIndex = -1; actualizarEstadoEdicion(); } else if (editIndex > remIdx) { editIndex -= 1; }
           guardarLista(items);
           eliminarSerieEnTodo(eliminado);
-          mostrarAviso(`Borrado "${eliminado?.titulo || "ítem"}"`);
         };
       });
     }
 
     function enviarAInicio(item) {
       const objetivo = item || construirItemActual();
-      const urlDestino = objetivo.url || (objetivo.episodios && objetivo.episodios[0] && objetivo.episodios[0].url) || "";
-      if (!urlDestino) {
-        mostrarAviso("Cargá primero un link, embed o código de YouTube");
-        return;
+      const fmtObjetivo = objetivo.format || "youtube";
+      const rawDestino = objetivo.url || (objetivo.episodios && objetivo.episodios[0] && objetivo.episodios[0].url) || "";
+
+      if (fmtObjetivo === "youtube") {
+        const code11 = extraerCodigoYouTube11(rawDestino);
+        if (!code11) {
+          mostrarAviso("YouTube solo acepta código de 11 caracteres (no enlaces)");
+          return;
+        }
+        objetivo.url = code11;
       }
+
+      const urlDestino = objetivo.url || (objetivo.episodios && objetivo.episodios[0] && objetivo.episodios[0].url) || "";
+      if (!urlDestino) { mostrarAviso("Cargá primero el código o fuente"); return; }
 
       const catFinal = normalizarCategoria(objetivo.cat);
       const itemLimpio = {
@@ -951,19 +681,23 @@
         cat: catFinal,
         img: normalizarUrlImagen(objetivo.img),
         url: urlDestino,
-        format: objetivo.format || detectarFormato(urlDestino),
+        format: fmtObjetivo,
         temporada: Number(objetivo.temporada) || 1,
         episodios: Array.isArray(objetivo.episodios)
-          ? objetivo.episodios.map((ep, idx) => ({
-              episodio: Number(ep.episodio) || idx + 1,
-              titulo: ep.titulo || `${obtenerPrefijoEpisodio()} ${idx + 1}`,
-              url: ep.url || "",
-              duracion: Number(ep.duracion) || Number(objetivo.duracion) || 3360,
-              format: ep.format || detectarFormato(ep.url),
-              temporada: Number(ep.temporada) || Number(objetivo.temporada) || 1,
-              group: ep.group || objetivo.group || objetivo.saga || "",
-              img: normalizarUrlImagen(ep.img || objetivo.img)
-            }))
+          ? objetivo.episodios.map((ep, idx) => {
+              const epFmt = ep.format || fmtObjetivo;
+              const epUrl = epFmt === "youtube" ? (extraerCodigoYouTube11(ep.url) || "") : (ep.url || "");
+              return {
+                episodio: Number(ep.episodio) || idx + 1,
+                titulo: ep.titulo || `${obtenerPrefijoEpisodio()} ${idx + 1}`,
+                url: epUrl,
+                duracion: Number(ep.duracion) || Number(objetivo.duracion) || 3360,
+                format: epFmt,
+                temporada: Number(ep.temporada) || Number(objetivo.temporada) || 1,
+                group: ep.group || objetivo.group || objetivo.saga || "",
+                img: normalizarUrlImagen(ep.img || objetivo.img)
+              };
+            })
           : []
       };
 
@@ -978,14 +712,13 @@
       const mensaje = { type: "DNPLUS_FILME_ENVIAR", item: itemLimpio, ts: Date.now() };
       try { localStorage.setItem(ENVIO_BRIDGE_KEY, JSON.stringify(mensaje)); } catch (e) {}
       if (filmeChannel) { try { filmeChannel.postMessage(mensaje); } catch (e) {} }
-      try { if (window.opener && !window.opener.closed) window.opener.postMessage(mensaje, "*"); } catch (e) {}
 
       const params = new URLSearchParams({
         peli: urlDestino,
         titulo: itemLimpio.titulo,
         cat: catFinal,
         dur: String(itemLimpio.duracion || 3360),
-        fmt: itemLimpio.format || detectarFormato(urlDestino),
+        fmt: itemLimpio.format,
         group: itemLimpio.group || itemLimpio.saga || "",
         temp: String(itemLimpio.temporada || 1),
         img: itemLimpio.img || "",
@@ -994,210 +727,23 @@
       window.location.href = `${INICIO_URL}?${params.toString()}`;
     }
 
-    document.getElementById("fileM3uCatalogo").addEventListener("change", (ev) => {
-      const file = ev.target.files?.[0];
-      leerArchivoM3u(file, (contenido, fileName) => {
-        document.getElementById("inpM3uCatalogoRaw").value = contenido;
-        if (!document.getElementById("inpTitulo").value.trim() && fileName) {
-          document.getElementById("inpTitulo").value = fileName.replace(/\.(m3u8?|txt)$/i, "");
-        }
-        actualizarSalida();
-        mostrarAviso(`Archivo "${fileName}" cargado`);
-      });
-    });
-
-    document.getElementById("fileM3uSerie").addEventListener("change", (ev) => {
-      const file = ev.target.files?.[0];
-      leerArchivoM3u(file, (contenido, fileName) => {
-        document.getElementById("inpM3uRaw").value = contenido;
-        if (!document.getElementById("inpTitulo").value.trim() && fileName) {
-          document.getElementById("inpTitulo").value = fileName.replace(/\.(m3u8?|txt)$/i, "");
-        }
-        const durBase = Number(document.getElementById("inpDur").value) || 3360;
-        const filtroGrupo = document.getElementById("inpFiltroGrupoM3u").value.trim();
-        const sagaInput = document.getElementById("inpSaga").value.trim();
-        const tempBase = Number(document.getElementById("inpTemporada").value) || 1;
-        const fmtBase = document.getElementById("inpFmtSerieDefault").value || "auto";
-        const res = parsearExtM3u(contenido, durBase, filtroGrupo, sagaInput, tempBase, fmtBase);
-        if (res.items.length) {
-          if (!sagaInput && res.grupoDetectado) document.getElementById("inpSaga").value = res.grupoDetectado;
-          if (!document.getElementById("inpImg").value.trim() && res.portadaEncontrada) {
-            document.getElementById("inpImg").value = normalizarUrlImagen(res.portadaEncontrada);
-          }
-          episodiosDraft = res.items;
-          renderEpisodiosDraft();
-        }
-        actualizarSalida();
-        mostrarAviso(`Archivo "${fileName}" importado`);
-      });
-    });
-
-    document.getElementById("btnImportarCatalogoM3u").onclick = () => {
-      const rawM3u = document.getElementById("inpM3uCatalogoRaw").value;
-      const catElegida = normalizarCategoria(document.getElementById("inpCat").value);
-      const durBase = Number(document.getElementById("inpDur").value) || 3360;
-      const descBase = document.getElementById("inpDesc").value.trim() || "Importado desde lista M3U.";
-      const imgBase = document.getElementById("inpImg").value.trim();
-      const fmtBase = document.getElementById("inpFmtPeli").value || "auto";
-
-      const res = parsearExtM3u(rawM3u, durBase, "", "", 1, fmtBase);
-      if (!res.items.length) { mostrarAviso("No se encontraron enlaces válidos en la lista M3U"); return; }
-
-      const guardados = leerGuardados();
-      const nuevosItems = res.items.map((entry, idx) => ({
-        tipo: "pelicula",
-        titulo: entry.titulo || `Título ${idx + 1}`,
-        cat: catElegida,
-        group: entry.group || "",
-        saga: entry.group || "",
-        duracion: entry.duracion || durBase,
-        format: detectarFormato(entry.url, fmtBase),
-        descripcion: descBase,
-        img: normalizarUrlImagen(entry.img || imgBase),
-        url: entry.url
-      }));
-
-      guardarLista([...nuevosItems, ...guardados]);
-      mostrarAviso(`Importados ${nuevosItems.length} títulos en ${catElegida.toUpperCase()}`);
-    };
-
-    document.getElementById("btnLimpiarCatalogoM3u").onclick = () => {
-      document.getElementById("inpM3uCatalogoRaw").value = "";
-      document.getElementById("fileM3uCatalogo").value = "";
-      mostrarAviso("Caja M3U limpia");
-    };
-
-    document.getElementById("btnImportarM3u").onclick = () => {
-      const rawM3u = document.getElementById("inpM3uRaw").value;
-      const durBase = Number(document.getElementById("inpDur").value) || 3360;
-      const filtroGrupo = document.getElementById("inpFiltroGrupoM3u").value.trim();
-      const sagaInput = document.getElementById("inpSaga").value.trim();
-      const tempBase = Number(document.getElementById("inpTemporada").value) || 1;
-      const fmtBase = document.getElementById("inpFmtSerieDefault").value || "auto";
-
-      const res = parsearExtM3u(rawM3u, durBase, filtroGrupo, sagaInput, tempBase, fmtBase);
-      if (!res.items.length) { mostrarAviso("No se encontraron enlaces válidos en la lista M3U"); return; }
-
-      if (!sagaInput && res.grupoDetectado) document.getElementById("inpSaga").value = res.grupoDetectado;
-      if (!document.getElementById("inpImg").value.trim() && res.portadaEncontrada) {
-        document.getElementById("inpImg").value = normalizarUrlImagen(res.portadaEncontrada);
-      }
-
-      episodiosDraft = res.items;
-      renderEpisodiosDraft();
-      actualizarSalida();
-      mostrarAviso(`Importados ${res.items.length} episodios desde M3U`);
-    };
-
-    document.getElementById("btnAplicarTempTodos").onclick = () => {
-      const tempNueva = Number(document.getElementById("inpTemporada").value) || 1;
-      const grpNuevo = document.getElementById("inpSaga").value.trim();
-      const fmtNuevo = document.getElementById("inpFmtSerieDefault").value || "auto";
-      episodiosDraft = episodiosDraft.map((ep) => ({
-        ...ep,
-        temporada: tempNueva,
-        group: grpNuevo || ep.group || "",
-        format: fmtNuevo !== "auto" ? fmtNuevo : ep.format,
-        url: normalizarOrigenMedia(ep.url, fmtNuevo !== "auto" ? fmtNuevo : ep.format)
-      }));
-      renderEpisodiosDraft();
-      actualizarSalida();
-      mostrarAviso(`Aplicada Temp ${tempNueva} y formato ${fmtNuevo.toUpperCase()}`);
-    };
-
-    document.getElementById("btnCargarAnimadosJson").onclick = async () => {
-      try {
-        const res = await fetch(ANIMADOS_JSON_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        txtSalida.value = JSON.stringify(data, null, 2);
-        mostrarAviso(`Cargados ${Array.isArray(data) ? data.length : 0} animados`);
-      } catch (e) {
-        mostrarAviso("No se pudo leer animadostv.json aún");
-      }
-    };
-
+    document.getElementById("fileM3uCatalogo").addEventListener("change", (ev) => { leerArchivoM3u(ev.target.files?.[0], (c, n) => { document.getElementById("inpM3uCatalogoRaw").value = c; if (!document.getElementById("inpTitulo").value.trim() && n) document.getElementById("inpTitulo").value = n.replace(/\.(m3u8?|txt)$/i, ""); actualizarSalida(); }); });
+    document.getElementById("fileM3uSerie").addEventListener("change", (ev) => { leerArchivoM3u(ev.target.files?.[0], (c, n) => { document.getElementById("inpM3uRaw").value = c; const res = parsearExtM3u(c, Number(document.getElementById("inpDur").value) || 3360, document.getElementById("inpFiltroGrupoM3u").value.trim(), document.getElementById("inpSaga").value.trim(), Number(document.getElementById("inpTemporada").value) || 1, document.getElementById("inpFmtSerieDefault").value); if (res.items.length) { episodiosDraft = res.items; renderEpisodiosDraft(); } actualizarSalida(); }); });
+    document.getElementById("btnImportarCatalogoM3u").onclick = () => { const res = parsearExtM3u(document.getElementById("inpM3uCatalogoRaw").value, Number(document.getElementById("inpDur").value) || 3360, "", "", 1, document.getElementById("inpFmtPeli").value); if (!res.items.length) { mostrarAviso("Sin enlaces válidos"); return; } const catElegida = normalizarCategoria(document.getElementById("inpCat").value); const nuevos = res.items.map((e, i) => ({ tipo: "pelicula", titulo: e.titulo || `Título ${i + 1}`, cat: catElegida, group: e.group || "", saga: e.group || "", duracion: e.duracion, format: e.format, descripcion: document.getElementById("inpDesc").value.trim() || "Importado M3U.", img: normalizarUrlImagen(e.img || document.getElementById("inpImg").value), url: e.url })); guardarLista([...nuevos, ...leerGuardados()]); mostrarAviso(`Importados ${nuevos.length}`); };
+    document.getElementById("btnLimpiarCatalogoM3u").onclick = () => { document.getElementById("inpM3uCatalogoRaw").value = ""; document.getElementById("fileM3uCatalogo").value = ""; };
+    document.getElementById("btnImportarM3u").onclick = () => { const res = parsearExtM3u(document.getElementById("inpM3uRaw").value, Number(document.getElementById("inpDur").value) || 3360, document.getElementById("inpFiltroGrupoM3u").value.trim(), document.getElementById("inpSaga").value.trim(), Number(document.getElementById("inpTemporada").value) || 1, document.getElementById("inpFmtSerieDefault").value); if (!res.items.length) { mostrarAviso("Sin episodios válidos"); return; } episodiosDraft = res.items; renderEpisodiosDraft(); actualizarSalida(); };
+    document.getElementById("btnAplicarTempTodos").onclick = () => { const t = Number(document.getElementById("inpTemporada").value) || 1; const g = document.getElementById("inpSaga").value.trim(); const f = document.getElementById("inpFmtSerieDefault").value; episodiosDraft = episodiosDraft.map((ep) => ({ ...ep, temporada: t, group: g || ep.group || "", format: f, url: normalizarOrigenMedia(ep.url, f) || ep.url })); renderEpisodiosDraft(); actualizarSalida(); };
+    document.getElementById("btnCargarAnimadosJson").onclick = async () => { try { const r = await fetch(ANIMADOS_JSON_URL, { cache: "no-store" }); const d = await r.json(); txtSalida.value = JSON.stringify(d, null, 2); } catch (e) { mostrarAviso("No se pudo leer animadostv.json"); } };
     btnModoPeli.onclick = () => { setTipo("pelicula"); actualizarSalida(); };
     btnModoSerie.onclick = () => { setTipo("serie"); actualizarSalida(); };
-
-    document.getElementById("btnGenerarLoteEp").onclick = () => {
-      const loteRaw = document.getElementById("inpM3uRaw").value;
-      const durBase = Number(document.getElementById("inpDur").value) || 3360;
-      const prefijo = obtenerPrefijoEpisodio();
-      const grupoActual = document.getElementById("inpSaga").value.trim();
-      const tempActual = Number(document.getElementById("inpTemporada").value) || 1;
-      const fmtActual = document.getElementById("inpFmtSerieDefault").value || "auto";
-      const generados = parsearLoteEpisodios(loteRaw, durBase, prefijo, grupoActual, tempActual, fmtActual);
-
-      if (!generados.length) { mostrarAviso("Pegá al menos 1 link o código"); return; }
-      episodiosDraft = generados;
-      renderEpisodiosDraft();
-      actualizarSalida();
-      mostrarAviso(`Se cargaron ${generados.length} episodios`);
-    };
-
-    document.getElementById("btnAgregarEp").onclick = () => {
-      const nextNum = episodiosDraft.length + 1;
-      const prefijo = obtenerPrefijoEpisodio();
-      episodiosDraft.push({
-        num: nextNum,
-        titulo: `${prefijo} ${nextNum}`,
-        url: "",
-        format: document.getElementById("inpFmtSerieDefault").value || "auto",
-        duracion: Number(document.getElementById("inpDur").value) || 3360,
-        group: document.getElementById("inpSaga").value.trim(),
-        temporada: Number(document.getElementById("inpTemporada").value) || 1
-      });
-      renderEpisodiosDraft();
-      actualizarSalida();
-    };
-
-    document.getElementById("btnLimpiarEp").onclick = () => {
-      const prefijo = obtenerPrefijoEpisodio();
-      episodiosDraft = [{
-        num: 1,
-        titulo: `${prefijo} 1`,
-        url: "",
-        format: document.getElementById("inpFmtSerieDefault").value || "auto",
-        duracion: Number(document.getElementById("inpDur").value) || 3360,
-        group: document.getElementById("inpSaga").value.trim(),
-        temporada: Number(document.getElementById("inpTemporada").value) || 1
-      }];
-      document.getElementById("inpM3uRaw").value = "";
-      document.getElementById("fileM3uSerie").value = "";
-      renderEpisodiosDraft();
-      actualizarSalida();
-      mostrarAviso("Lista de episodios reiniciada");
-    };
-
-    btnGuardarItem.onclick = () => {
-      const items = leerGuardados();
-      const nuevo = construirItemActual();
-      if (editIndex >= 0 && items[editIndex]) {
-        items[editIndex] = nuevo;
-        editIndex = -1;
-        actualizarEstadoEdicion();
-        guardarLista(items);
-        mostrarAviso("Guardado actualizado");
-      } else {
-        items.unshift(nuevo);
-        guardarLista(items);
-        mostrarAviso("Guardado en el panel");
-      }
-    };
-
+    document.getElementById("btnGenerarLoteEp").onclick = () => { const gen = parsearLoteEpisodios(document.getElementById("inpM3uRaw").value, Number(document.getElementById("inpDur").value) || 3360, obtenerPrefijoEpisodio(), document.getElementById("inpSaga").value.trim(), Number(document.getElementById("inpTemporada").value) || 1, document.getElementById("inpFmtSerieDefault").value); if (!gen.length) { mostrarAviso("Pegá al menos 1 código o link"); return; } episodiosDraft = gen; renderEpisodiosDraft(); actualizarSalida(); };
+    document.getElementById("btnAgregarEp").onclick = () => { const n = episodiosDraft.length + 1; episodiosDraft.push({ num: n, titulo: `${obtenerPrefijoEpisodio()} ${n}`, url: "", format: document.getElementById("inpFmtSerieDefault").value, duracion: Number(document.getElementById("inpDur").value) || 3360, group: document.getElementById("inpSaga").value.trim(), temporada: Number(document.getElementById("inpTemporada").value) || 1 }); renderEpisodiosDraft(); actualizarSalida(); };
+    document.getElementById("btnLimpiarEp").onclick = () => { episodiosDraft = [{ num: 1, titulo: `${obtenerPrefijoEpisodio()} 1`, url: "", format: document.getElementById("inpFmtSerieDefault").value, duracion: Number(document.getElementById("inpDur").value) || 3360, group: document.getElementById("inpSaga").value.trim(), temporada: Number(document.getElementById("inpTemporada").value) || 1 }]; document.getElementById("inpM3uRaw").value = ""; document.getElementById("fileM3uSerie").value = ""; renderEpisodiosDraft(); actualizarSalida(); };
+    btnGuardarItem.onclick = () => { const items = leerGuardados(); const nuevo = construirItemActual(); if (editIndex >= 0 && items[editIndex]) { items[editIndex] = nuevo; editIndex = -1; actualizarEstadoEdicion(); guardarLista(items); mostrarAviso("Actualizado"); } else { items.unshift(nuevo); guardarLista(items); mostrarAviso("Guardado"); } };
     btnCancelarEdicion.onclick = cancelarEdicion;
     document.getElementById("btnEnviarInicio").onclick = () => enviarAInicio();
-    document.getElementById("btnCopiarCodigo").onclick = () => {
-      actualizarSalida();
-      navigator.clipboard?.writeText(txtSalida.value).catch(() => {});
-      mostrarAviso("Copiado");
-    };
-
-    ["inpTitulo", "inpCat", "inpImg", "inpDur", "inpDesc", "inpFmtPeli", "inpUrlPeli", "inpTemporada", "inpSaga", "inpFmtSerieDefault", "inpPrefijoEp"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("input", actualizarSalida);
-    });
+    document.getElementById("btnCopiarCodigo").onclick = () => { actualizarSalida(); navigator.clipboard?.writeText(txtSalida.value).catch(() => {}); mostrarAviso("Copiado"); };
+    ["inpTitulo", "inpCat", "inpImg", "inpDur", "inpDesc", "inpFmtPeli", "inpUrlPeli", "inpTemporada", "inpSaga", "inpFmtSerieDefault", "inpPrefijoEp"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("input", actualizarSalida); });
 
     actualizarEstadoEdicion();
     renderEpisodiosDraft();
