@@ -239,6 +239,15 @@
       display: none;
     }
 
+    /* Recorte para ocultar logo / cabecera de YouTube, Vimeo y OK.ru */
+    .player-stage.embed-cropped iframe#epFrame {
+      position: absolute;
+      top: -64px;
+      left: -6%;
+      width: 112%;
+      height: calc(100% + 132px);
+    }
+
     .player-black-curtain {
       position: absolute;
       inset: 0;
@@ -275,8 +284,32 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding: 12px 16px;
       background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+      transition: opacity 0.25s ease;
+    }
+
+    .player-overlay.hide-branding .player-brand-meta,
+    .player-overlay.hide-branding .player-brand-shield {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .player-brand-shield {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      z-index: 63;
+      background: linear-gradient(180deg, #000000 68%, rgba(0, 0, 0, 0) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .player-overlay.hide-branding.is-embed .player-brand-shield {
+      opacity: 1;
     }
 
     .player-footer {
@@ -285,7 +318,8 @@
       z-index: 65;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 12px 16px;
       background: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
@@ -329,18 +363,22 @@
     <div id="episodesList" class="flex flex-col gap-2.5"></div>
   </section>
 
-  <div id="playerOverlay" class="player-overlay">
+  <div id="playerOverlay" class="player-overlay hide-branding">
     <div class="player-header">
       <div class="flex items-center gap-2 min-w-0">
-        <button type="button" id="btnClosePlayer" class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-extrabold text-white">
+        <button type="button" id="btnClosePlayer" class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-extrabold text-white shrink-0">
           ← Volver
         </button>
-        <span id="playerEpTitle" class="truncate text-sm font-bold text-white drop-shadow"></span>
+        <div class="player-brand-meta flex items-center gap-2 min-w-0 transition-opacity">
+          <img id="playerLogo" src="" alt="" class="h-6 w-6 rounded object-cover bg-white/10 shrink-0 hidden" onerror="this.classList.add('hidden')" />
+          <span id="playerEpTitle" class="truncate text-sm font-bold text-white drop-shadow"></span>
+        </div>
       </div>
-      <button type="button" id="btnPlayerHome" class="btn-home">Inicio</button>
+      <button type="button" id="btnPlayerHome" class="btn-home shrink-0">Inicio</button>
     </div>
 
-    <div class="player-stage">
+    <div id="playerStage" class="player-stage">
+      <div class="player-brand-shield" aria-hidden="true"></div>
       <div id="blackCurtain" class="player-black-curtain">
         <div class="white-loader" aria-label="Cargando"></div>
       </div>
@@ -354,12 +392,17 @@
     </div>
 
     <div class="player-footer">
-      <button type="button" id="btnPrevEp" class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white">
-        ⏮ Anterior
+      <button type="button" id="btnToggleBranding" class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white">
+        Mostrar Logo/Nombre
       </button>
-      <button type="button" id="btnNextEp" class="rounded-lg bg-[#2f7cf6] px-3 py-1.5 text-xs font-extrabold text-white">
-        Siguiente ⏭
-      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnPrevEp" class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white">
+          ⏮ Anterior
+        </button>
+        <button type="button" id="btnNextEp" class="rounded-lg bg-[#2f7cf6] px-3 py-1.5 text-xs font-extrabold text-white">
+          Siguiente ⏭
+        </button>
+      </div>
     </div>
   </div>
 
@@ -396,6 +439,7 @@
     let heroIdx = 0;
     let heroTimer = null;
     let curtainTimer = null;
+    let brandingHidden = true;
 
     const catalogView = document.getElementById("catalogView");
     const detailView = document.getElementById("detailView");
@@ -405,10 +449,18 @@
     const seasonSelect = document.getElementById("seasonSelect");
     const episodesList = document.getElementById("episodesList");
     const playerOverlay = document.getElementById("playerOverlay");
+    const playerStage = document.getElementById("playerStage");
     const blackCurtain = document.getElementById("blackCurtain");
     const epVideo = document.getElementById("epVideo");
     const epFrame = document.getElementById("epFrame");
+    const playerLogo = document.getElementById("playerLogo");
     const playerEpTitle = document.getElementById("playerEpTitle");
+    const btnToggleBranding = document.getElementById("btnToggleBranding");
+
+    function applyBrandingState() {
+      playerOverlay.classList.toggle("hide-branding", brandingHidden);
+      btnToggleBranding.textContent = brandingHidden ? "Mostrar Logo/Nombre" : "Ocultar Logo/Nombre";
+    }
 
     function esMkv(url) {
       return /\.mkv(\?|#|$)/i.test(String(url || "").trim());
@@ -595,7 +647,6 @@
           if (!itemsRaw.length) continue;
 
           const remotas = itemsRaw.map(normalizarItemPanelASerie).filter(Boolean);
-          // Prioriza lo enviado por el panel/storage y completa con series.json
           seriesCatalog = unirCatalogoSinDuplicados([...seriesCatalog, ...remotas]);
           saveSeries();
           renderCatalog();
@@ -869,24 +920,64 @@
       return m ? m[1] : "";
     }
 
-    function construirEmbedYouTube(videoId) {
-      const params = new URLSearchParams({
-        autoplay: "1",
-        mute: "0",
-        controls: "1",
-        rel: "0",
-        modestbranding: "1",
-        iv_load_policy: "3",
-        fs: "1",
-        playsinline: "1",
-        disablekb: "0"
-      });
-      return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+    function extraerIdVimeo(rawUrl) {
+      const m = String(rawUrl || "").match(
+        /(?:vimeo\.com\/(?:video\/)?|player\.vimeo\.com\/video\/)(\d+)/i
+      );
+      return m ? m[1] : "";
+    }
+
+    function extraerIdOkRu(rawUrl) {
+      const m = String(rawUrl || "").match(
+        /(?:ok\.ru|odnoklassniki\.ru)\/(?:video|videoembed|live)\/(\d+)/i
+      );
+      return m ? m[1] : "";
+    }
+
+    function resolverEmbedProveedor(rawUrl) {
+      const ytId = extraerIdYouTube(rawUrl);
+      if (ytId) {
+        const params = new URLSearchParams({
+          autoplay: "1",
+          mute: "0",
+          controls: "1",
+          rel: "0",
+          modestbranding: "1",
+          iv_load_policy: "3",
+          fs: "1",
+          playsinline: "1",
+          disablekb: "0"
+        });
+        return {
+          provider: "youtube",
+          src: `https://www.youtube-nocookie.com/embed/${ytId}?${params.toString()}`
+        };
+      }
+
+      const vimeoId = extraerIdVimeo(rawUrl);
+      if (vimeoId) {
+        return {
+          provider: "vimeo",
+          src: `https://player.vimeo.com/video/${vimeoId}?autoplay=1&title=0&byline=0&portrait=0`
+        };
+      }
+
+      const okId = extraerIdOkRu(rawUrl);
+      if (okId) {
+        return {
+          provider: "okru",
+          src: `https://ok.ru/videoembed/${okId}?autoplay=1`
+        };
+      }
+
+      return null;
     }
 
     function stopPlayer() {
       clearTimeout(curtainTimer);
       blackCurtain.classList.remove("hidden-curtain");
+      playerStage.classList.remove("embed-cropped");
+      playerOverlay.classList.remove("is-embed");
       if (hlsInstance) {
         try { hlsInstance.destroy(); } catch (_e) {}
         hlsInstance = null;
@@ -913,7 +1004,15 @@
 
       currentEpIdx = idx;
       playerEpTitle.textContent = `${currentSeries.title} • ${ep.title}`;
+      if (currentSeries.poster) {
+        playerLogo.src = currentSeries.poster;
+        playerLogo.classList.remove("hidden");
+      } else {
+        playerLogo.classList.add("hidden");
+      }
+
       playerOverlay.classList.add("open");
+      applyBrandingState();
       stopPlayer();
 
       const rawUrl = String(ep.url || "").trim();
@@ -923,12 +1022,14 @@
         return;
       }
 
-      const ytId = extraerIdYouTube(rawUrl);
+      const embedInfo = resolverEmbedProveedor(rawUrl);
       const isDirectVideo = /\.(mp4|m3u8|webm|ogg|mov|m4v)(\?|#|$)/i.test(rawUrl) && ep.type !== "embed";
 
-      if (ytId) {
+      if (embedInfo) {
+        playerOverlay.classList.add("is-embed");
+        playerStage.classList.add("embed-cropped");
         epFrame.style.display = "block";
-        epFrame.src = construirEmbedYouTube(ytId);
+        epFrame.src = embedInfo.src;
         epFrame.onload = () => revelarPantallaNegra(700);
         revelarPantallaNegra(1500);
         return;
@@ -1020,6 +1121,11 @@
       renderEpisodes();
     });
 
+    btnToggleBranding.addEventListener("click", () => {
+      brandingHidden = !brandingHidden;
+      applyBrandingState();
+    });
+
     document.getElementById("btnBackFromDetail").addEventListener("click", goHome);
     document.getElementById("btnPlayFirst").addEventListener("click", () => playEpisode(0));
     document.getElementById("btnPlayerHome").addEventListener("click", goHome);
@@ -1090,6 +1196,7 @@
       }
     };
 
+    applyBrandingState();
     loadSeries();
     renderCatalog();
     sincronizarSeriesJson();
