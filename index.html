@@ -8,469 +8,123 @@
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@latest/dist/mpegts.min.js"></script>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      background: #030712;
-      color: #f8fafc;
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: #030712; color: #f8fafc;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       overflow-x: hidden;
     }
     .topbar {
-      background: #07122b;
-      border-bottom: 1px solid rgba(30, 58, 138, 0.75);
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      background: #07122b; border-bottom: 1px solid rgba(30, 58, 138, 0.75);
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .topbar-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      object-fit: contain;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 2px;
-      flex: 0 0 auto;
+      width: 34px; height: 34px; border-radius: 10px; object-fit: contain;
+      background: rgba(255, 255, 255, 0.08); padding: 2px; flex: 0 0 auto;
     }
-    .status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: #cbd5e1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .status-pill.live {
-      color: #34d399;
-    }
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 0 0 auto;
-    }
+    .status-pill { font-size: 11px; font-weight: 700; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-pill.live { color: #34d399; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
     .badge-link {
-      text-decoration: none;
-      background: rgba(147, 51, 234, 0.25);
-      border: 1px solid rgba(192, 132, 252, 0.45);
-      color: #e9d5ff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 10px;
+      text-decoration: none; background: rgba(147, 51, 234, 0.25);
+      border: 1px solid rgba(192, 132, 252, 0.45); color: #e9d5ff;
+      font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 10px;
     }
     .badge-live {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      color: #6ee7b7;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7; font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 10px;
     }
     .wrap {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 12px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
+      max-width: 980px; margin: 0 auto; padding: 12px;
+      display: grid; grid-template-columns: 1fr; gap: 14px;
     }
-    @media (min-width: 820px) {
-      .wrap {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-    .col {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-    }
+    @media (min-width: 820px) { .wrap { grid-template-columns: 1fr 1fr; } }
+    .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .card {
-      background: #0a1329;
-      border: 1px solid rgba(30, 58, 138, 0.75);
-      border-radius: 18px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: #0a1329; border: 1px solid rgba(30, 58, 138, 0.75);
+      border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
     .stage-wrap {
-      position: relative;
-      width: 100%;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: #000000;
+      position: relative; width: 100%; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.45); background: #000000;
     }
     .stage-wrap.tv-expanded-fs {
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      border-radius: 0 !important;
-      border: 0 !important;
-      z-index: 9999 !important;
+      position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
+      border-radius: 0 !important; border: 0 !important; z-index: 9999 !important;
     }
-    .stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000000;
-      overflow: hidden;
-    }
-    .stage-wrap.tv-expanded-fs .stage {
-      width: 100vw;
-      height: 100vh;
-      aspect-ratio: auto;
-    }
-    .embed-crop {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      display: none;
-      background: #000000;
-      z-index: 2;
-    }
-    .embed-crop.active {
-      display: block;
-    }
-    .embed-crop iframe {
-      position: absolute;
-      top: -66px;
-      left: -6%;
-      width: 112%;
-      height: calc(100% + 138px);
-      border: 0;
-      display: block;
-      background: #000000;
-    }
-    .stage video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: #000000;
-      display: none;
-      object-fit: contain;
-      z-index: 3;
-    }
-    .stage video.active {
-      display: block;
-    }
+    .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000000; overflow: hidden; }
+    .stage-wrap.tv-expanded-fs .stage { width: 100vw; height: 100vh; aspect-ratio: auto; }
+    .embed-crop { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; display: none; background: #000000; z-index: 2; }
+    .embed-crop.active { display: block; }
+    .embed-crop iframe { position: absolute; top: -66px; left: -6%; width: 112%; height: calc(100% + 138px); border: 0; display: block; background: #000000; }
+    .stage video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000000; display: none; object-fit: contain; z-index: 3; }
+    .stage video.active { display: block; }
     .stage-fallback {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #93c5fd;
-      background: #091224;
-      z-index: 1;
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 12px; font-size: 12px; font-weight: 700; color: #93c5fd; background: #091224; z-index: 1;
     }
-    .stage-fallback.hidden {
-      display: none;
-    }
+    .stage-fallback.hidden { display: none; }
     .btn-tv-fs {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      z-index: 10;
-      background: rgba(2, 6, 23, 0.85);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 900;
-      cursor: pointer;
+      position: absolute; right: 10px; bottom: 10px; z-index: 10;
+      background: rgba(2, 6, 23, 0.85); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 900; cursor: pointer;
     }
     .preview-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #0a1329;
-      border: 1px solid rgba(30, 58, 138, 0.75);
-      border-radius: 14px;
-      padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #0a1329; border: 1px solid rgba(30, 58, 138, 0.75); border-radius: 14px; padding: 8px 10px;
     }
-    .preview-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      flex: 1;
-      min-width: 0;
-    }
-    .btn-send-sm {
-      background: #059669;
-      color: #ffffff;
-      border: 0;
-      border-radius: 9px;
-      padding: 5px 9px;
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-      flex: 0 0 auto;
-    }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .section-title {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 900;
-      color: #38bdf8;
-      text-transform: uppercase;
-    }
-    .quick-cats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    @media (max-width: 460px) {
-      .quick-cats {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
+    .preview-title { font-size: 12px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+    .btn-send-sm { background: #059669; color: #ffffff; border: 0; border-radius: 9px; padding: 5px 9px; font-size: 10px; font-weight: 800; cursor: pointer; flex: 0 0 auto; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .section-title { margin: 0; font-size: 12px; font-weight: 900; color: #38bdf8; text-transform: uppercase; }
+    .quick-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    @media (max-width: 460px) { .quick-cats { grid-template-columns: repeat(2, 1fr); } }
     .cat-chip {
-      background: #0f172a;
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 10px;
-      padding: 7px 6px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
+      background: #0f172a; color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px; padding: 7px 6px; font-size: 11px; font-weight: 800; cursor: pointer; text-align: center;
     }
-    .cat-chip.active {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #38bdf8;
-    }
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    @media (min-width: 540px) {
-      .row-2 {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .field label {
-      font-size: 10px;
-      font-weight: 800;
-      color: #94a3b8;
-      text-transform: uppercase;
-    }
+    .cat-chip.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
+    .row-2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 540px) { .row-2 { grid-template-columns: 1fr 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
     .ctrl {
-      width: 100%;
-      background: #020617;
-      color: #ffffff;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      outline: none;
+      width: 100%; background: #020617; color: #ffffff; border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; outline: none;
     }
-    textarea.ctrl {
-      min-height: 92px;
-      resize: vertical;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      line-height: 1.4;
-    }
-    .btn-main {
-      width: 100%;
-      background: #059669;
-      color: #ffffff;
-      border: 0;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .btn-blue {
-      background: #0284c7;
-      color: #ffffff;
-      border: 0;
-      border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-sec {
-      background: #0f172a;
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-del-all {
-      background: rgba(153, 27, 27, 0.35);
-      color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .saved-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 300px;
-      overflow-y: auto;
-    }
+    textarea.ctrl { min-height: 92px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; line-height: 1.4; }
+    .btn-main { width: 100%; background: #059669; color: #ffffff; border: 0; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .btn-blue { background: #0284c7; color: #ffffff; border: 0; border-radius: 10px; padding: 8px 11px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-sec { background: #0f172a; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-del-all { background: rgba(153, 27, 27, 0.35); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .saved-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
     .saved-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: #020617;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 11px;
-      padding: 7px 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #020617; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 11px; padding: 7px 9px;
     }
-    .saved-item.active {
-      border-color: #38bdf8;
-      background: rgba(2, 132, 199, 0.18);
-    }
-    .saved-pick {
-      background: transparent;
-      border: 0;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      flex: 1;
-      text-align: left;
-      cursor: pointer;
-      padding: 0;
-    }
-    .tag-cat {
-      background: #0284c7;
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 900;
-      padding: 2px 6px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      flex: 0 0 auto;
-    }
-    .saved-name {
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .item-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex: 0 0 auto;
-    }
-    .btn-edit {
-      background: rgba(2, 132, 199, 0.28);
-      color: #bae6fd;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 8px;
-      padding: 4px 7px;
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-rm {
-      background: rgba(153, 27, 27, 0.35);
-      color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .editor-box {
-      background: #020617;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 12px;
-      padding: 10px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .editor-box.open {
-      display: flex;
-    }
-    .notice-bar {
-      font-size: 11px;
-      font-weight: 700;
-      color: #38bdf8;
-      min-height: 16px;
-    }
-    .inline-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .saved-item.active { border-color: #38bdf8; background: rgba(2, 132, 199, 0.18); }
+    .saved-pick { background: transparent; border: 0; color: #ffffff; display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; text-align: left; cursor: pointer; padding: 0; }
+    .tag-cat { background: #0284c7; color: #ffffff; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; flex: 0 0 auto; }
+    .saved-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .btn-edit { background: rgba(2, 132, 199, 0.28); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 8px; padding: 4px 7px; font-size: 10px; font-weight: 800; cursor: pointer; }
+    .btn-rm { background: rgba(153, 27, 27, 0.35); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .editor-box { background: #020617; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 12px; padding: 10px; display: none; flex-direction: column; gap: 8px; }
+    .editor-box.open { display: flex; }
+    .notice-bar { font-size: 11px; font-weight: 700; color: #38bdf8; min-height: 16px; }
+    .inline-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <img
-        class="topbar-logo"
-        src="https://i.postimg.cc/LXRZWmVc/Picsart-26-11-16-18-48-31-391.jpg"
-        alt="Logo"
-        onerror="this.style.display='none'"
-      />
+      <img class="topbar-logo" src="https://i.postimg.cc/LXRZWmVc/Picsart-26-11-16-18-48-31-391.jpg" alt="Logo" onerror="this.style.display='none'" />
       <span id="mqttPanelStatus" class="status-pill">Conectando...</span>
     </div>
     <div class="topbar-right">
+      <a class="badge-link" href="./series.html" rel="noopener noreferrer">Series</a>
       <a class="badge-link" href="https://dnplustv.github.io/megapro-336/" target="_blank" rel="noopener noreferrer">Studio</a>
       <span class="badge-live">En Línea</span>
     </div>
@@ -494,7 +148,6 @@
         <button type="button" class="btn-send-sm" onclick="emitMqttState(true)">Enviar</button>
       </div>
 
-      <!-- Editor rápido para canal caído seleccionado -->
       <div id="channelEditorBox" class="editor-box">
         <div class="section-head">
           <span style="font-size:11px;font-weight:900;color:#38bdf8;">Editar Canal Caído (#<span id="editChannelIdxLabel">-</span>)</span>
@@ -543,19 +196,13 @@
         <div id="savedChannelsList" class="saved-list"></div>
       </div>
 
-      <!-- Actualizar todos los enlaces desde una sola URL -->
       <div class="card">
         <div class="section-head">
           <h2 class="section-title">Actualizar con una sola URL</h2>
         </div>
         <div class="field">
           <label for="singleUpdateUrlInput">URL base / nuevo servidor o lista .m3u</label>
-          <input
-            id="singleUpdateUrlInput"
-            class="ctrl"
-            type="text"
-            placeholder="Ej: http://nuevo-servidor:8080 o https://.../lista.m3u"
-          />
+          <input id="singleUpdateUrlInput" class="ctrl" type="text" placeholder="Ej: http://nuevo-servidor:8080 o https://.../lista.m3u" />
         </div>
         <div class="inline-actions">
           <button type="button" class="btn-blue" onclick="applySingleUrlUpdate()">Reemplazar Servidor / Host</button>
@@ -587,7 +234,6 @@
             <label for="inputChannelTitle">Nombre de peli / serie / canal</label>
             <input id="inputChannelTitle" class="ctrl" type="text" required placeholder="Ej: Película, Serie, Drama o Canal" />
           </div>
-
           <div class="field">
             <label for="inputChannelCategorySelect">Categoría / País</label>
             <select id="inputChannelCategorySelect" class="ctrl" onchange="onCategorySelectChange(this.value)">
@@ -645,7 +291,6 @@
               <option value="url_directa">Embed / Link directo</option>
             </select>
           </div>
-
           <div class="field">
             <label for="inputChannelPoster">URL de Imagen</label>
             <input id="inputChannelPoster" class="ctrl" type="text" placeholder="https://.../imagen.jpg (opcional)" />
@@ -656,7 +301,6 @@
         <div id="panelNotice" class="notice-bar"></div>
       </form>
 
-      <!-- Importador de EXTM3U, lista M3U pegada y archivo .m3u -->
       <div class="card">
         <div class="section-head">
           <h2 class="section-title">Subir EXTM3U / Lista M3U / Archivo .M3U</h2>
@@ -667,11 +311,7 @@
         </div>
         <div class="field">
           <label for="m3uRawTextarea">Pegar contenido #EXTM3U / M3U</label>
-          <textarea
-            id="m3uRawTextarea"
-            class="ctrl"
-            placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;Argentina&quot;,Canal Ejemplo HD&#10;https://ejemplo.com/stream.m3u8"
-          ></textarea>
+          <textarea id="m3uRawTextarea" class="ctrl" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;Argentina&quot;,Canal Ejemplo HD&#10;https://ejemplo.com/stream.m3u8"></textarea>
         </div>
         <div class="inline-actions">
           <button type="button" class="btn-blue" onclick="importM3uText(false)">Importar Lista</button>
@@ -684,6 +324,10 @@
 
   <script>
     const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v2';
+    const PANEL_FILME_BRIDGE_KEY = 'dnplus_filme_envio_bridge_v1';
+    const PANEL_FILME_RECIBIDOS_KEY = 'dnplus_filme_recibidos_v1';
+    const PANEL_FILME_DELETE_BRIDGE_KEY = 'dnplus_filme_eliminar_bridge_v1';
+
     const MQTT_BROKERS = [
       'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt',
@@ -698,34 +342,18 @@
     const dnBroadcastChannel = (typeof BroadcastChannel !== 'undefined')
       ? new BroadcastChannel('dnplus_emisor_canal')
       : null;
+    const seriesBroadcastChannel = (typeof BroadcastChannel !== 'undefined')
+      ? new BroadcastChannel('dnplus_filme_canal_v1')
+      : null;
 
     const PANEL_CATS = {
-      tv: 'TV en Vivo',
-      peliculas: 'Películas',
-      series: 'Series',
-      drama: 'Drama',
-      deportes: 'Deportes',
-      novelas: 'Novelas',
-      '247': 'TV 24/7',
-      musica: 'Música',
-      cultura: 'Cultura',
-      animados: 'Animados',
-      argentina: 'Argentina',
-      bolivia: 'Bolivia',
-      brasil: 'Brasil',
-      chile: 'Chile',
-      colombia: 'Colombia',
-      ecuador: 'Ecuador',
-      guyana: 'Guyana',
-      paraguay: 'Paraguay',
-      peru: 'Perú',
-      surinam: 'Surinam',
-      uruguay: 'Uruguay',
-      venezuela: 'Venezuela',
-      mexico: 'México',
-      el_salvador: 'El Salvador',
-      honduras: 'Honduras',
-      panama: 'Panamá'
+      tv: 'TV en Vivo', peliculas: 'Películas', series: 'Series', drama: 'Drama',
+      deportes: 'Deportes', novelas: 'Novelas', '247': 'TV 24/7', musica: 'Música',
+      cultura: 'Cultura', animados: 'Animados', argentina: 'Argentina', bolivia: 'Bolivia',
+      brasil: 'Brasil', chile: 'Chile', colombia: 'Colombia', ecuador: 'Ecuador',
+      guyana: 'Guyana', paraguay: 'Paraguay', peru: 'Perú', surinam: 'Surinam',
+      uruguay: 'Uruguay', venezuela: 'Venezuela', mexico: 'México', el_salvador: 'El Salvador',
+      honduras: 'Honduras', panama: 'Panamá'
     };
 
     let channels = [];
@@ -747,37 +375,26 @@
       const el = document.getElementById('panelNotice');
       if (el) el.textContent = msg || '';
     }
-
     function setFallback(msg) {
       if (!stageFallback) return;
-      if (msg) {
-        stageFallback.textContent = msg;
-        stageFallback.classList.remove('hidden');
-      } else {
-        stageFallback.classList.add('hidden');
-      }
+      if (msg) { stageFallback.textContent = msg; stageFallback.classList.remove('hidden'); }
+      else stageFallback.classList.add('hidden');
     }
-
     function populateEditCategoryOptions() {
       const sel = document.getElementById('editChannelCategory');
       if (!sel) return;
       sel.innerHTML = '';
       Object.entries(PANEL_CATS).forEach(([key, label]) => {
         const opt = document.createElement('option');
-        opt.value = key;
-        opt.textContent = label;
+        opt.value = key; opt.textContent = label;
         sel.appendChild(opt);
       });
     }
-
     function mapGroupToCategory(rawGroup) {
       const txt = String(rawGroup || '').toLowerCase().trim();
       if (!txt) return selectedCategory || 'tv';
-      const directEntries = Object.entries(PANEL_CATS);
-      for (const [key, label] of directEntries) {
-        if (txt === key || txt === label.toLowerCase() || txt.includes(label.toLowerCase())) {
-          return key;
-        }
+      for (const [key, label] of Object.entries(PANEL_CATS)) {
+        if (txt === key || txt === label.toLowerCase() || txt.includes(label.toLowerCase())) return key;
       }
       if (txt.includes('peli') || txt.includes('cine') || txt.includes('movie')) return 'peliculas';
       if (txt.includes('serie')) return 'series';
@@ -790,21 +407,11 @@
       if (txt.includes('anim') || txt.includes('infantil') || txt.includes('kids')) return 'animados';
       return selectedCategory || 'tv';
     }
-
     function saveChannels() {
-      try {
-        localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(channels));
-      } catch (e) {}
+      try { localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(channels)); } catch (e) {}
     }
-
     function loadChannels() {
-      const keys = [
-        PANEL_STORAGE_KEY,
-        'dnplus_viewer_saved_channels_v2',
-        'dnplus_panel_channels_v1',
-        'dnplus_viewer_saved_channels_v1',
-        'dnplus_saved_channels'
-      ];
+      const keys = [PANEL_STORAGE_KEY, 'dnplus_viewer_saved_channels_v2', 'dnplus_panel_channels_v1'];
       for (let i = 0; i < keys.length; i++) {
         try {
           const raw = localStorage.getItem(keys[i]);
@@ -812,15 +419,13 @@
           const parsed = JSON.parse(raw);
           const list = Array.isArray(parsed) ? parsed : parsed?.channels;
           if (Array.isArray(list) && list.length > 0) {
-            channels = list
-              .filter((c) => c && c.url)
-              .map((c) => ({
-                title: String(c.title || 'Canal'),
-                url: String(c.url).trim(),
-                category: PANEL_CATS[c.category] ? c.category : 'tv',
-                format: String(c.format || 'auto'),
-                img: String(c.img || c.poster || '').trim()
-              }));
+            channels = list.filter((c) => c && c.url).map((c) => ({
+              title: String(c.title || 'Canal'),
+              url: String(c.url).trim(),
+              category: PANEL_CATS[c.category] ? c.category : 'tv',
+              format: String(c.format || 'auto'),
+              img: String(c.img || c.poster || '').trim()
+            }));
             saveChannels();
             return;
           }
@@ -828,37 +433,23 @@
       }
       channels = [];
     }
-
     function syncCategoryUI(catKey) {
       const label = PANEL_CATS[catKey] || 'TV en Vivo';
       const badge = document.getElementById('currentSelectedCatBadge');
       const sel = document.getElementById('inputChannelCategorySelect');
       if (badge) badge.textContent = label;
       if (sel && sel.value !== catKey) sel.value = catKey;
-
       document.querySelectorAll('.cat-chip').forEach((btn) => {
         btn.classList.toggle('active', btn.id === `catBtn-${catKey}`);
       });
     }
-
-    function setFormCategory(catKey) {
-      if (!PANEL_CATS[catKey]) return;
-      selectedCategory = catKey;
-      syncCategoryUI(catKey);
-    }
-
-    function onCategorySelectChange(catKey) {
-      if (!PANEL_CATS[catKey]) return;
-      selectedCategory = catKey;
-      syncCategoryUI(catKey);
-    }
-
+    function setFormCategory(catKey) { if (PANEL_CATS[catKey]) { selectedCategory = catKey; syncCategoryUI(catKey); } }
+    function onCategorySelectChange(catKey) { if (PANEL_CATS[catKey]) { selectedCategory = catKey; syncCategoryUI(catKey); } }
     function togglePanelFullscreen() {
       if (!monitorContainer) return;
       isPanelFs = !isPanelFs;
       monitorContainer.classList.toggle('tv-expanded-fs', isPanelFs);
     }
-
     function detectarTipoEntrada(formatoForzado, raw) {
       const val = String(raw || '').trim();
       const plat = String(formatoForzado || 'auto').toLowerCase().trim();
@@ -871,7 +462,6 @@
       if (/(?:ok\.ru|odnoklassniki\.ru)/i.test(val)) return 'okru';
       return 'url_directa';
     }
-
     function limpiarCodigo(tipo, raw) {
       const val = String(raw || '').trim();
       if (!val) return '';
@@ -885,80 +475,38 @@
       }
       return val;
     }
-
     function construirUrlEmbed(tipo, codigo) {
-      if (tipo === 'youtube') {
-        return `https://www.youtube.com/embed/${encodeURIComponent(codigo)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3`;
-      }
-      if (tipo === 'okru') {
-        if (/^[0-9]+$/.test(codigo)) {
-          return `https://ok.ru/videoembed/${encodeURIComponent(codigo)}?autoplay=1`;
-        }
-        return codigo;
-      }
+      if (tipo === 'youtube') return `https://www.youtube.com/embed/${encodeURIComponent(codigo)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3`;
+      if (tipo === 'okru') return /^[0-9]+$/.test(codigo) ? `https://ok.ru/videoembed/${encodeURIComponent(codigo)}?autoplay=1` : codigo;
       return codigo;
     }
-
     function detenerTodo() {
-      if (previewHls) {
-        try { previewHls.destroy(); } catch (e) {}
-        previewHls = null;
-      }
+      if (previewHls) { try { previewHls.destroy(); } catch (e) {} previewHls = null; }
       if (previewMpegts) {
-        try {
-          previewMpegts.pause();
-          previewMpegts.unload();
-          previewMpegts.detachMediaElement();
-          previewMpegts.destroy();
-        } catch (e) {}
+        try { previewMpegts.pause(); previewMpegts.unload(); previewMpegts.detachMediaElement(); previewMpegts.destroy(); } catch (e) {}
         previewMpegts = null;
       }
-      if (previewVideo) {
-        previewVideo.pause();
-        previewVideo.removeAttribute('src');
-        previewVideo.load();
-        previewVideo.classList.remove('active');
-      }
-      if (previewWebFrame) {
-        previewWebFrame.src = '';
-      }
-      if (embedCrop) {
-        embedCrop.classList.remove('active');
-      }
+      if (previewVideo) { previewVideo.pause(); previewVideo.removeAttribute('src'); previewVideo.load(); previewVideo.classList.remove('active'); }
+      if (previewWebFrame) previewWebFrame.src = '';
+      if (embedCrop) embedCrop.classList.remove('active');
     }
-
     function playPreviewAt(idx) {
-      if (!channels.length) {
-        detenerTodo();
-        setFallback('Agregá un enlace para ver en el reproductor');
-        return;
-      }
+      if (!channels.length) { detenerTodo(); setFallback('Agregá un enlace para ver en el reproductor'); return; }
       activePreviewIndex = ((idx % channels.length) + channels.length) % channels.length;
       const item = channels[activePreviewIndex];
       const titleEl = document.getElementById('previewTitle');
       if (titleEl) titleEl.textContent = item.title;
-
       detenerTodo();
-
       const cleanUrl = String(item.url || '').trim();
       const tipo = detectarTipoEntrada(item.format || 'auto', cleanUrl);
       const codigo = limpiarCodigo(tipo, cleanUrl);
-      if (!codigo) {
-        setFallback('Enlace no válido');
-        renderSavedChannelsList();
-        return;
-      }
-
+      if (!codigo) { setFallback('Enlace no válido'); renderSavedChannelsList(); return; }
       if (tipo === 'm3u8' || tipo === 'ts' || tipo === 'mp4' || tipo === 'numerico') {
         setFallback('');
         previewVideo.classList.add('active');
         previewVideo.muted = true;
         if (tipo === 'ts' && typeof mpegts !== 'undefined' && mpegts.getFeatureList().mseLivePlayback) {
-          previewMpegts = mpegts.createPlayer({
-            type: 'mpegts',
-            isLive: true,
-            url: codigo
-          });
+          previewMpegts = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: codigo });
           previewMpegts.attachMediaElement(previewVideo);
           previewMpegts.load();
           previewVideo.play().catch(() => {});
@@ -966,156 +514,102 @@
           previewHls = new Hls({ enableWorker: true, lowLatencyMode: true });
           previewHls.loadSource(codigo);
           previewHls.attachMedia(previewVideo);
-          previewHls.on(Hls.Events.MANIFEST_PARSED, () => {
-            previewVideo.play().catch(() => {});
-          });
+          previewHls.on(Hls.Events.MANIFEST_PARSED, () => previewVideo.play().catch(() => {}));
         } else {
-          previewVideo.src = codigo;
-          previewVideo.load();
-          previewVideo.play().catch(() => {});
+          previewVideo.src = codigo; previewVideo.load(); previewVideo.play().catch(() => {});
         }
       } else {
         setFallback('');
         embedCrop.classList.add('active');
         previewWebFrame.src = construirUrlEmbed(tipo, codigo);
       }
-
       renderSavedChannelsList();
     }
-
     function openChannelEditor(idx) {
       const ch = channels[idx];
       if (!ch) return;
       editingChannelIndex = idx;
-      const box = document.getElementById('channelEditorBox');
-      const idxLabel = document.getElementById('editChannelIdxLabel');
-      const titleInput = document.getElementById('editChannelTitle');
-      const urlInput = document.getElementById('editChannelUrl');
-      const catSelect = document.getElementById('editChannelCategory');
-      const fmtSelect = document.getElementById('editChannelFormat');
-
-      if (idxLabel) idxLabel.textContent = String(idx + 1);
-      if (titleInput) titleInput.value = ch.title || '';
-      if (urlInput) urlInput.value = ch.url || '';
-      if (catSelect) catSelect.value = PANEL_CATS[ch.category] ? ch.category : 'tv';
-      if (fmtSelect) fmtSelect.value = ch.format || 'auto';
-      if (box) box.classList.add('open');
+      document.getElementById('editChannelIdxLabel').textContent = String(idx + 1);
+      document.getElementById('editChannelTitle').value = ch.title || '';
+      document.getElementById('editChannelUrl').value = ch.url || '';
+      document.getElementById('editChannelCategory').value = PANEL_CATS[ch.category] ? ch.category : 'tv';
+      document.getElementById('editChannelFormat').value = ch.format || 'auto';
+      document.getElementById('channelEditorBox').classList.add('open');
     }
-
     function closeChannelEditor() {
       editingChannelIndex = -1;
-      const box = document.getElementById('channelEditorBox');
-      if (box) box.classList.remove('open');
+      document.getElementById('channelEditorBox').classList.remove('open');
     }
-
     function saveEditedChannel(sendAfter = false) {
       if (editingChannelIndex < 0 || !channels[editingChannelIndex]) return;
       const titleVal = String(document.getElementById('editChannelTitle')?.value || '').trim();
       const urlVal = String(document.getElementById('editChannelUrl')?.value || '').trim();
       const catVal = String(document.getElementById('editChannelCategory')?.value || 'tv');
       const fmtVal = String(document.getElementById('editChannelFormat')?.value || 'auto');
-
-      if (!titleVal || !urlVal) {
-        setNotice('Completá nombre y nueva URL');
-        return;
-      }
-
-      channels[editingChannelIndex] = {
-        ...channels[editingChannelIndex],
-        title: titleVal,
-        url: urlVal,
-        category: PANEL_CATS[catVal] ? catVal : 'tv',
-        format: fmtVal
-      };
+      if (!titleVal || !urlVal) { setNotice('Completá nombre y nueva URL'); return; }
+      channels[editingChannelIndex] = { ...channels[editingChannelIndex], title: titleVal, url: urlVal, category: PANEL_CATS[catVal] ? catVal : 'tv', format: fmtVal };
       saveChannels();
       renderSavedChannelsList();
-      if (activePreviewIndex === editingChannelIndex) {
-        playPreviewAt(editingChannelIndex);
-      }
-      if (sendAfter) {
-        activePreviewIndex = editingChannelIndex;
-        emitMqttState(true);
-      } else {
-        setNotice('Canal actualizado');
-      }
+      if (activePreviewIndex === editingChannelIndex) playPreviewAt(editingChannelIndex);
+      if (sendAfter) { activePreviewIndex = editingChannelIndex; emitMqttState(true); }
+      else setNotice('Canal actualizado');
       closeChannelEditor();
     }
-
     function renderSavedChannelsList() {
       const container = document.getElementById('savedChannelsList');
       const countEl = document.getElementById('savedCountText');
       if (countEl) countEl.textContent = String(channels.length);
       if (!container) return;
-
-      if (!channels.length) {
-        container.innerHTML = '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px;">Sin elementos guardados</div>';
-        return;
-      }
-
+      if (!channels.length) { container.innerHTML = '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px;">Sin elementos guardados</div>'; return; }
       container.innerHTML = '';
       channels.forEach((ch, idx) => {
         const row = document.createElement('div');
         row.className = 'saved-item' + (idx === activePreviewIndex ? ' active' : '');
-        const catLabel = PANEL_CATS[ch.category] || 'TV en Vivo';
-
         const pickBtn = document.createElement('button');
-        pickBtn.type = 'button';
-        pickBtn.className = 'saved-pick';
-        pickBtn.onclick = () => playPreviewAt(idx);
-
+        pickBtn.type = 'button'; pickBtn.className = 'saved-pick'; pickBtn.onclick = () => playPreviewAt(idx);
         const badge = document.createElement('span');
-        badge.className = 'tag-cat';
-        badge.textContent = catLabel;
-
+        badge.className = 'tag-cat'; badge.textContent = PANEL_CATS[ch.category] || 'TV en Vivo';
         const nameSpan = document.createElement('span');
-        nameSpan.className = 'saved-name';
-        nameSpan.textContent = ch.title;
-
-        pickBtn.appendChild(badge);
-        pickBtn.appendChild(nameSpan);
-
-        const actions = document.createElement('div');
-        actions.className = 'item-actions';
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'btn-edit';
-        editBtn.textContent = 'Editar';
-        editBtn.onclick = () => openChannelEditor(idx);
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn-rm';
-        delBtn.textContent = '✕';
-        delBtn.onclick = () => deleteSavedChannel(idx);
-
-        actions.appendChild(editBtn);
-        actions.appendChild(delBtn);
-
-        row.appendChild(pickBtn);
-        row.appendChild(actions);
+        nameSpan.className = 'saved-name'; nameSpan.textContent = ch.title;
+        pickBtn.appendChild(badge); pickBtn.appendChild(nameSpan);
+        const actions = document.createElement('div'); actions.className = 'item-actions';
+        const editBtn = document.createElement('button'); editBtn.type = 'button'; editBtn.className = 'btn-edit'; editBtn.textContent = 'Editar'; editBtn.onclick = () => openChannelEditor(idx);
+        const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'btn-rm'; delBtn.textContent = '✕'; delBtn.onclick = () => deleteSavedChannel(idx);
+        actions.appendChild(editBtn); actions.appendChild(delBtn);
+        row.appendChild(pickBtn); row.appendChild(actions);
         container.appendChild(row);
       });
     }
-
     function pushBridgeMessage(tipo, payload, seccion) {
+      const msg = { type: tipo, payload, seccion: seccion || 'SECCIÓN', updatedAt: Date.now() };
+      try { localStorage.setItem('dnplus_emisor_bridge_msg', JSON.stringify(msg)); } catch (e) {}
+      if (dnBroadcastChannel) { try { dnBroadcastChannel.postMessage(msg); } catch (e) {} }
+      try { if (window.opener && !window.opener.closed) window.opener.postMessage(msg, '*'); } catch (e) {}
+    }
+    function syncSeriesBridge(item) {
+      if (!item) return;
       const msg = {
-        type: tipo,
-        payload,
-        seccion: seccion || 'SECCIÓN',
+        type: 'DNPLUS_FILME_ENVIAR',
+        item: {
+          titulo: item.title,
+          img: item.img || '',
+          categoria: item.category || 'series',
+          temporada: 1,
+          episodios: [{ episodio: 1, titulo: item.title, url: item.url, format: item.format || 'auto' }]
+        },
         updatedAt: Date.now()
       };
-      try { localStorage.setItem('dnplus_emisor_bridge_msg', JSON.stringify(msg)); } catch (e) {}
-      if (dnBroadcastChannel) {
-        try { dnBroadcastChannel.postMessage(msg); } catch (e) {}
-      }
       try {
-        if (window.opener && !window.opener.closed) {
-          window.opener.postMessage(msg, '*');
-        }
+        localStorage.setItem(PANEL_FILME_BRIDGE_KEY, JSON.stringify(msg));
+        const raw = JSON.parse(localStorage.getItem(PANEL_FILME_RECIBIDOS_KEY) || '[]');
+        const list = Array.isArray(raw) ? raw : [];
+        const filtered = list.filter((x) => (x?.titulo || x?.title) !== msg.item.titulo);
+        filtered.unshift(msg.item);
+        localStorage.setItem(PANEL_FILME_RECIBIDOS_KEY, JSON.stringify(filtered));
       } catch (e) {}
+      if (seriesBroadcastChannel) { try { seriesBroadcastChannel.postMessage(msg); } catch (e) {} }
+      try { if (window.opener && !window.opener.closed) window.opener.postMessage(msg, '*'); } catch (e) {}
     }
-
     function emitMqttState(forceAlert = false) {
       const activeItem = channels[activePreviewIndex] || channels[0] || null;
       const payloadObj = {
@@ -1128,112 +622,56 @@
         timestamp: Date.now()
       };
       const payload = JSON.stringify(payloadObj);
-
-      try {
-        localStorage.setItem('dnplus_live_signal', payload);
-        localStorage.setItem('dnplus_tv_signal', payload);
-      } catch (e) {}
-
+      try { localStorage.setItem('dnplus_live_signal', payload); localStorage.setItem('dnplus_tv_signal', payload); } catch (e) {}
       if (activeItem) {
-        pushBridgeMessage('DNPLUS_EMISOR_UNO', {
-          titulo: activeItem.title,
-          cat: activeItem.category,
-          img: activeItem.img || '',
-          video: activeItem.url,
-          format: activeItem.format || 'auto'
-        }, activeItem.category);
+        pushBridgeMessage('DNPLUS_EMISOR_UNO', { titulo: activeItem.title, cat: activeItem.category, img: activeItem.img || '', video: activeItem.url, format: activeItem.format || 'auto' }, activeItem.category);
+        syncSeriesBridge(activeItem);
       }
-
       pushBridgeMessage('DNPLUS_EMISOR_LISTA', {
-        peliculas: channels.map((c) => ({
-          titulo: c.title,
-          cat: c.category,
-          img: c.img || '',
-          video: c.url,
-          format: c.format || 'auto'
-        })),
-        carrusel: channels.filter((c) => c.img && c.url).slice(0, 6).map((c) => ({
-          titulo: c.title,
-          cat: c.category,
-          img: c.img,
-          video: c.url,
-          format: c.format || 'auto'
-        }))
+        peliculas: channels.map((c) => ({ titulo: c.title, cat: c.category, img: c.img || '', video: c.url, format: c.format || 'auto' })),
+        carrusel: channels.filter((c) => c.img && c.url).slice(0, 6).map((c) => ({ titulo: c.title, cat: c.category, img: c.img, video: c.url, format: c.format || 'auto' }))
       }, 'LISTA');
-
-      mqttClients.forEach((c) => {
-        if (c && c.connected) {
-          MQTT_TOPICS.forEach((t) => c.publish(t, payload, { retain: true }));
-        }
-      });
-
-      if (forceAlert) {
-        setNotice('Enviado a espectadores');
-      }
+      mqttClients.forEach((c) => { if (c && c.connected) MQTT_TOPICS.forEach((t) => c.publish(t, payload, { retain: true })); });
+      if (forceAlert) setNotice('Enviado a espectadores y series.html');
     }
-
     function addSingleChannel(ev) {
       if (ev) ev.preventDefault();
-      const titleEl = document.getElementById('inputChannelTitle');
-      const urlEl = document.getElementById('inputChannelUrl');
-      const fmtEl = document.getElementById('inputChannelFormat');
-      const posterEl = document.getElementById('inputChannelPoster');
-
-      const title = String(titleEl?.value || '').trim();
-      const url = String(urlEl?.value || '').trim();
-      const format = String(fmtEl?.value || 'auto');
-      const img = String(posterEl?.value || '').trim();
-
-      if (!title || !url) {
-        setNotice('Completá nombre y enlace');
-        return;
-      }
-
-      channels.unshift({
-        title,
-        url,
-        category: selectedCategory,
-        format,
-        img
-      });
+      const title = String(document.getElementById('inputChannelTitle')?.value || '').trim();
+      const url = String(document.getElementById('inputChannelUrl')?.value || '').trim();
+      const format = String(document.getElementById('inputChannelFormat')?.value || 'auto');
+      const img = String(document.getElementById('inputChannelPoster')?.value || '').trim();
+      if (!title || !url) { setNotice('Completá nombre y enlace'); return; }
+      channels.unshift({ title, url, category: selectedCategory, format, img });
       saveChannels();
-      if (titleEl) titleEl.value = '';
-      if (urlEl) urlEl.value = '';
-      if (posterEl) posterEl.value = '';
-
+      document.getElementById('inputChannelTitle').value = '';
+      document.getElementById('inputChannelUrl').value = '';
+      document.getElementById('inputChannelPoster').value = '';
       playPreviewAt(0);
       emitMqttState(true);
     }
-
     function parseM3uContent(rawText) {
       const lines = String(rawText || '').split(/\r?\n/);
       const parsedItems = [];
       let pendingMeta = null;
-
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
         if (!line) continue;
-
         if (line.startsWith('#EXTINF:')) {
           const logoMatch = line.match(/tvg-logo=["']([^"']+)["']/i);
           const groupMatch = line.match(/group-title=["']([^"']+)["']/i);
           const commaIdx = line.indexOf(',');
-          const rawName = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : 'Canal M3U';
           pendingMeta = {
-            title: rawName || 'Canal M3U',
+            title: (commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : 'Canal M3U') || 'Canal M3U',
             img: logoMatch ? logoMatch[1].trim() : '',
             category: mapGroupToCategory(groupMatch ? groupMatch[1].trim() : '')
           };
           continue;
         }
-
         if (line.startsWith('#')) continue;
-
         if (/^(https?:\/\/|rtmp:\/\/|rtsp:\/\/|\/\/)/i.test(line)) {
-          const cleanUrl = line.startsWith('//') ? 'https:' + line : line;
           parsedItems.push({
             title: pendingMeta?.title || `Canal ${parsedItems.length + 1}`,
-            url: cleanUrl,
+            url: line.startsWith('//') ? 'https:' + line : line,
             category: pendingMeta?.category || selectedCategory || 'tv',
             format: 'auto',
             img: pendingMeta?.img || ''
@@ -1243,162 +681,91 @@
       }
       return parsedItems;
     }
-
     function importM3uText(sendAfter = false) {
-      const ta = document.getElementById('m3uRawTextarea');
-      const raw = String(ta?.value || '').trim();
-      if (!raw) {
-        setNotice('Pegá una lista #EXTM3U / M3U primero');
-        return;
-      }
+      const raw = String(document.getElementById('m3uRawTextarea')?.value || '').trim();
+      if (!raw) { setNotice('Pegá una lista #EXTM3U / M3U primero'); return; }
       const imported = parseM3uContent(raw);
-      if (!imported.length) {
-        setNotice('No se encontraron enlaces válidos en la lista M3U');
-        return;
-      }
+      if (!imported.length) { setNotice('No se encontraron enlaces válidos en la lista M3U'); return; }
       channels = [...imported, ...channels];
-      saveChannels();
-      renderSavedChannelsList();
-      playPreviewAt(0);
-      if (sendAfter) {
-        emitMqttState(true);
-      } else {
-        setNotice(`Importados ${imported.length} elementos M3U`);
-      }
+      saveChannels(); renderSavedChannelsList(); playPreviewAt(0);
+      if (sendAfter) emitMqttState(true);
+      else setNotice(`Importados ${imported.length} elementos M3U`);
     }
-
     function handleM3uFileUpload(event) {
       const file = event?.target?.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         const content = String(e.target?.result || '');
-        const ta = document.getElementById('m3uRawTextarea');
-        if (ta) ta.value = content;
+        document.getElementById('m3uRawTextarea').value = content;
         const imported = parseM3uContent(content);
-        if (!imported.length) {
-          setNotice('El archivo .M3U no contiene enlaces válidos');
-          return;
-        }
+        if (!imported.length) { setNotice('El archivo .M3U no contiene enlaces válidos'); return; }
         channels = [...imported, ...channels];
-        saveChannels();
-        renderSavedChannelsList();
-        playPreviewAt(0);
-        emitMqttState(false);
+        saveChannels(); renderSavedChannelsList(); playPreviewAt(0); emitMqttState(false);
         setNotice(`Cargado archivo "${file.name}" (${imported.length} canales)`);
-      };
-      reader.onerror = () => {
-        setNotice('Error al leer el archivo .M3U');
       };
       reader.readAsText(file);
       event.target.value = '';
     }
-
-    function clearM3uTextarea() {
-      const ta = document.getElementById('m3uRawTextarea');
-      if (ta) ta.value = '';
-      setNotice('Texto M3U limpiado');
-    }
-
+    function clearM3uTextarea() { document.getElementById('m3uRawTextarea').value = ''; setNotice('Texto M3U limpiado'); }
     function applySingleUrlUpdate() {
-      if (!channels.length) {
-        setNotice('No hay canales guardados para actualizar');
-        return;
-      }
+      if (!channels.length) { setNotice('No hay canales guardados para actualizar'); return; }
       const rawTarget = String(document.getElementById('singleUpdateUrlInput')?.value || '').trim();
-      if (!rawTarget) {
-        setNotice('Ingresá la nueva URL o servidor');
-        return;
-      }
-
-      let updatedCount = 0;
+      if (!rawTarget) { setNotice('Ingresá la nueva URL o servidor'); return; }
       const cleanTarget = rawTarget.replace(/\/+$/, '');
-
+      let updatedCount = 0;
       channels = channels.map((ch) => {
         const currentUrl = String(ch.url || '').trim();
-        if (!currentUrl || /youtu\.be|youtube\.com|ok\.ru/i.test(currentUrl)) {
-          return ch;
-        }
+        if (!currentUrl || /youtu\.be|youtube\.com|ok\.ru/i.test(currentUrl)) return ch;
         try {
           const targetObj = new URL(cleanTarget);
           const curObj = new URL(currentUrl);
-          if (targetObj.pathname && targetObj.pathname !== '/') {
-            updatedCount++;
-            return { ...ch, url: cleanTarget };
-          }
-          curObj.protocol = targetObj.protocol;
-          curObj.host = targetObj.host;
           updatedCount++;
+          if (targetObj.pathname && targetObj.pathname !== '/') return { ...ch, url: cleanTarget };
+          curObj.protocol = targetObj.protocol; curObj.host = targetObj.host;
           return { ...ch, url: curObj.toString() };
-        } catch (e) {
-          updatedCount++;
-          return { ...ch, url: `${cleanTarget}/${currentUrl.replace(/^\/+/, '')}` };
-        }
+        } catch (e) { updatedCount++; return { ...ch, url: `${cleanTarget}/${currentUrl.replace(/^\/+/, '')}` }; }
       });
-
-      saveChannels();
-      renderSavedChannelsList();
-      if (channels[activePreviewIndex]) {
-        playPreviewAt(activePreviewIndex);
-      }
+      saveChannels(); renderSavedChannelsList();
+      if (channels[activePreviewIndex]) playPreviewAt(activePreviewIndex);
       emitMqttState(false);
       setNotice(`Actualizados ${updatedCount} enlaces con la nueva URL`);
     }
-
     async function importM3uFromUrl() {
       const rawUrl = String(document.getElementById('singleUpdateUrlInput')?.value || '').trim();
-      if (!rawUrl) {
-        setNotice('Ingresá una URL de lista .m3u');
-        return;
-      }
+      if (!rawUrl) { setNotice('Ingresá una URL de lista .m3u'); return; }
       setNotice('Descargando lista M3U...');
       try {
         const resp = await fetch(rawUrl);
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const text = await resp.text();
-        const ta = document.getElementById('m3uRawTextarea');
-        if (ta) ta.value = text;
+        document.getElementById('m3uRawTextarea').value = text;
         const imported = parseM3uContent(text);
-        if (!imported.length) {
-          setNotice('La URL no devolvió canales M3U válidos');
-          return;
-        }
-        channels = imported;
-        saveChannels();
-        renderSavedChannelsList();
-        playPreviewAt(0);
-        emitMqttState(true);
+        if (!imported.length) { setNotice('La URL no devolvió canales M3U válidos'); return; }
+        channels = imported; saveChannels(); renderSavedChannelsList(); playPreviewAt(0); emitMqttState(true);
         setNotice(`Lista actualizada desde URL (${imported.length} canales)`);
-      } catch (err) {
-        setNotice('No se pudo cargar la URL (revisá CORS o pegá el M3U)');
-      }
+      } catch (err) { setNotice('No se pudo cargar la URL (revisá CORS o pegá el M3U)'); }
     }
-
     function deleteSavedChannel(idx) {
+      const removed = channels[idx] || null;
       channels.splice(idx, 1);
       if (editingChannelIndex === idx) closeChannelEditor();
       saveChannels();
       if (activePreviewIndex >= channels.length) activePreviewIndex = Math.max(0, channels.length - 1);
       renderSavedChannelsList();
-      emitMqttState(false);
-    }
-
-    function clearAllSavedChannels() {
-      channels = [];
-      activePreviewIndex = 0;
-      closeChannelEditor();
-      saveChannels();
-      detenerTodo();
-      setFallback('Sin elementos guardados');
-      renderSavedChannelsList();
-      emitMqttState(false);
-    }
-
-    function downloadSavedAsM3u() {
-      if (!channels.length) {
-        setNotice('Agregá un canal primero');
-        return;
+      if (removed) {
+        const delMsg = { type: 'DNPLUS_FILME_ELIMINAR', titulo: removed.title };
+        try { localStorage.setItem(PANEL_FILME_DELETE_BRIDGE_KEY, JSON.stringify(delMsg)); } catch (e) {}
+        if (seriesBroadcastChannel) { try { seriesBroadcastChannel.postMessage(delMsg); } catch (e) {} }
       }
+      emitMqttState(false);
+    }
+    function clearAllSavedChannels() {
+      channels = []; activePreviewIndex = 0; closeChannelEditor(); saveChannels();
+      detenerTodo(); setFallback('Sin elementos guardados'); renderSavedChannelsList(); emitMqttState(false);
+    }
+    function downloadSavedAsM3u() {
+      if (!channels.length) { setNotice('Agregá un canal primero'); return; }
       const lines = ['#EXTM3U'];
       channels.forEach((ch) => {
         const group = PANEL_CATS[ch.category] || 'TV en Vivo';
@@ -1408,16 +775,11 @@
       });
       const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' });
       const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = 'dnplus-canal5.m3u';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      const a = document.createElement('a'); a.href = blobUrl; a.download = 'dnplus-canal5.m3u';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
       setNotice('Descargado dnplus-canal5.m3u');
     }
-
     function initPanelMqtt() {
       if (typeof mqtt === 'undefined') return;
       const statusEl = document.getElementById('mqttPanelStatus');
@@ -1425,37 +787,21 @@
         try {
           const client = mqtt.connect(brokerUrl, {
             clientId: 'dnplus_panel_' + Math.random().toString(16).slice(2, 10),
-            clean: true,
-            connectTimeout: 8000,
-            reconnectPeriod: 4000
+            clean: true, connectTimeout: 8000, reconnectPeriod: 4000
           });
           client.on('connect', () => {
-            if (statusEl) {
-              statusEl.textContent = 'En Vivo';
-              statusEl.classList.add('live');
-            }
+            if (statusEl) { statusEl.textContent = 'En Vivo'; statusEl.classList.add('live'); }
             client.subscribe('dnplus/canal5/sync_request');
           });
-          client.on('message', (topic) => {
-            if (topic === 'dnplus/canal5/sync_request' && channels.length > 0) {
-              emitMqttState(false);
-            }
-          });
+          client.on('message', (topic) => { if (topic === 'dnplus/canal5/sync_request' && channels.length > 0) emitMqttState(false); });
           mqttClients.push(client);
         } catch (e) {}
       });
     }
-
     window.addEventListener('DOMContentLoaded', () => {
-      populateEditCategoryOptions();
-      loadChannels();
-      setFormCategory('tv');
-      renderSavedChannelsList();
-      if (channels.length > 0) {
-        playPreviewAt(0);
-      } else {
-        setFallback('Agregá un enlace para ver en el reproductor');
-      }
+      populateEditCategoryOptions(); loadChannels(); setFormCategory('tv'); renderSavedChannelsList();
+      if (channels.length > 0) playPreviewAt(0);
+      else setFallback('Agregá un enlace para ver en el reproductor');
       initPanelMqtt();
     });
   </script>
