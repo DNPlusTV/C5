@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DNPlus TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --card: #182032;
+      --border: #28344f;
+      --accent: #00d084;
+      --text: #f3f6fc;
+      --muted: #9aa7bd;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-top: 116px; }
+
+    /* Barra de íconos fija arriba */
+    header.top-fixed {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      background: rgba(11, 15, 23, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-badge {
+      width: 30px; height: 30px; border-radius: 8px;
+      display: grid; place-items: center;
+      background: var(--accent); color: #06110c; font-size: 13px; font-weight: 900;
+    }
+    .search-wrap { flex: 1; max-width: 340px; }
+    .search-wrap input {
+      width: 100%; padding: 7px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    }
+    .icon-nav {
+      display: flex; gap: 6px; padding: 0 12px 10px; overflow-x: auto;
+    }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel);
+      color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .nav-btn.active {
+      background: var(--accent); color: #06110c; border-color: var(--accent);
+    }
+
+    /* Reproductor y controles */
+    .player-box {
+      max-width: 1200px; margin: 12px auto 0; padding: 0 12px;
+    }
+    video {
+      width: 100%; max-height: 52vh; background: #000;
+      border-radius: 12px; border: 1px solid var(--border);
+    }
+    .meta {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-top: 8px; font-size: 13px; color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .action-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Grilla */
+    .container { max-width: 1200px; margin: 14px auto 32px; padding: 0 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; cursor: pointer;
+      display: flex; flex-direction: column; transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .card:hover, .card:focus { outline: none; transform: translateY(-2px); border-color: var(--accent); }
+    .thumb {
+      width: 100%; aspect-ratio: 16 / 10; background: #0a0e16;
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .card.poster .thumb { aspect-ratio: 2 / 3; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .title { padding: 8px; font-size: 12px; font-weight: 600; line-height: 1.3; }
+    .sub { padding: 0 8px 8px; font-size: 11px; color: var(--muted); }
+
+    /* Modal de episodios */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      display: none; place-items: center; z-index: 1200; padding: 14px;
+    }
+    .modal.open { display: grid; }
+    .modal-card {
+      width: 100%; max-width: 640px; max-height: 82vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .ep-btn {
+      display: block; width: 100%; text-align: left;
+      padding: 10px 12px; margin-top: 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-fixed">
+    <div class="brand-bar">
+      <div class="brand">
+        <span class="brand-badge">DN</span>
+        <span>DNPlus TV</span>
+      </div>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Buscar en la sección actual..." />
+      </div>
+    </div>
+    <nav class="icon-nav" aria-label="Secciones DNPlus TV">
+      <button class="nav-btn active" data-sec="live" type="button">📺 Canales</button>
+      <button class="nav-btn" data-sec="series" type="button">🎞️ Series</button>
+      <button class="nav-btn" data-sec="vod" type="button">🎬 VOD</button>
+      <button class="nav-btn" data-sec="favs" type="button">⭐ Favoritos</button>
+      <button class="nav-btn" id="reloadBtn" type="button">↻ Recargar</button>
+    </nav>
+  </header>
+
+  <section class="player-box">
+    <video id="player" controls autoplay playsinline></video>
+    <div class="meta">
+      <span id="nowPlaying">Seleccioná un canal, serie o película</span>
+      <span id="countInfo">Cargando...</span>
+    </div>
+    <div class="meta" id="p2Controls">
+      <div class="action-row">
+        <button class="nav-btn" id="fmtBtn" type="button">Formato: M3U8</button>
+        <button class="nav-btn" id="favActiveBtn" type="button">☆ Guardar fav</button>
+        <button class="nav-btn" id="copyUrlBtn" type="button">📋 Copiar URL</button>
+        <button class="nav-btn" id="extPlayerBtn" type="button">▶ Reproductor ext.</button>
+      </div>
+      <span id="lastSeenInfo">Último: ninguno</span>
+    </div>
+  </section>
+
+  <main class="container">
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div id="epModal" class="modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <strong id="seriesTitle">Episodios</strong>
+        <button id="closeModal" class="nav-btn" type="button">✕ Cerrar</button>
+      </div>
+      <div id="epList"></div>
+    </div>
+  </div>
+
+  <script>
+    const HOST = "http://31.43.191.125:8080";
+    const USER = "vip7151790513216";
+    const PASS = "8ae600c643bf";
+    const STORAGE_KEY = "dnplus_tv_p2_v1";
+
+    // Filtro para descartar canales/categorías en inglés
+    const ENGLISH_RE = /\b(en|eng|english|usa|uk|us\/uk|uk\/us|hbo\s*us|sky\s*uk|abc|cbs|nbc|fox\s*us|bbc)\b/i;
+    const isEnglish = (txt = "") => ENGLISH_RE.test(txt);
+
+    const state = {
+      section: "live",
+      query: "",
+      format: "m3u8",
+      favs: [],
+      last: null,
+      data: { live: [], series: [], vod: [] },
+      catMap: { live: {}, series: {}, vod: {} }
+    };
+
+    const grid = document.getElementById("grid");
+    const player = document.getElementById("player");
+    const nowPlaying = document.getElementById("nowPlaying");
+    const countInfo = document.getElementById("countInfo");
+    const searchInput = document.getElementById("search");
+    const epModal = document.getElementById("epModal");
+    const epList = document.getElementById("epList");
+    const seriesTitle = document.getElementById("seriesTitle");
+    const fmtBtn = document.getElementById("fmtBtn");
+    const favActiveBtn = document.getElementById("favActiveBtn");
+    const copyBtn = document.getElementById("copyUrlBtn");
+    const extBtn = document.getElementById("extPlayerBtn");
+    const lastSeenInfo = document.getElementById("lastSeenInfo");
+    const reloadBtn = document.getElementById("reloadBtn");
+
+    let hls = null;
+
+    const fallbackLogo = (label) =>
+      `data:image/svg+xml;utf8,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect width="100%" height="100%" fill="#111827"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#00d084" font-family="sans-serif" font-size="22" font-weight="bold">${(label || "DN").slice(0, 12)}</text></svg>`
+      )}`;
+
+    function loadStorage() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (raw.format === "ts" || raw.format === "m3u8") state.format = raw.format;
+        if (Array.isArray(raw.favs)) state.favs = raw.favs;
+        if (raw.last) state.last = raw.last;
+        if (raw.data) {
+          state.data.live = Array.isArray(raw.data.live) ? raw.data.live : [];
+          state.data.series = Array.isArray(raw.data.series) ? raw.data.series : [];
+          state.data.vod = Array.isArray(raw.data.vod) ? raw.data.vod : [];
+        }
+        if (raw.catMap) state.catMap = { ...state.catMap, ...raw.catMap };
+      } catch {}
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          format: state.format,
+          favs: state.favs,
+          last: state.last,
+          data: state.data,
+          catMap: state.catMap
+        }));
+      } catch {}
+    }
+
+    function buildStreamUrl(sec, id, ext = "mp4") {
+      if (sec === "live") {
+        return state.format === "ts"
+          ? `${HOST}/live/${USER}/${PASS}/${id}.ts`
+          : `${HOST}/live/${USER}/${PASS}/${id}.m3u8`;
+      }
+      if (sec === "vod") return `${HOST}/movie/${USER}/${PASS}/${id}.${ext}`;
+      return `${HOST}/series/${USER}/${PASS}/${id}.${ext}`;
+    }
+
+    function updateMetaUI() {
+      fmtBtn.textContent = `Formato: ${state.format.toUpperCase()}`;
+      lastSeenInfo.textContent = state.last ? `Último: ${state.last.title}` : "Último: ninguno";
+      if (!state.last) {
+        favActiveBtn.textContent = "☆ Guardar fav";
+        return;
+      }
+      const exists = state.favs.some(f => f.key === state.last.key);
+      favActiveBtn.textContent = exists ? "★ En favoritos" : "☆ Guardar fav";
+    }
+
+    async function api(action, extra = "") {
+      const url = `${HOST}/player_api.php?username=${USER}&password=${PASS}&action=${action}${extra}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function playMedia(meta) {
+      const url = meta.url || buildStreamUrl(meta.sec, meta.id, meta.ext);
+      state.last = { ...meta, url };
+      saveStorage();
+      updateMetaUI();
+
+      nowPlaying.textContent = `Reproduciendo: ${meta.title}`;
+      if (hls) { hls.destroy(); hls = null; }
+
+      if (/\.m3u8($|\?)/i.test(url) && window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(url);
+        hls.attachMedia(player);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => player.play().catch(() => {}));
+        hls.on(Hls.Events.ERROR, () => {
+          player.src = url;
+          player.play().catch(() => {});
+        });
+      } else {
+        player.src = url;
+        player.play().catch(() => {});
+      }
+    }
+
+    async function loadSection(sec) {
+      countInfo.textContent = "Cargando...";
+      const mapAction = {
+        live: ["get_live_categories", "get_live_streams"],
+        series: ["get_series_categories", "get_series"],
+        vod: ["get_vod_categories", "get_vod_streams"]
+      };
+      const [catAct, itemAct] = mapAction[sec];
+
+      try {
+        const [cats, items] = await Promise.all([api(catAct), api(itemAct)]);
+        const blockedCats = new Set();
+        const catDict = {};
+
+        (Array.isArray(cats) ? cats : []).forEach(c => {
+          const id = String(c.category_id);
+          const name = c.category_name || "";
+          if (isEnglish(name)) blockedCats.add(id);
+          catDict[id] = name;
+        });
+
+        state.catMap[sec] = catDict;
+        state.data[sec] = (Array.isArray(items) ? items : []).filter(item => {
+          const catId = String(item.category_id || "");
+          const title = item.name || item.title || "";
+          return !blockedCats.has(catId) && !isEnglish(title);
+        });
+        saveStorage();
+      } catch (e) {
+        countInfo.textContent = `Error API (${e.message}) — revisá CORS o HTTP/HTTPS`;
+      }
+      if (state.section === sec) render();
+    }
+
+    async function openSeries(serie) {
+      seriesTitle.textContent = serie.name || "Serie";
+      epList.innerHTML = "<p style='color:#9aa7bd'>Cargando episodios...</p>";
+      epModal.classList.add("open");
+
+      try {
+        const info = await api("get_series_info", `&series_id=${serie.series_id}`);
+        const seasons = info.episodes || {};
+        epList.innerHTML = "";
+
+        Object.keys(seasons).sort((a, b) => Number(a) - Number(b)).forEach(seasonNum => {
+          (seasons[seasonNum] || []).forEach(ep => {
+            const ext = ep.container_extension || "mp4";
+            const epTitle = `T${seasonNum} · E${ep.episode_num || ""} - ${ep.title || "Episodio"}`;
+            const btn = document.createElement("button");
+            btn.className = "ep-btn";
+            btn.type = "button";
+            btn.textContent = epTitle;
+            btn.onclick = () => {
+              epModal.classList.remove("open");
+              playMedia({
+                key: `series:${ep.id}`,
+                sec: "series",
+                id: ep.id,
+                ext,
+                title: `${serie.name} - ${epTitle}`,
+                logo: serie.cover || fallbackLogo(serie.name)
+              });
+            };
+            epList.appendChild(btn);
+          });
+        });
+
+        if (!epList.children.length) {
+          epList.innerHTML = "<p style='color:#9aa7bd'>Sin episodios disponibles.</p>";
+        }
+      } catch {
+        epList.innerHTML = "<p style='color:#9aa7bd'>No se pudieron cargar los episodios.</p>";
+      }
+    }
+
+    function render() {
+      const sec = state.section;
+      const q = state.query.trim().toLowerCase();
+      grid.innerHTML = "";
+
+      if (sec === "favs") {
+        const list = state.favs.filter(f => (f.title || "").toLowerCase().includes(q));
+        list.forEach(item => {
+          const card = document.createElement("div");
+          card.className = `card ${item.sec !== "live" ? "poster" : ""}`;
+          card.tabIndex = 0;
+          const logo = item.logo || fallbackLogo(item.title);
+          card.innerHTML = `
+            <div class="thumb"><img src="${logo}" alt="${item.title}" loading="lazy" onerror="this.src='${fallbackLogo(item.title)}'"></div>
+            <div class="title">${item.title}</div>
+            <div class="sub">FAVORITO · ${item.sec.toUpperCase()}</div>
+          `;
+          const activate = () => playMedia({ ...item, url: buildStreamUrl(item.sec, item.id, item.ext) });
+          card.onclick = activate;
+          card.onkeydown = (e) => { if (e.key === "Enter") activate(); };
+          grid.appendChild(card);
+        });
+        countInfo.textContent = `${list.length} en FAVORITOS`;
+        return;
+      }
+
+      const items = (state.data[sec] || []).filter(it =>
+        (it.name || it.title || "").toLowerCase().includes(q)
+      );
+
+      items.forEach(it => {
+        const title = it.name || it.title || "Sin título";
+        const id = sec === "series" ? it.series_id : it.stream_id;
+        const ext = it.container_extension || "mp4";
+        const catName = state.catMap[sec]?.[String(it.category_id)] || sec.toUpperCase();
+        const logo = it.stream_icon || it.cover || fallbackLogo(title);
+
+        const card = document.createElement("div");
+        card.className = `card ${sec !== "live" ? "poster" : ""}`;
+        card.tabIndex = 0;
+        card.innerHTML = `
+          <div class="thumb">
+            <img src="${logo}" alt="${title}" loading="lazy" onerror="this.src='${fallbackLogo(title)}'">
+          </div>
+          <div class="title">${title}</div>
+          <div class="sub">${catName}</div>
+        `;
+
+        const activate = () => {
+          if (sec === "series") {
+            openSeries(it);
+          } else {
+            playMedia({
+              key: `${sec}:${id}`,
+              sec,
+              id,
+              ext,
+              title,
+              logo
+            });
+          }
+        };
+
+        card.onclick = activate;
+        card.onkeydown = (e) => { if (e.key === "Enter") activate(); };
+        grid.appendChild(card);
+      });
+
+      countInfo.textContent = `${items.length} elementos en ${sec.toUpperCase()}`;
+    }
+
+    // Eventos de barra y controles
+    document.querySelectorAll(".nav-btn[data-sec]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn[data-sec]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.section = btn.dataset.sec;
+        render();
+      };
+    });
+
+    searchInput.oninput = (e) => {
+      state.query = e.target.value;
+      render();
+    };
+
+    fmtBtn.onclick = () => {
+      state.format = state.format === "m3u8" ? "ts" : "m3u8";
+      saveStorage();
+      updateMetaUI();
+      if (state.last && state.last.sec === "live") {
+        playMedia({ ...state.last, url: buildStreamUrl("live", state.last.id, "ts") });
+      }
+    };
+
+    favActiveBtn.onclick = () => {
+      if (!state.last) return;
+      const idx = state.favs.findIndex(f => f.key === state.last.key);
+      if (idx >= 0) state.favs.splice(idx, 1);
+      else state.favs.unshift(state.last);
+      saveStorage();
+      updateMetaUI();
+      if (state.section === "favs") render();
+    };
+
+    copyBtn.onclick = async () => {
+      if (!state.last?.url) return;
+      try {
+        await navigator.clipboard.writeText(state.last.url);
+        copyBtn.textContent = "✅ Copiado";
+        setTimeout(() => (copyBtn.textContent = "📋 Copiar URL"), 1400);
+      } catch {}
+    };
+
+    extBtn.onclick = () => {
+      if (!state.last?.url) return;
+      const clean = state.last.url.replace(/^https?:\/\//i, "");
+      const isAndroid = /android/i.test(navigator.userAgent);
+      window.location.href = isAndroid
+        ? `intent://${clean}#Intent;scheme=http;type=video/*;end`
+        : `vlc://${state.last.url}`;
+    };
+
+    reloadBtn.onclick = async () => {
+      reloadBtn.textContent = "⏳...";
+      await Promise.all([loadSection("live"), loadSection("series"), loadSection("vod")]);
+      render();
+      reloadBtn.textContent = "↻ Recargar";
+    };
+
+    document.getElementById("closeModal").onclick = () => epModal.classList.remove("open");
+    epModal.onclick = (e) => { if (e.target === epModal) epModal.classList.remove("open"); };
+
+    // Control remoto (D-pad) + Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && epModal.classList.contains("open")) {
+        epModal.classList.remove("open");
+        return;
+      }
+      const cards = [...document.querySelectorAll("#grid .card")];
+      if (!cards.length) return;
+      const idx = cards.indexOf(document.activeElement);
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        cards[Math.min(cards.length - 1, Math.max(0, idx + 1))]?.focus();
+      } else if (e.key === "ArrowLeft" && idx > 0) {
+        e.preventDefault();
+        cards[idx - 1]?.focus();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        cards[Math.min(cards.length - 1, (idx < 0 ? 0 : idx + 4))]?.focus();
+      } else if (e.key === "ArrowUp" && idx >= 4) {
+        e.preventDefault();
+        cards[idx - 4]?.focus();
+      }
+    });
+
+    loadStorage();
+    updateMetaUI();
+    render();
+    Promise.all([loadSection("live"), loadSection("series"), loadSection("vod")]);
+  </script>
+</body>
+</html>
