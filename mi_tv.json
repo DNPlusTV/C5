@@ -1,8 +1,8 @@
-[
-  {
-    "name": "AXN HD",
-    "logo": "",
-    "category": "Cine y Series",
-    "url": "https://streaming.onnethn.com/AXN_HD/index.m3u8"
-  }
-]
+{
+  "host": "http://cf.8kiptv.space",
+  "user": "daeb5e583fdc",
+  "pass": "c3c8f3e0cf",
+  "whatsapp": "595992536184",
+  "telegram": "https://t.me/dnplus_tv",
+  "skipEnglish": true
+}
