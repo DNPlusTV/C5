@@ -38,7 +38,6 @@
       color: #6ee7b7; font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 9px;
     }
 
-    /* Monitor fijo arriba */
     .fixed-monitor {
       position: fixed; top: 46px; left: 0; right: 0; z-index: 880;
       background: #030712; border-bottom: 1px solid rgba(30, 58, 138, 0.75);
@@ -58,7 +57,6 @@
     .card {
       background: #0a1329; border: 1px solid rgba(30, 58, 138, 0.75);
       border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
-      box-shadow: none; background-image: none;
     }
     .monitor-card { padding: 6px; gap: 0; }
     .stage-wrap {
@@ -92,23 +90,18 @@
       position: absolute; right: 8px; bottom: 8px; z-index: 12;
       pointer-events: none; user-select: none;
       display: inline-flex; align-items: center; gap: 4px;
-      background: transparent;
       animation: dnPulseSlow 3.6s ease-in-out infinite;
     }
     .yt-badge-box {
       display: inline-flex; align-items: center; gap: 4px;
       background: rgba(255, 0, 0, 0.82); color: #ffffff;
       border-radius: 6px; padding: 2px 6px; font-size: 9.5px; font-weight: 900;
-      letter-spacing: 0.2px; line-height: 1.1; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     }
     .yt-play-tri {
       width: 0; height: 0; border-top: 4px solid transparent;
       border-bottom: 4px solid transparent; border-left: 7px solid #ffffff;
     }
-    @keyframes dnPulseSlow {
-      0%, 100% { opacity: 0.92; }
-      50% { opacity: 0.25; }
-    }
+    @keyframes dnPulseSlow { 0%, 100% { opacity: 0.92; } 50% { opacity: 0.25; } }
     .preview-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: #0a1329; border: 1px solid rgba(30, 58, 138, 0.75); border-radius: 12px; padding: 6px 9px;
@@ -150,21 +143,14 @@
     .btn-del-all { background: rgba(153, 27, 27, 0.35); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
 
     .saved-list { display: flex; flex-direction: column; gap: 8px; }
-    .cat-group {
-      background: #050d1e; border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 12px; overflow: hidden;
-    }
+    .cat-group { background: #050d1e; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; overflow: hidden; }
     .cat-group-header {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #0f172a; color: #e2e8f0; border: 0;
-      padding: 9px 11px; font-size: 11px; font-weight: 900; text-transform: uppercase;
-      cursor: pointer; text-align: left;
+      background: #0f172a; color: #e2e8f0; border: 0; padding: 9px 11px;
+      font-size: 11px; font-weight: 900; text-transform: uppercase; cursor: pointer; text-align: left;
     }
     .cat-group-left { display: flex; align-items: center; gap: 6px; }
-    .cat-group-count {
-      background: rgba(56, 189, 248, 0.18); color: #7dd3fc;
-      border-radius: 999px; padding: 1px 8px; font-size: 10px; font-weight: 800;
-    }
+    .cat-group-count { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-radius: 999px; padding: 1px 8px; font-size: 10px; font-weight: 800; }
     .cat-group-body { display: flex; flex-direction: column; gap: 5px; padding: 6px; }
     .cat-group.collapsed .cat-group-body { display: none; }
 
@@ -174,10 +160,7 @@
     }
     .saved-item.active { border-color: #38bdf8; background: rgba(2, 132, 199, 0.22); }
     .saved-pick { background: transparent; border: 0; color: #ffffff; display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; text-align: left; cursor: pointer; padding: 0; }
-    .ch-logo {
-      width: 24px; height: 24px; border-radius: 6px; object-fit: contain;
-      background: rgba(255, 255, 255, 0.06); flex: 0 0 auto;
-    }
+    .ch-logo { width: 24px; height: 24px; border-radius: 6px; object-fit: contain; background: rgba(255, 255, 255, 0.06); flex: 0 0 auto; }
     .tag-cat { background: #0284c7; color: #ffffff; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; flex: 0 0 auto; }
     .saved-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
@@ -215,10 +198,7 @@
             <video id="previewVideo" playsinline webkit-playsinline controls autoplay></video>
             <button type="button" class="btn-tv-fs" onclick="togglePanelFullscreen()">TV</button>
             <div class="yt-watermark" aria-hidden="true">
-              <span class="yt-badge-box">
-                <span class="yt-play-tri"></span>
-                <span>DNPlus TV</span>
-              </span>
+              <span class="yt-badge-box"><span class="yt-play-tri"></span><span>DNPlus TV</span></span>
             </div>
           </div>
         </div>
@@ -303,7 +283,7 @@
         </div>
         <div class="inline-actions">
           <button type="button" class="btn-blue" onclick="applySingleUrlUpdate()">Reemplazar Servidor / Host</button>
-          <button type="button" class="btn-sec" onclick="importM3uFromUrl()">Cargar Lista desde URL</button>
+          <button type="button" class="btn-sec" onclick="importM3uFromUrl()">Sumar Lista desde URL</button>
         </div>
       </div>
     </section>
@@ -335,19 +315,21 @@
           </div>
           <div class="field">
             <label for="inputChannelCategorySelect">Grupo / Categoría</label>
-            <select id="inputChannelCategorySelect" class="ctrl" onchange="onCategorySelectChange(this.value)">
-              <option value="general">GENERAL</option>
-              <option value="deporte">DEPORTE</option>
-              <option value="tv">TV EN VIVO</option>
-              <option value="peliculas">PELÍCULAS</option>
-              <option value="series">SERIES</option>
-              <option value="novela">NOVELA</option>
-              <option value="entretenimiento">ENTRETENIMIENTO</option>
-              <option value="musica">MUSICA</option>
-              <option value="cultura">CULTURA</option>
-              <option value="animados">ANIMADOS</option>
-            </select>
+            <select id="inputChannelCategorySelect" class="ctrl" onchange="onCategorySelectChange(this.value)"></select>
           </div>
+        </div>
+
+        <div class="field">
+          <label for="inputCustomCategory">Escribir categoría nueva (opcional)</label>
+          <input
+            id="inputCustomCategory"
+            class="ctrl"
+            type="text"
+            list="customCategorySuggestions"
+            placeholder="Ej: Polca Paraguaya, Cachaca, 24/7..."
+            oninput="onCustomCategoryInput(this.value)"
+          />
+          <datalist id="customCategorySuggestions"></datalist>
         </div>
 
         <div class="field">
@@ -388,7 +370,7 @@
         </div>
         <div class="field">
           <label for="m3uRawTextarea">Pegar contenido #EXTM3U / M3U</label>
-          <textarea id="m3uRawTextarea" class="ctrl" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://.../logo.png&quot; group-title=&quot;GENERAL&quot;,LATELE&#10;https://ejemplo.com/stream.m3u8"></textarea>
+          <textarea id="m3uRawTextarea" class="ctrl" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-logo=&quot;https://.../logo.png&quot; group-title=&quot;Polca Paraguaya&quot;,Canal 1&#10;https://ejemplo.com/stream.m3u8"></textarea>
         </div>
         <div class="inline-actions">
           <button type="button" class="btn-blue" onclick="importM3uText(false)">Importar Lista</button>
@@ -401,6 +383,7 @@
 
   <script>
     const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v2';
+    const PANEL_CUSTOM_CATS_KEY = 'dnplus_panel_custom_cats_v1';
     const PANEL_FILME_BRIDGE_KEY = 'dnplus_filme_envio_bridge_v1';
     const PANEL_FILME_RECIBIDOS_KEY = 'dnplus_filme_recibidos_v1';
     const PANEL_FILME_DELETE_BRIDGE_KEY = 'dnplus_filme_eliminar_bridge_v1';
@@ -416,17 +399,13 @@
       'dnplus/canal5/DNPLUS-CANAL5-OFICIAL',
       'canal5-dnplus-senal-vivo'
     ];
-    const dnBroadcastChannel = (typeof BroadcastChannel !== 'undefined')
-      ? new BroadcastChannel('dnplus_emisor_canal')
-      : null;
-    const seriesBroadcastChannel = (typeof BroadcastChannel !== 'undefined')
-      ? new BroadcastChannel('dnplus_filme_canal_v1')
-      : null;
+    const dnBroadcastChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('dnplus_emisor_canal') : null;
+    const seriesBroadcastChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('dnplus_filme_canal_v1') : null;
 
-    const PANEL_CAT_ORDER = [
+    const BASE_CAT_ORDER = [
       'general', 'deporte', 'tv', 'peliculas', 'series', 'novela', 'entretenimiento', 'musica', 'cultura', 'animados'
     ];
-    const PANEL_CATS = {
+    const BASE_CATS = {
       general: 'GENERAL',
       deporte: 'DEPORTE',
       tv: 'TV EN VIVO',
@@ -439,6 +418,7 @@
       animados: 'ANIMADOS'
     };
 
+    let customCategories = {}; // slug -> etiqueta escrita por el usuario
     let channels = [];
     let selectedCategory = 'general';
     let activePreviewIndex = 0;
@@ -457,17 +437,90 @@
     const fixedMonitor = document.getElementById('fixedMonitor');
     const mainWrap = document.getElementById('mainWrap');
 
+    function slugifyCat(raw) {
+      return String(raw || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().trim()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+    }
+
+    function getAllCategoriesMap() {
+      return { ...BASE_CATS, ...customCategories };
+    }
+
+    function getAllCategoryKeys() {
+      const customKeys = Object.keys(customCategories);
+      return [...BASE_CAT_ORDER, ...customKeys.filter((k) => !BASE_CAT_ORDER.includes(k))];
+    }
+
+    function saveCustomCategories() {
+      try { localStorage.setItem(PANEL_CUSTOM_CATS_KEY, JSON.stringify(customCategories)); } catch (e) {}
+    }
+
+    function loadCustomCategories() {
+      customCategories = {};
+      try {
+        const raw = JSON.parse(localStorage.getItem(PANEL_CUSTOM_CATS_KEY) || '{}');
+        if (raw && typeof raw === 'object') {
+          Object.entries(raw).forEach(([k, label]) => {
+            const slug = slugifyCat(k || label);
+            const cleanLabel = String(label || k || '').trim();
+            if (slug && cleanLabel && !BASE_CATS[slug]) customCategories[slug] = cleanLabel;
+          });
+        }
+      } catch (e) {}
+    }
+
+    function registerCustomCategory(rawLabel) {
+      const cleanLabel = String(rawLabel || '').trim();
+      const slug = slugifyCat(cleanLabel);
+      if (!slug || !cleanLabel) return 'general';
+      if (BASE_CATS[slug]) return slug;
+      customCategories[slug] = cleanLabel;
+      saveCustomCategories();
+      populateCategorySelectors();
+      return slug;
+    }
+
+    function populateCategorySelectors() {
+      const allCats = getAllCategoriesMap();
+      const keys = getAllCategoryKeys();
+      const formSel = document.getElementById('inputChannelCategorySelect');
+      const editSel = document.getElementById('editChannelCategory');
+      const dl = document.getElementById('customCategorySuggestions');
+
+      [formSel, editSel].forEach((sel) => {
+        if (!sel) return;
+        const prev = sel.value || selectedCategory;
+        sel.innerHTML = '';
+        keys.forEach((key) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = allCats[key] || key.toUpperCase();
+          sel.appendChild(opt);
+        });
+        if (allCats[prev]) sel.value = prev;
+      });
+
+      if (dl) {
+        dl.innerHTML = '';
+        Object.values(customCategories).forEach((label) => {
+          const opt = document.createElement('option');
+          opt.value = label;
+          dl.appendChild(opt);
+        });
+      }
+    }
+
     function syncFixedMonitorOffset() {
       if (!fixedMonitor || !mainWrap) return;
-      const topH = 46;
-      const monH = fixedMonitor.offsetHeight || 180;
-      mainWrap.style.paddingTop = `${topH + monH + 10}px`;
+      mainWrap.style.paddingTop = `${46 + (fixedMonitor.offsetHeight || 180) + 10}px`;
     }
     function normalizeUrl(raw) {
       const s = String(raw || '').trim();
       if (!s) return '';
-      if (s.startsWith('//')) return 'https:' + s;
-      return s;
+      return s.startsWith('//') ? 'https:' + s : s;
     }
     function setPlayState(ok, label) {
       const box = document.getElementById('playStatusIndicator');
@@ -484,34 +537,30 @@
       if (msg) { stageFallback.textContent = msg; stageFallback.classList.remove('hidden'); }
       else stageFallback.classList.add('hidden');
     }
-    function populateEditCategoryOptions() {
-      const sel = document.getElementById('editChannelCategory');
-      if (!sel) return;
-      sel.innerHTML = '';
-      PANEL_CAT_ORDER.forEach((key) => {
-        const opt = document.createElement('option');
-        opt.value = key;
-        opt.textContent = PANEL_CATS[key];
-        sel.appendChild(opt);
-      });
-    }
+
     function mapGroupToCategory(rawGroup) {
-      const txt = String(rawGroup || '').toLowerCase().trim();
+      const txt = String(rawGroup || '').trim();
       if (!txt) return 'general';
-      if (txt.includes('deport') || txt.includes('sport') || txt.includes('futbol') || txt.includes('fútbol')) return 'deporte';
-      if (txt.includes('tv') || txt.includes('vivo') || txt.includes('live') || txt.includes('24/7')) return 'tv';
-      if (txt.includes('novel')) return 'novela';
-      if (txt.includes('entreten') || txt.includes('variedad') || txt.includes('show')) return 'entretenimiento';
-      if (txt.includes('peli') || txt.includes('cine') || txt.includes('movie')) return 'peliculas';
-      if (txt.includes('serie') || txt.includes('drama')) return 'series';
-      if (txt.includes('music') || txt.includes('músic')) return 'musica';
-      if (txt.includes('cultur')) return 'cultura';
-      if (txt.includes('anim') || txt.includes('infantil') || txt.includes('kids')) return 'animados';
-      return 'general';
+      const low = txt.toLowerCase();
+      if (low.includes('deport') || low.includes('sport') || low.includes('futbol') || low.includes('fútbol')) return 'deporte';
+      if (low.includes('tv') || low.includes('vivo') || low.includes('live') || low.includes('24/7')) return 'tv';
+      if (low.includes('novel')) return 'novela';
+      if (low.includes('entreten') || low.includes('variedad') || low.includes('show')) return 'entretenimiento';
+      if (low.includes('peli') || low.includes('cine') || low.includes('movie')) return 'peliculas';
+      if (low.includes('serie') || low.includes('drama')) return 'series';
+      if (low.includes('music') || low.includes('músic')) return 'musica';
+      if (low.includes('cultur')) return 'cultura';
+      if (low.includes('anim') || low.includes('infantil') || low.includes('kids')) return 'animados';
+      const allCats = getAllCategoriesMap();
+      const slug = slugifyCat(txt);
+      if (allCats[slug]) return slug;
+      return registerCustomCategory(txt);
     }
+
     function saveChannels() {
       try { localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(channels)); } catch (e) {}
     }
+
     function loadChannels() {
       const keys = [PANEL_STORAGE_KEY, 'dnplus_viewer_saved_channels_v2', 'dnplus_panel_channels_v1'];
       for (let i = 0; i < keys.length; i++) {
@@ -521,17 +570,23 @@
           const parsed = JSON.parse(raw);
           const list = Array.isArray(parsed) ? parsed : parsed?.channels;
           if (Array.isArray(list) && list.length > 0) {
+            const allCats = getAllCategoriesMap();
             channels = list.filter((c) => c && c.url).map((c) => {
-              const rawCat = String(c.category || '').toLowerCase();
-              const mappedCat = PANEL_CATS[rawCat] ? rawCat : mapGroupToCategory(rawCat);
+              const rawCat = String(c.categoryLabel || c.category || '').trim();
+              const slug = slugifyCat(rawCat);
+              let mappedCat = 'general';
+              if (allCats[slug]) mappedCat = slug;
+              else if (rawCat) mappedCat = registerCustomCategory(rawCat);
               return {
                 title: String(c.title || 'Canal'),
                 url: normalizeUrl(c.url),
                 category: mappedCat,
+                categoryLabel: allCats[mappedCat] || rawCat || 'GENERAL',
                 format: String(c.format || 'auto'),
                 img: normalizeUrl(c.img || c.poster || c.logo || '')
               };
             });
+            populateCategorySelectors();
             saveChannels();
             return;
           }
@@ -539,19 +594,44 @@
       }
       channels = [];
     }
+
     function syncCategoryUI(catKey) {
-      const key = PANEL_CATS[catKey] ? catKey : 'general';
+      const allCats = getAllCategoriesMap();
+      const key = allCats[catKey] ? catKey : 'general';
       selectedCategory = key;
       const badge = document.getElementById('currentSelectedCatBadge');
       const sel = document.getElementById('inputChannelCategorySelect');
-      if (badge) badge.textContent = PANEL_CATS[key];
+      if (badge) badge.textContent = allCats[key] || key.toUpperCase();
       if (sel && sel.value !== key) sel.value = key;
       document.querySelectorAll('.cat-chip').forEach((btn) => {
         btn.classList.toggle('active', btn.id === `catBtn-${key}`);
       });
     }
-    function setFormCategory(catKey) { syncCategoryUI(catKey); }
-    function onCategorySelectChange(catKey) { syncCategoryUI(catKey); }
+
+    function setFormCategory(catKey) {
+      const inp = document.getElementById('inputCustomCategory');
+      if (inp && BASE_CATS[catKey]) inp.value = '';
+      syncCategoryUI(catKey);
+    }
+
+    function onCategorySelectChange(catKey) {
+      const inp = document.getElementById('inputCustomCategory');
+      if (inp && BASE_CATS[catKey]) inp.value = '';
+      syncCategoryUI(catKey);
+    }
+
+    function onCustomCategoryInput(rawVal) {
+      const clean = String(rawVal || '').trim();
+      if (!clean) {
+        syncCategoryUI(document.getElementById('inputChannelCategorySelect')?.value || 'general');
+        return;
+      }
+      const slug = slugifyCat(clean);
+      const badge = document.getElementById('currentSelectedCatBadge');
+      if (badge) badge.textContent = BASE_CATS[slug] || clean;
+      document.querySelectorAll('.cat-chip').forEach((btn) => btn.classList.remove('active'));
+    }
+
     function togglePanelFullscreen() {
       if (!monitorContainer) return;
       isPanelFs = !isPanelFs;
@@ -650,10 +730,11 @@
       const ch = channels[idx];
       if (!ch) return;
       editingChannelIndex = idx;
+      populateCategorySelectors();
       document.getElementById('editChannelIdxLabel').textContent = String(idx + 1);
       document.getElementById('editChannelTitle').value = ch.title || '';
       document.getElementById('editChannelUrl').value = ch.url || '';
-      document.getElementById('editChannelCategory').value = PANEL_CATS[ch.category] ? ch.category : 'general';
+      document.getElementById('editChannelCategory').value = getAllCategoriesMap()[ch.category] ? ch.category : 'general';
       document.getElementById('editChannelFormat').value = ch.format || 'auto';
       document.getElementById('editChannelImg').value = ch.img || '';
       document.getElementById('channelEditorBox').classList.add('open');
@@ -666,19 +747,21 @@
     }
     function saveEditedChannel(sendAfter = false) {
       if (editingChannelIndex < 0 || !channels[editingChannelIndex]) return;
+      const allCats = getAllCategoriesMap();
       const titleVal = String(document.getElementById('editChannelTitle')?.value || '').trim();
       const urlVal = normalizeUrl(document.getElementById('editChannelUrl')?.value || '');
       const catVal = String(document.getElementById('editChannelCategory')?.value || 'general');
       const fmtVal = String(document.getElementById('editChannelFormat')?.value || 'auto');
       const imgVal = normalizeUrl(document.getElementById('editChannelImg')?.value || '');
       if (!titleVal || !urlVal) { setNotice('Completá nombre y nueva URL'); return; }
-      const nextCat = PANEL_CATS[catVal] ? catVal : 'general';
-      channels[editingChannelIndex] = { ...channels[editingChannelIndex], title: titleVal, url: urlVal, category: nextCat, format: fmtVal, img: imgVal };
+      const nextCat = allCats[catVal] ? catVal : 'general';
+      const nextLabel = allCats[nextCat] || nextCat.toUpperCase();
+      channels[editingChannelIndex] = { ...channels[editingChannelIndex], title: titleVal, url: urlVal, category: nextCat, categoryLabel: nextLabel, format: fmtVal, img: imgVal };
       activeOpenCategory = nextCat;
       saveChannels(); renderSavedChannelsList();
       if (activePreviewIndex === editingChannelIndex) playPreviewAt(editingChannelIndex);
       if (sendAfter) { activePreviewIndex = editingChannelIndex; emitMqttState(true); }
-      else setNotice(`Canal actualizado en ${PANEL_CATS[nextCat]}`);
+      else setNotice(`Canal actualizado en ${nextLabel}`);
       closeChannelEditor();
     }
     function toggleGroupCollapse(catKey) {
@@ -690,25 +773,23 @@
       renderSavedChannelsList();
     }
     function createChannelRow(ch, idx, showCatBadge) {
-      const catKey = PANEL_CATS[ch.category] ? ch.category : 'general';
+      const allCats = getAllCategoriesMap();
+      const catKey = allCats[ch.category] ? ch.category : 'general';
+      const catLabel = ch.categoryLabel || allCats[catKey] || 'GENERAL';
       const row = document.createElement('div');
       row.className = 'saved-item' + (idx === activePreviewIndex ? ' active' : '');
 
       const pickBtn = document.createElement('button');
       pickBtn.type = 'button'; pickBtn.className = 'saved-pick'; pickBtn.onclick = () => playPreviewAt(idx);
-
       if (ch.img) {
         const logo = document.createElement('img');
-        logo.className = 'ch-logo';
-        logo.src = ch.img;
-        logo.alt = '';
-        logo.loading = 'lazy';
+        logo.className = 'ch-logo'; logo.src = ch.img; logo.alt = ''; logo.loading = 'lazy';
         logo.onerror = () => { logo.style.display = 'none'; };
         pickBtn.appendChild(logo);
       }
       if (showCatBadge) {
         const badge = document.createElement('span');
-        badge.className = 'tag-cat'; badge.textContent = PANEL_CATS[catKey];
+        badge.className = 'tag-cat'; badge.textContent = catLabel;
         pickBtn.appendChild(badge);
       }
       const nameSpan = document.createElement('span');
@@ -736,12 +817,15 @@
         return;
       }
 
+      const allCats = getAllCategoriesMap();
+      const keys = getAllCategoryKeys();
+
       if (query) {
         const matches = channels
           .map((ch, idx) => ({ ch, idx }))
           .filter(({ ch }) => {
-            const catKey = PANEL_CATS[ch.category] ? ch.category : 'general';
-            return `${ch.title} ${PANEL_CATS[catKey]} ${ch.url}`.toLowerCase().includes(query);
+            const label = ch.categoryLabel || allCats[ch.category] || 'GENERAL';
+            return `${ch.title} ${label} ${ch.url}`.toLowerCase().includes(query);
           });
         if (!matches.length) {
           container.innerHTML = '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px;">Sin resultados para esa búsqueda</div>';
@@ -753,17 +837,18 @@
       }
 
       const grouped = new Map();
-      PANEL_CAT_ORDER.forEach((k) => grouped.set(k, []));
+      keys.forEach((k) => grouped.set(k, []));
       channels.forEach((ch, idx) => {
-        const catKey = PANEL_CATS[ch.category] ? ch.category : 'general';
+        const catKey = allCats[ch.category] ? ch.category : 'general';
+        if (!grouped.has(catKey)) grouped.set(catKey, []);
         grouped.get(catKey).push({ ch, idx });
       });
 
       container.innerHTML = '';
-      PANEL_CAT_ORDER.forEach((catKey) => {
-        const items = grouped.get(catKey) || [];
+      Array.from(grouped.entries()).forEach(([catKey, items]) => {
         if (!items.length) return;
         const isOpen = (activeOpenCategory === '__ALL__') || (activeOpenCategory === catKey);
+        const catLabel = items[0]?.ch?.categoryLabel || allCats[catKey] || catKey.toUpperCase();
 
         const groupBox = document.createElement('div');
         groupBox.className = 'cat-group' + (isOpen ? '' : ' collapsed');
@@ -773,13 +858,12 @@
 
         const left = document.createElement('span');
         left.className = 'cat-group-left';
-        left.innerHTML = `<span>${isOpen ? '▾' : '▸'}</span><span>${PANEL_CATS[catKey]}</span>`;
+        left.innerHTML = `<span>${isOpen ? '▾' : '▸'}</span><span>${catLabel}</span>`;
 
         const countBadge = document.createElement('span');
         countBadge.className = 'cat-group-count'; countBadge.textContent = String(items.length);
 
         header.appendChild(left); header.appendChild(countBadge);
-
         const body = document.createElement('div');
         body.className = 'cat-group-body';
         items.forEach(({ ch, idx }) => body.appendChild(createChannelRow(ch, idx, false)));
@@ -796,10 +880,11 @@
     }
     function syncSeriesBridge(item) {
       if (!item) return;
+      const catLabel = item.categoryLabel || getAllCategoriesMap()[item.category] || item.category || 'series';
       const msg = {
         type: 'DNPLUS_FILME_ENVIAR',
         item: {
-          titulo: item.title, img: item.img || '', categoria: item.category || 'series',
+          titulo: item.title, img: item.img || '', categoria: catLabel,
           temporada: 1, episodios: [{ episodio: 1, titulo: item.title, url: item.url, format: item.format || 'auto' }]
         },
         updatedAt: Date.now()
@@ -813,14 +898,15 @@
         localStorage.setItem(PANEL_FILME_RECIBIDOS_KEY, JSON.stringify(filtered));
       } catch (e) {}
       if (seriesBroadcastChannel) { try { seriesBroadcastChannel.postMessage(msg); } catch (e) {} }
-      try { if (window.opener && !window.opener.closed) window.opener.postMessage(msg, '*'); } catch (e) {}
     }
     function emitMqttState(forceAlert = false) {
+      const allCats = getAllCategoriesMap();
       const activeItem = channels[activePreviewIndex] || channels[0] || null;
+      const activeCatLabel = activeItem ? (activeItem.categoryLabel || allCats[activeItem.category] || activeItem.category) : (allCats[selectedCategory] || selectedCategory);
       const payloadObj = {
         url: activeItem ? activeItem.url : '',
         title: activeItem ? activeItem.title : 'Canal',
-        category: activeItem ? activeItem.category : selectedCategory,
+        category: activeCatLabel,
         format: activeItem ? (activeItem.format || 'auto') : 'auto',
         img: activeItem ? (activeItem.img || '') : '',
         channels, timestamp: Date.now()
@@ -828,12 +914,12 @@
       const payload = JSON.stringify(payloadObj);
       try { localStorage.setItem('dnplus_live_signal', payload); localStorage.setItem('dnplus_tv_signal', payload); } catch (e) {}
       if (activeItem) {
-        pushBridgeMessage('DNPLUS_EMISOR_UNO', { titulo: activeItem.title, cat: activeItem.category, img: activeItem.img || '', video: activeItem.url, format: activeItem.format || 'auto' }, activeItem.category);
+        pushBridgeMessage('DNPLUS_EMISOR_UNO', { titulo: activeItem.title, cat: activeCatLabel, img: activeItem.img || '', video: activeItem.url, format: activeItem.format || 'auto' }, activeCatLabel);
         syncSeriesBridge(activeItem);
       }
       pushBridgeMessage('DNPLUS_EMISOR_LISTA', {
-        peliculas: channels.map((c) => ({ titulo: c.title, cat: c.category, img: c.img || '', video: c.url, format: c.format || 'auto' })),
-        carrusel: channels.filter((c) => c.img && c.url).slice(0, 6).map((c) => ({ titulo: c.title, cat: c.category, img: c.img, video: c.url, format: c.format || 'auto' }))
+        peliculas: channels.map((c) => ({ titulo: c.title, cat: c.categoryLabel || allCats[c.category] || c.category, img: c.img || '', video: c.url, format: c.format || 'auto' })),
+        carrusel: channels.filter((c) => c.img && c.url).slice(0, 6).map((c) => ({ titulo: c.title, cat: c.categoryLabel || allCats[c.category] || c.category, img: c.img, video: c.url, format: c.format || 'auto' }))
       }, 'LISTA');
       mqttClients.forEach((c) => { if (c && c.connected) MQTT_TOPICS.forEach((t) => c.publish(t, payload, { retain: true })); });
       if (forceAlert) setNotice('Enviado a espectadores y series.html');
@@ -844,9 +930,16 @@
       const url = normalizeUrl(document.getElementById('inputChannelUrl')?.value || '');
       const format = String(document.getElementById('inputChannelFormat')?.value || 'auto');
       const img = normalizeUrl(document.getElementById('inputChannelPoster')?.value || '');
+      const customCatRaw = String(document.getElementById('inputCustomCategory')?.value || '').trim();
+      const selCat = String(document.getElementById('inputChannelCategorySelect')?.value || selectedCategory || 'general');
       if (!title || !url) { setNotice('Completá nombre y enlace'); return; }
-      channels.unshift({ title, url, category: selectedCategory, format, img });
-      activeOpenCategory = selectedCategory;
+
+      const catKey = customCatRaw ? registerCustomCategory(customCatRaw) : selCat;
+      const catLabel = customCatRaw || getAllCategoriesMap()[catKey] || catKey.toUpperCase();
+      syncCategoryUI(catKey);
+
+      channels.unshift({ title, url, category: catKey, categoryLabel: catLabel, format, img });
+      activeOpenCategory = catKey;
       saveChannels();
       document.getElementById('inputChannelTitle').value = '';
       document.getElementById('inputChannelUrl').value = '';
@@ -864,10 +957,13 @@
           const logoMatch = line.match(/(?:tvg-logo|logo)=["']([^"']+)["']/i);
           const groupMatch = line.match(/group-title=["']([^"']+)["']/i);
           const commaIdx = line.indexOf(',');
+          const rawGroup = groupMatch ? groupMatch[1].trim() : '';
+          const catKey = mapGroupToCategory(rawGroup);
           pendingMeta = {
             title: (commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : 'Canal M3U') || 'Canal M3U',
             img: logoMatch ? normalizeUrl(logoMatch[1]) : '',
-            category: mapGroupToCategory(groupMatch ? groupMatch[1].trim() : '')
+            category: catKey,
+            categoryLabel: rawGroup || getAllCategoriesMap()[catKey] || 'GENERAL'
           };
           continue;
         }
@@ -877,6 +973,7 @@
             title: pendingMeta?.title || `Canal ${parsedItems.length + 1}`,
             url: normalizeUrl(line),
             category: pendingMeta?.category || 'general',
+            categoryLabel: pendingMeta?.categoryLabel || 'GENERAL',
             format: 'auto',
             img: pendingMeta?.img || ''
           });
@@ -947,9 +1044,10 @@
         document.getElementById('m3uRawTextarea').value = text;
         const imported = parseM3uContent(text);
         if (!imported.length) { setNotice('La URL no devolvió canales M3U válidos'); return; }
-        channels = imported; activeOpenCategory = imported[0]?.category || 'general';
+        channels = [...imported, ...channels];
+        activeOpenCategory = imported[0]?.category || 'general';
         saveChannels(); renderSavedChannelsList(); playPreviewAt(0); emitMqttState(true);
-        setNotice(`Lista actualizada desde URL (${imported.length} canales)`);
+        setNotice(`Lista sumada desde URL (${imported.length} canales)`);
       } catch (err) { setNotice('No se pudo cargar la URL (revisá CORS o pegá el M3U)'); }
     }
     function deleteSavedChannel(idx) {
@@ -974,9 +1072,10 @@
     }
     function downloadSavedAsM3u() {
       if (!channels.length) { setNotice('Agregá un canal primero'); return; }
+      const allCats = getAllCategoriesMap();
       const lines = ['#EXTM3U'];
       channels.forEach((ch) => {
-        const group = PANEL_CATS[ch.category] || 'GENERAL';
+        const group = ch.categoryLabel || allCats[ch.category] || 'GENERAL';
         const safeTitle = String(ch.title || 'Canal').replace(/[\r\n,]+/g, ' ').trim();
         const logoAttr = ch.img ? ` tvg-logo="${ch.img}"` : '';
         lines.push(`#EXTINF:-1${logoAttr} tvg-name="${safeTitle}" group-title="${group}",${safeTitle}`);
@@ -1009,7 +1108,11 @@
     }
     window.addEventListener('resize', syncFixedMonitorOffset);
     window.addEventListener('DOMContentLoaded', () => {
-      populateEditCategoryOptions(); loadChannels(); setFormCategory('general'); renderSavedChannelsList();
+      loadCustomCategories();
+      populateCategorySelectors();
+      loadChannels();
+      setFormCategory('general');
+      renderSavedChannelsList();
       syncFixedMonitorOffset();
       if (channels.length > 0) playPreviewAt(0);
       else { setFallback('Prueba rápida de señal'); setPlayState(false, 'Sin señal'); }
