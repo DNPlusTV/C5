@@ -387,6 +387,7 @@
     const PANEL_FILME_BRIDGE_KEY = 'dnplus_filme_envio_bridge_v1';
     const PANEL_FILME_RECIBIDOS_KEY = 'dnplus_filme_recibidos_v1';
     const PANEL_FILME_DELETE_BRIDGE_KEY = 'dnplus_filme_eliminar_bridge_v1';
+    const STORAGE_KEY_CLEARED_AT = 'DNPLUS_TV_CLEARED_AT_V2';
 
     const MQTT_BROKERS = [
       'wss://broker.emqx.io:8084/mqtt',
@@ -418,7 +419,7 @@
       animados: 'ANIMADOS'
     };
 
-    let customCategories = {}; // slug -> etiqueta escrita por el usuario
+    let customCategories = {};
     let channels = [];
     let selectedCategory = 'general';
     let activePreviewIndex = 0;
@@ -557,11 +558,23 @@
       return registerCustomCategory(txt);
     }
 
+    function clearClearedFlag() {
+      try { localStorage.removeItem(STORAGE_KEY_CLEARED_AT); } catch (e) {}
+    }
+
     function saveChannels() {
       try { localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(channels)); } catch (e) {}
     }
 
     function loadChannels() {
+      try {
+        const clearedAt = Number(localStorage.getItem(STORAGE_KEY_CLEARED_AT) || '0') || 0;
+        if (clearedAt > 0) {
+          channels = [];
+          return;
+        }
+      } catch (e) {}
+
       const keys = [PANEL_STORAGE_KEY, 'dnplus_viewer_saved_channels_v2', 'dnplus_panel_channels_v1'];
       for (let i = 0; i < keys.length; i++) {
         try {
@@ -680,6 +693,8 @@
     function playPreviewAt(idx) {
       if (!channels.length) {
         detenerTodo(); setFallback('Agregá un enlace para probar'); setPlayState(false, 'Sin señal');
+        const titleEl = document.getElementById('previewTitle');
+        if (titleEl) titleEl.textContent = 'Sin elemento seleccionado';
         return;
       }
       activePreviewIndex = ((idx % channels.length) + channels.length) % channels.length;
@@ -758,6 +773,7 @@
       const nextLabel = allCats[nextCat] || nextCat.toUpperCase();
       channels[editingChannelIndex] = { ...channels[editingChannelIndex], title: titleVal, url: urlVal, category: nextCat, categoryLabel: nextLabel, format: fmtVal, img: imgVal };
       activeOpenCategory = nextCat;
+      clearClearedFlag();
       saveChannels(); renderSavedChannelsList();
       if (activePreviewIndex === editingChannelIndex) playPreviewAt(editingChannelIndex);
       if (sendAfter) { activePreviewIndex = editingChannelIndex; emitMqttState(true); }
@@ -940,6 +956,7 @@
 
       channels.unshift({ title, url, category: catKey, categoryLabel: catLabel, format, img });
       activeOpenCategory = catKey;
+      clearClearedFlag();
       saveChannels();
       document.getElementById('inputChannelTitle').value = '';
       document.getElementById('inputChannelUrl').value = '';
@@ -989,6 +1006,7 @@
       if (!imported.length) { setNotice('No se encontraron enlaces válidos en la lista M3U'); return; }
       channels = [...imported, ...channels];
       activeOpenCategory = imported[0]?.category || 'general';
+      clearClearedFlag();
       saveChannels(); renderSavedChannelsList(); playPreviewAt(0);
       if (sendAfter) emitMqttState(true);
       else setNotice(`Importados ${imported.length} elementos M3U`);
@@ -1004,6 +1022,7 @@
         if (!imported.length) { setNotice('El archivo .M3U no contiene enlaces válidos'); return; }
         channels = [...imported, ...channels];
         activeOpenCategory = imported[0]?.category || 'general';
+        clearClearedFlag();
         saveChannels(); renderSavedChannelsList(); playPreviewAt(0); emitMqttState(false);
         setNotice(`Cargado archivo "${file.name}" (${imported.length} canales)`);
       };
@@ -1046,6 +1065,7 @@
         if (!imported.length) { setNotice('La URL no devolvió canales M3U válidos'); return; }
         channels = [...imported, ...channels];
         activeOpenCategory = imported[0]?.category || 'general';
+        clearClearedFlag();
         saveChannels(); renderSavedChannelsList(); playPreviewAt(0); emitMqttState(true);
         setNotice(`Lista sumada desde URL (${imported.length} canales)`);
       } catch (err) { setNotice('No se pudo cargar la URL (revisá CORS o pegá el M3U)'); }
@@ -1067,8 +1087,44 @@
       if (removed) setNotice(`Eliminado: ${removed.title}`);
     }
     function clearAllSavedChannels() {
-      channels = []; activePreviewIndex = 0; activeOpenCategory = null; closeChannelEditor(); saveChannels();
-      detenerTodo(); setFallback('Sin elementos guardados'); setPlayState(false, 'Sin señal'); renderSavedChannelsList(); emitMqttState(false);
+      const clearedAt = Date.now();
+      channels = [];
+      activePreviewIndex = 0;
+      activeOpenCategory = null;
+      closeChannelEditor();
+
+      try {
+        localStorage.removeItem(PANEL_STORAGE_KEY);
+        localStorage.removeItem('dnplus_viewer_saved_channels_v2');
+        localStorage.removeItem('dnplus_panel_channels_v1');
+        localStorage.removeItem('dnplus_live_signal');
+        localStorage.removeItem('dnplus_tv_signal');
+        localStorage.removeItem('dnplus_emisor_bridge_msg');
+        localStorage.removeItem(PANEL_FILME_RECIBIDOS_KEY);
+        localStorage.removeItem(PANEL_FILME_BRIDGE_KEY);
+        localStorage.setItem(STORAGE_KEY_CLEARED_AT, String(clearedAt));
+      } catch (e) {}
+
+      detenerTodo();
+      setFallback('Sin elementos guardados');
+      setPlayState(false, 'Sin señal');
+      const titleEl = document.getElementById('previewTitle');
+      if (titleEl) titleEl.textContent = 'Sin elemento seleccionado';
+      renderSavedChannelsList();
+
+      const clearMsg = { type: 'DNPLUS_CLEAR_LIST', clearedAt, ts: clearedAt };
+      pushBridgeMessage('DNPLUS_CLEAR_LIST', { clearedAt }, 'CLEAR');
+      try { localStorage.setItem(PANEL_FILME_DELETE_BRIDGE_KEY, JSON.stringify({ type: 'DNPLUS_FILME_CLEAR_ALL', clearedAt })); } catch (e) {}
+      if (seriesBroadcastChannel) { try { seriesBroadcastChannel.postMessage({ type: 'DNPLUS_FILME_CLEAR_ALL', clearedAt }); } catch (e) {} }
+
+      mqttClients.forEach((c) => {
+        if (c && c.connected) {
+          try { c.publish('dnplus/canal5/clear', JSON.stringify(clearMsg), { retain: false }); } catch (e) {}
+        }
+      });
+
+      emitMqttState(false);
+      setNotice('Lista borrada en panel, series y espectadores');
     }
     function downloadSavedAsM3u() {
       if (!channels.length) { setNotice('Agregá un canal primero'); return; }
