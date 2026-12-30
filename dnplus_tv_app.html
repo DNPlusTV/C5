@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DNPlus TV App</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -20,10 +18,10 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100dvh;
       overflow: hidden;
-      background-color: #0b0d10;
+      background: transparent !important;
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
@@ -31,86 +29,39 @@
     .player-stage {
       position: relative;
       width: 100vw;
-      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
-      background: #090b0e;
-    }
-
-    video#tvVideo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      background: #090b0e;
+      background: transparent !important;
       filter: brightness(var(--tv-brightness, 1));
-      transition: filter 0.08s linear;
     }
 
-    iframe#ytPlayerFrame {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: none;
-      background: #090b0e;
-      filter: brightness(var(--tv-brightness, 1));
-      transition: filter 0.08s linear;
+    .tv-status-pill,
+    .cast-badge,
+    [class*="status-pill"],
+    [class*="cast-status"] {
+      font-size: 0 !important;
+      color: transparent !important;
+      gap: 0 !important;
+      padding: 4px 8px !important;
     }
-
-    iframe#ytPlayerFrame.active {
-      display: block;
+    .tv-status-pill *,
+    .cast-badge *,
+    [class*="status-pill"] *,
+    [class*="cast-status"] * {
+      font-size: 0 !important;
+      color: transparent !important;
     }
-
-    .player-loading-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 13;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background-color: #090b0e;
-      pointer-events: none;
+    .tv-status-pill .dot,
+    .cast-badge .dot,
+    [class*="dot"] {
+      display: inline-block !important;
+      width: 7px !important;
+      height: 7px !important;
+      border-radius: 999px !important;
+      background: #22c55e !important;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.85) !important;
+      margin: 0 2px !important;
     }
-
-    .player-loading-overlay.active {
-      display: flex;
-    }
-
-    .white-spinner {
-      width: 42px;
-      height: 42px;
-      border-radius: 999px;
-      border: 3.5px solid rgba(255, 255, 255, 0.22);
-      border-top-color: #ffffff;
-      animation: spinWhite 0.85s linear infinite;
-    }
-
-    @keyframes spinWhite {
-      to { transform: rotate(360deg); }
-    }
-
-    .yt-top-title-mask {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 58px;
-      z-index: 15;
-      display: none;
-      background: linear-gradient(180deg, #090b0e 0%, rgba(9, 11, 14, 0.92) 72%, rgba(9, 11, 14, 0) 100%);
-      pointer-events: none;
-    }
-
-    .yt-top-title-mask.active { display: block; }
-
-    .yt-touch-shield {
-      position: absolute;
-      inset: 58px 64px 72px 64px;
-      z-index: 14;
-      display: none;
-      background: transparent;
-    }
-
-    .yt-touch-shield.active { display: block; }
 
     .watermark-logo {
       position: absolute;
@@ -122,24 +73,10 @@
       pointer-events: none;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
     }
-
     .watermark-logo.hidden-wm { display: none; }
+    .watermark-logo .wm-main { font-size: 28px; font-weight: 800; letter-spacing: -0.04em; color: rgba(255, 255, 255, 0.9); }
+    .watermark-logo .wm-sub { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.78); margin-top: -2px; }
 
-    .watermark-logo .wm-main {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    .watermark-logo .wm-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.78);
-      margin-top: -2px;
-    }
-
-    /* Logo permanente tipo YouTube abajo a la derecha (no se oculta con el HUD) */
     .yt-permanent-logo {
       position: fixed;
       right: 14px;
@@ -152,7 +89,6 @@
       gap: 6px;
       animation: dnPulseSlow 3.8s ease-in-out infinite;
     }
-
     .yt-permanent-badge {
       display: inline-flex;
       align-items: center;
@@ -167,7 +103,6 @@
       line-height: 1;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
     }
-
     .yt-permanent-tri {
       width: 0;
       height: 0;
@@ -175,369 +110,91 @@
       border-bottom: 5px solid transparent;
       border-left: 9px solid #ffffff;
     }
+    @keyframes dnPulseSlow { 0%, 100% { opacity: 0.92; } 50% { opacity: 0.24; } }
 
-    @keyframes dnPulseSlow {
-      0%, 100% { opacity: 0.92; }
-      50% { opacity: 0.24; }
-    }
-
-    .hud-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
-    }
-
-    .hud-layer.hud-hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
+    .hud-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; transition: opacity 0.22s ease; }
+    .hud-layer.hud-hidden { opacity: 0; pointer-events: none; }
     .hud-layer.hud-hidden .top-bar,
     .hud-layer.hud-hidden .side-slider-wrap,
-    .hud-layer.hud-hidden .bottom-bar {
-      pointer-events: none;
-    }
+    .hud-layer.hud-hidden .bottom-bar { pointer-events: none; }
 
     .top-bar {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 100%);
+      position: absolute; top: 0; left: 0; right: 0; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0) 100%);
       pointer-events: auto;
     }
-
     .live-status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(9, 11, 14, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 11px;
-      font-weight: 700;
-      color: #fca5a5;
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(9, 11, 14, 0.65); border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11px; font-weight: 700; color: #fca5a5; flex-shrink: 0;
     }
-
-    .live-status-chip.playing {
-      color: #bef264;
-    }
-
-    .two-dots-signal {
-      display: inline-flex;
-      align-items: center;
-      gap: 2.5px;
-    }
-
-    .two-dots-signal i {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: #ef4444;
-    }
-
-    .live-status-chip.playing .two-dots-signal i {
-      background: #84cc16;
-    }
+    .live-status-chip.playing { color: #bef264; }
+    .two-dots-signal { display: inline-flex; align-items: center; gap: 2.5px; }
+    .two-dots-signal i { display: inline-block; width: 6px; height: 6px; border-radius: 999px; background: #ef4444; }
+    .live-status-chip.playing .two-dots-signal i { background: #84cc16; }
 
     .icon-btn {
-      width: 38px; height: 38px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.12s ease;
+      width: 38px; height: 38px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      color: #ffffff; background: transparent; border: none; cursor: pointer;
     }
-
     .icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
-    .icon-btn:active { transform: scale(0.92); }
 
-    .side-slider-wrap {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 22;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      pointer-events: auto;
-    }
-
+    .side-slider-wrap { position: absolute; top: 50%; transform: translateY(-50%); z-index: 22; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; }
     .side-slider-wrap.left-side { left: 22px; }
     .side-slider-wrap.right-side { right: 22px; }
-
-    .slider-icon {
-      color: rgba(255, 255, 255, 0.92);
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
-    }
-
-    .vertical-track {
-      position: relative;
-      width: 28px;
-      height: 156px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: none;
-    }
-
-    .vertical-track::before {
-      content: "";
-      position: absolute;
-      width: 4px; height: 100%;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.28);
-    }
-
-    .vertical-fill {
-      position: absolute;
-      bottom: 0;
-      width: 4px; height: 65%;
-      border-radius: 999px;
-      background: #ffffff;
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
-      pointer-events: none;
-    }
-
-    .vertical-thumb {
-      position: absolute;
-      bottom: calc(65% - 6px);
-      width: 12px; height: 12px;
-      border-radius: 999px;
-      background: #ffffff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
-      pointer-events: none;
-    }
+    .slider-icon { color: rgba(255, 255, 255, 0.92); filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7)); }
+    .vertical-track { position: relative; width: 28px; height: 156px; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none; }
+    .vertical-track::before { content: ""; position: absolute; width: 4px; height: 100%; border-radius: 999px; background: rgba(255, 255, 255, 0.28); }
+    .vertical-fill { position: absolute; bottom: 0; width: 4px; height: 65%; border-radius: 999px; background: #ffffff; pointer-events: none; }
+    .vertical-thumb { position: absolute; bottom: calc(65% - 6px); width: 12px; height: 12px; border-radius: 999px; background: #ffffff; pointer-events: none; }
 
     .bottom-bar {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      padding: 12px 18px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      gap: 8px;
-      background: linear-gradient(0deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0) 100%);
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 18px 18px;
+      display: flex; align-items: center; justify-content: space-around; gap: 8px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0) 100%);
       pointer-events: auto;
     }
-
-    .action-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      color: rgba(255, 255, 255, 0.94);
-      font-size: 14px;
-      font-weight: 500;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.12s ease;
-    }
-
+    .action-item { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; color: rgba(255, 255, 255, 0.94); font-size: 14px; font-weight: 500; background: transparent; border: none; cursor: pointer; }
     .action-item:hover { background: rgba(255, 255, 255, 0.12); }
-    .action-item:active { transform: scale(0.96); }
 
     .lock-floating-btn {
-      position: fixed;
-      bottom: 54px;
-      right: 16px;
-      z-index: 45;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: rgba(226, 232, 240, 0.28);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      position: fixed; bottom: 54px; right: 16px; z-index: 45; display: none; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 999px; background: rgba(226, 232, 240, 0.28);
+      backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-
     .lock-floating-btn.visible { display: inline-flex; }
 
-    .category-drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 35;
-      display: none;
-      background: rgba(0, 0, 0, 0.08);
-    }
-
+    .category-drawer-backdrop { position: fixed; inset: 0; z-index: 35; display: none; background: rgba(0, 0, 0, 0.18); }
     .category-drawer-backdrop.open { display: flex; }
-
-    .category-drawer {
-      width: min(74vw, 370px);
-      height: 100%;
-      display: flex;
-      background: rgba(12, 15, 22, 0.34);
-      backdrop-filter: blur(10px) saturate(115%);
-      -webkit-backdrop-filter: blur(10px) saturate(115%);
-      border-right: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 8px 0 28px rgba(0, 0, 0, 0.32);
-      overflow: hidden;
-    }
-
-    .category-col {
-      width: 38%;
-      min-width: 104px;
-      max-width: 142px;
-      height: 100%;
-      overflow-y: auto;
-      background: rgba(8, 10, 15, 0.56);
-      border-right: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 6px 0;
-    }
-
-    .category-tab {
-      width: 100%;
-      padding: 12px 11px;
-      text-align: left;
-      font-size: 13px;
-      font-weight: 500;
-      color: #f1f5f9;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      transition: background-color 0.14s ease, color 0.14s ease;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .category-tab:hover { background: rgba(255, 255, 255, 0.1); }
+    .category-drawer { width: min(74vw, 370px); height: 100%; display: flex; background: rgba(12, 15, 22, 0.72); backdrop-filter: blur(10px); border-right: 1px solid rgba(255, 255, 255, 0.16); overflow: hidden; }
+    .category-col { width: 38%; min-width: 104px; max-width: 142px; height: 100%; overflow-y: auto; background: rgba(8, 10, 15, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.14); padding: 6px 0; }
+    .category-tab { width: 100%; padding: 12px 11px; text-align: left; font-size: 13px; font-weight: 500; color: #f1f5f9; background: transparent; border: none; cursor: pointer; }
     .category-tab.active { background: rgba(47, 124, 246, 0.85); color: #ffffff; font-weight: 700; }
-
-    .channels-col {
-      flex: 1;
-      height: 100%;
-      overflow-y: auto;
-      background: rgba(38, 42, 50, 0.28);
-      padding: 6px 0;
-    }
-
-    .channel-row {
-      width: 100%;
-      padding: 9px 11px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: left;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      cursor: pointer;
-      transition: background-color 0.14s ease;
-    }
-
-    .channel-row:hover { background: rgba(255, 255, 255, 0.12); }
+    .channels-col { flex: 1; height: 100%; overflow-y: auto; background: rgba(20, 24, 32, 0.55); padding: 6px 0; }
+    .channel-row { width: 100%; padding: 9px 11px; display: flex; align-items: center; gap: 10px; text-align: left; background: transparent; border: none; border-bottom: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; }
     .channel-row.active { background: rgba(255, 255, 255, 0.18); }
-
-    .channel-logo-box {
-      width: 38px; height: 26px;
-      border-radius: 5px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
+    .channel-logo-box { width: 38px; height: 26px; border-radius: 5px; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .channel-logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .channel-num { font-size: 12px; font-weight: 600; color: #cbd5e1; min-width: 26px; font-variant-numeric: tabular-nums; }
+    .channel-name { font-size: 13px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .channel-row.active .channel-num, .channel-row.active .channel-name { color: #7dd3fc; font-weight: 700; }
 
-    .channel-num {
-      font-size: 12px; font-weight: 600; color: #cbd5e1;
-      min-width: 26px; font-variant-numeric: tabular-nums;
-    }
-
-    .channel-name {
-      font-size: 13px; font-weight: 600; color: #ffffff;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
-    }
-
-    .channel-row.active .channel-num,
-    .channel-row.active .channel-name { color: #7dd3fc; font-weight: 700; }
-
-    .glass-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(15, 23, 42, 0.32);
-    }
-
+    .glass-modal-backdrop { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.32); }
     .glass-modal-backdrop.open { display: flex; }
-
-    .glass-modal-card {
-      width: 100%;
-      max-width: 480px;
-      max-height: 86vh;
-      overflow-y: auto;
-      border-radius: 16px;
-      background: rgba(220, 225, 232, 0.68);
-      backdrop-filter: blur(16px) saturate(130%);
-      -webkit-backdrop-filter: blur(16px) saturate(130%);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      color: #0f172a;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42);
-    }
+    .glass-modal-card { width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; border-radius: 16px; background: rgba(220, 225, 232, 0.86); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.45); color: #0f172a; }
   </style>
 </head>
 <body>
   <div class="yt-permanent-logo" aria-hidden="true">
-    <span class="yt-permanent-badge">
-      <span class="yt-permanent-tri"></span>
-      <span>DNPlus TV</span>
-    </span>
+    <span class="yt-permanent-badge"><span class="yt-permanent-tri"></span><span>DNPlus TV</span></span>
   </div>
 
   <button type="button" id="btnDesbloquearFijar" class="lock-floating-btn" title="Desbloquear controles">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-    </svg>
     <span>Fijado · Tocar para abrir</span>
   </button>
 
   <div id="playerStage" class="player-stage">
-    <video id="tvVideo" playsinline webkit-playsinline autoplay></video>
-    <iframe
-      id="ytPlayerFrame"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      allowfullscreen
-      referrerpolicy="strict-origin-when-cross-origin"
-    ></iframe>
-    <div id="playerLoadingOverlay" class="player-loading-overlay active">
-      <div class="white-spinner" aria-label="Cargando"></div>
-    </div>
-    <div id="ytTopTitleMask" class="yt-top-title-mask"></div>
-    <div id="ytTouchShield" class="yt-touch-shield"></div>
-
     <div id="channelWatermark" class="watermark-logo hidden-wm">
       <div id="wmMain" class="wm-main"></div>
       <div id="wmSub" class="wm-sub"></div>
@@ -546,34 +203,17 @@
     <div id="hudLayer" class="hud-layer">
       <div class="top-bar">
         <div class="flex items-center gap-2 min-w-0">
-          <button type="button" id="btnAtras" class="icon-btn" title="Abrir Categorías / Atrás">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
+          <button type="button" id="btnAtras" class="icon-btn" title="Abrir Categorías / Atrás">‹</button>
           <span id="currentChannelTitle" class="truncate text-[16px] font-medium tracking-wide text-white drop-shadow"></span>
           <span id="liveStatusChip" class="live-status-chip">
             <span class="two-dots-signal"><i></i><i></i></span>
-            <span id="liveStatusText">Sin señal</span>
+            <span id="liveStatusText">Selector listo</span>
           </span>
         </div>
 
         <div class="flex items-center gap-1">
-          <button type="button" id="btnBuscar" class="icon-btn" title="Buscar canal">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </button>
-
-          <button type="button" id="btnAyudaLista" class="icon-btn" title="Vincular o editar lista M3U / JSON">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-          </button>
-
+          <button type="button" id="btnBuscar" class="icon-btn" title="Buscar canal">🔍</button>
+          <button type="button" id="btnAyudaLista" class="icon-btn" title="Vincular o fusionar lista M3U / JSON">?</button>
           <button type="button" id="btnFavorito" class="icon-btn" title="Marcar favorito">
             <svg id="iconCorazon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -583,17 +223,7 @@
       </div>
 
       <div class="side-slider-wrap left-side">
-        <svg class="slider-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="4"></circle>
-          <line x1="12" y1="2" x2="12" y2="5"></line>
-          <line x1="12" y1="19" x2="12" y2="22"></line>
-          <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
-          <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
-          <line x1="2" y1="12" x2="5" y2="12"></line>
-          <line x1="19" y1="12" x2="22" y2="12"></line>
-          <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
-          <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
-        </svg>
+        <span class="slider-icon text-xs font-bold">☀</span>
         <div id="brightnessTrack" class="vertical-track" aria-label="Brillo">
           <div id="brightnessFill" class="vertical-fill"></div>
           <div id="brightnessThumb" class="vertical-thumb"></div>
@@ -601,11 +231,7 @@
       </div>
 
       <div class="side-slider-wrap right-side">
-        <svg class="slider-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
+        <span class="slider-icon text-xs font-bold">🔊</span>
         <div id="volumeTrack" class="vertical-track" aria-label="Volumen">
           <div id="volumeFill" class="vertical-fill"></div>
           <div id="volumeThumb" class="vertical-thumb"></div>
@@ -613,40 +239,13 @@
       </div>
 
       <div class="bottom-bar">
-        <button type="button" id="btnAbrirCategoria" class="action-item">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="8" y1="6" x2="21" y2="6"></line>
-            <line x1="8" y1="12" x2="21" y2="12"></line>
-            <line x1="8" y1="18" x2="21" y2="18"></line>
-            <line x1="3" y1="6" x2="3.01" y2="6"></line>
-            <line x1="3" y1="12" x2="3.01" y2="12"></line>
-            <line x1="3" y1="18" x2="3.01" y2="18"></line>
-          </svg>
-          <span>Categorías</span>
-        </button>
-
-        <button type="button" id="btnSiguientes" class="action-item">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="5 4 15 12 5 20 5 4"></polygon>
-            <line x1="19" y1="5" x2="19" y2="19"></line>
-          </svg>
-          <span>Siguientes</span>
-        </button>
-
+        <button type="button" id="btnAbrirCategoria" class="action-item"><span>Categorías</span></button>
+        <button type="button" id="btnSiguientes" class="action-item"><span>Siguientes</span></button>
         <button type="button" id="btnCalidad" class="action-item">
-          <span id="badgeCalidad" class="rounded border border-white/85 px-1.5 py-0.5 text-[10px] font-extrabold leading-none">
-            480P
-          </span>
+          <span id="badgeCalidad" class="rounded border border-white/85 px-1.5 py-0.5 text-[10px] font-extrabold leading-none">480P</span>
           <span>Calidad</span>
         </button>
-
-        <button type="button" id="btnFijar" class="action-item">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
-          </svg>
-          <span>Fijar</span>
-        </button>
+        <button type="button" id="btnFijar" class="action-item"><span>Fijar</span></button>
       </div>
     </div>
   </div>
@@ -662,16 +261,9 @@
     <div class="glass-modal-card space-y-3 p-4">
       <div class="flex items-center justify-between border-b border-slate-900/15 pb-2.5">
         <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">Buscar Canal</h2>
-        <button type="button" id="btnCerrarBuscar" class="rounded-lg bg-slate-900/10 px-2.5 py-1 text-xs font-bold text-slate-900">
-          ✕
-        </button>
+        <button type="button" id="btnCerrarBuscar" class="rounded-lg bg-slate-900/10 px-2.5 py-1 text-xs font-bold text-slate-900">✕</button>
       </div>
-      <input
-        id="inputBuscarCanal"
-        type="search"
-        placeholder="Escribí nombre o categoría..."
-        class="w-full rounded-xl border border-slate-900/20 bg-white/75 px-3 py-2 text-sm text-slate-900 focus:outline-none"
-      />
+      <input id="inputBuscarCanal" type="search" placeholder="Escribí nombre o categoría..." class="w-full rounded-xl border border-slate-900/20 bg-white/75 px-3 py-2 text-sm text-slate-900 focus:outline-none" />
       <div id="searchResultsList" class="max-h-72 overflow-y-auto divide-y divide-slate-900/10 rounded-xl border border-slate-900/15 bg-white/45"></div>
     </div>
   </div>
@@ -680,9 +272,7 @@
     <div class="glass-modal-card p-4">
       <div class="flex items-center justify-between border-b border-slate-900/15 pb-2.5">
         <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">Calidad de Video</h2>
-        <button type="button" id="btnCerrarCalidad" class="rounded-lg bg-slate-900/10 px-2.5 py-1 text-xs font-bold text-slate-900">
-          Cerrar
-        </button>
+        <button type="button" id="btnCerrarCalidad" class="rounded-lg bg-slate-900/10 px-2.5 py-1 text-xs font-bold text-slate-900">Cerrar</button>
       </div>
       <div class="mt-3 grid grid-cols-2 gap-2">
         <button type="button" data-q="AUTO" class="q-option rounded-xl border border-slate-900/15 bg-white/45 px-3 py-2.5 text-xs font-extrabold text-slate-900">AUTO</button>
@@ -697,34 +287,19 @@
     <div class="glass-modal-card space-y-3 p-4">
       <div class="flex items-center justify-between border-b border-slate-900/15 pb-2.5">
         <div>
-          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">Vincular / Editar Lista</h2>
-          <p class="text-[11px] text-slate-700">Sincroniza con DNPlus TV • Panel por localStorage, BroadcastChannel y MQTT.</p>
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">Agregar / Fusionar Lista</h2>
+          <p class="text-[11px] text-slate-700">Suma carpetas y canales sin borrar lo ya guardado.</p>
         </div>
-        <button type="button" id="btnCerrarListaModal" class="rounded-lg bg-slate-900/10 px-2.5 py-1 text-xs font-bold text-slate-900">
-          ✕
-        </button>
+        <button type="button" id="btnCerrarListaModal" class="rounded-lg bg-slate-900/10 px-2.5 py-1 text-xs font-bold text-slate-900">✕</button>
       </div>
 
-      <textarea
-        id="txtListaPersonalizada"
-        rows="8"
-        class="w-full rounded-xl border border-slate-900/20 bg-white/60 p-2.5 font-mono text-xs text-slate-900 focus:outline-none"
-        placeholder="#EXTM3U
-#EXTINF:-1 group-title="TV en Vivo",Canal 1
-https://..."
-      ></textarea>
+      <textarea id="txtListaPersonalizada" rows="8" class="w-full rounded-xl border border-slate-900/20 bg-white/60 p-2.5 font-mono text-xs text-slate-900 focus:outline-none" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;Nueva Carpeta&quot;,Canal 1&#10;https://..."></textarea>
 
       <div class="flex flex-wrap justify-between gap-2">
-        <button type="button" id="btnPedirSyncPanel" class="rounded-xl border border-slate-900/20 bg-white/50 px-3 py-2 text-xs font-bold text-slate-900">
-          ↻ Pedir al panel
-        </button>
+        <button type="button" id="btnPedirSyncPanel" class="rounded-xl border border-slate-900/20 bg-white/50 px-3 py-2 text-xs font-bold text-slate-900">↻ Pedir al panel</button>
         <div class="flex gap-2">
-          <button type="button" id="btnLimpiarLista" class="rounded-xl border border-slate-900/20 bg-white/50 px-3 py-2 text-xs font-bold text-slate-900">
-            Vaciar
-          </button>
-          <button type="button" id="btnAplicarListaPersonalizada" class="rounded-xl bg-[#2f7cf6] px-4 py-2 text-xs font-extrabold text-white">
-            Aplicar lista
-          </button>
+          <button type="button" id="btnLimpiarLista" class="rounded-xl border border-slate-900/20 bg-white/50 px-3 py-2 text-xs font-bold text-slate-900">Vaciar</button>
+          <button type="button" id="btnAplicarListaPersonalizada" class="rounded-xl bg-[#2f7cf6] px-4 py-2 text-xs font-extrabold text-white">Sumar lista</button>
         </div>
       </div>
     </div>
@@ -749,26 +324,13 @@ https://..."
       "dnplus_emisor_bridge_msg", "dnplus_viewer_saved_channels_v2", "dnplus_panel_channels_v1"
     ];
 
-    const MQTT_BROKERS = [
-      "wss://broker.emqx.io:8084/mqtt",
-      "wss://broker.hivemq.com:8884/mqtt",
-      "wss://test.mosquitto.org:8081/mqtt"
-    ];
+    const MQTT_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+    const MQTT_TOPICS = ["dnplus/canal5/live", "dnplus/canal5/playlist", "dnplus/canal5/DNPLUS-CANAL5-OFICIAL", "canal5-dnplus-senal-vivo"];
+    const dnEmisorBroadcast = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("dnplus_emisor_canal") : null;
 
-    const MQTT_TOPICS = [
-      "dnplus/canal5/live", "dnplus/canal5/playlist",
-      "dnplus/canal5/DNPLUS-CANAL5-OFICIAL", "canal5-dnplus-senal-vivo"
-    ];
+    const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
-    const dnEmisorBroadcast = (typeof BroadcastChannel !== "undefined")
-      ? new BroadcastChannel("dnplus_emisor_canal")
-      : null;
-
-    const tvVideo = document.getElementById("tvVideo");
-    const ytPlayerFrame = document.getElementById("ytPlayerFrame");
-    const playerLoadingOverlay = document.getElementById("playerLoadingOverlay");
-    const ytTopTitleMask = document.getElementById("ytTopTitleMask");
-    const ytTouchShield = document.getElementById("ytTouchShield");
+    const playerStage = document.getElementById("playerStage");
     const channelWatermark = document.getElementById("channelWatermark");
     const hudLayer = document.getElementById("hudLayer");
     const currentChannelTitle = document.getElementById("currentChannelTitle");
@@ -811,15 +373,45 @@ https://..."
     let volumeVal = 0.65;
     let isLocked = false;
     let isHudVisible = true;
-    let hlsPlayer = null;
-    let mpegtsPlayer = null;
-    let currentEngine = "none";
     let lastSignalTs = 0;
     const mqttAppClients = [];
 
+    function normalizarCategoriaNativa(cat) {
+      const c = String(cat || "").toUpperCase().trim();
+      if (c.includes("DEPORT")) return "DEPORTE";
+      if (c.includes("PELIC") || c.includes("PELÍC")) return "PELÍCULAS";
+      if (c.includes("SERIE") || c.includes("NOVEL") || c.includes("DRAMA")) return "SERIES";
+      if (c.includes("MUSIC")) return "MUSICA";
+      if (c.includes("CULTUR")) return "CULTURA";
+      if (c.includes("ANIM")) return "ANIMADOS";
+      if (c.includes("GENER")) return "GENERAL";
+      return "TV EN VIVO";
+    }
+
+    function enviarAlNativo(canal) {
+      if (!canal || !canal.url) return false;
+      const payload = {
+        url: String(canal.url).trim(),
+        title: canal.title || canal.name || "Canal",
+        category: normalizarCategoriaNativa(canal.category || canal.group || "TV EN VIVO"),
+        format: canal.format || "auto"
+      };
+      if (window.AndroidVideoView && typeof window.AndroidVideoView.playVideo === "function") {
+        try { window.AndroidVideoView.playVideo(payload.url, payload.title, payload.category, payload.format); return true; } catch (_e) {}
+      }
+      try { localStorage.setItem("dnplus_last_canal", JSON.stringify(payload)); } catch (_e) {}
+      return false;
+    }
+
+    function detenerEnNativo() {
+      if (window.AndroidVideoView && typeof window.AndroidVideoView.stopVideo === "function") {
+        try { window.AndroidVideoView.stopVideo(); } catch (_e) {}
+      }
+    }
+
     function setSignalStatus(isPlaying, label) {
       liveStatusChip.classList.toggle("playing", Boolean(isPlaying));
-      liveStatusText.textContent = label || (isPlaying ? "Reproduciendo" : "Sin señal");
+      liveStatusText.textContent = label || (isPlaying ? "Enviado a TV" : "Selector listo");
     }
 
     function formatearCategoriaPanel(catKeyOrName) {
@@ -829,62 +421,11 @@ https://..."
     }
 
     function tieneCanalesCargados() {
-      return Array.isArray(categoriesData) &&
-        categoriesData.some((cat) => Array.isArray(cat.channels) && cat.channels.length > 0);
-    }
-
-    function extraerIdYouTube(rawUrlOrCode) {
-      const s = String(rawUrlOrCode || "").trim();
-      if (!s) return "";
-      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
-      const prefMatch = s.match(/^(?:yt|youtube):([a-zA-Z0-9_-]{6,15})$/i);
-      if (prefMatch) return prefMatch[1];
-      const patterns = [
-        /(?:youtube\.com\/(?:watch\?.*v=|embed\/|v\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,15})/i,
-        /[?&]v=([a-zA-Z0-9_-]{6,15})/i
-      ];
-      for (const rx of patterns) {
-        const m = s.match(rx);
-        if (m && m[1]) return m[1];
-      }
-      return "";
-    }
-
-    function extraerIdOkRu(rawUrlOrCode) {
-      const s = String(rawUrlOrCode || "").trim();
-      if (!s) return "";
-      const m = s.match(/(?:videoembed|video|live)\/([0-9]+)/i);
-      if (m && m[1]) return `https://ok.ru/videoembed/${m[1]}?autoplay=1`;
-      if (/^[0-9]{5,}$/.test(s)) return `https://ok.ru/videoembed/${s}?autoplay=1`;
-      return "";
-    }
-
-    function construirUrlEmbedYouTube(videoId) {
-      const params = new URLSearchParams({
-        autoplay: "1", rel: "0", modestbranding: "1", playsinline: "1", showinfo: "0", iv_load_policy: "3"
-      });
-      return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
-    }
-
-    function mostrarLoaderContinuo() { playerLoadingOverlay.classList.add("active"); }
-    function ocultarLoader() { playerLoadingOverlay.classList.remove("active"); }
-
-    function destruirReproductoresActivos() {
-      if (hlsPlayer) { try { hlsPlayer.destroy(); } catch (_e) {} hlsPlayer = null; }
-      if (mpegtsPlayer) {
-        try { mpegtsPlayer.pause(); mpegtsPlayer.unload(); mpegtsPlayer.detachMediaElement(); mpegtsPlayer.destroy(); } catch (_e) {}
-        mpegtsPlayer = null;
-      }
-      try { tvVideo.pause(); tvVideo.removeAttribute("src"); tvVideo.load(); } catch (_e) {}
-      try { ytPlayerFrame.removeAttribute("src"); ytPlayerFrame.classList.remove("active"); } catch (_e) {}
-      ytTopTitleMask.classList.remove("active");
-      ytTouchShield.classList.remove("active");
-      currentEngine = "none";
+      return Array.isArray(categoriesData) && categoriesData.some((cat) => Array.isArray(cat.channels) && cat.channels.length > 0);
     }
 
     function limpiarEstadoSinCanales() {
-      destruirReproductoresActivos();
-      mostrarLoaderContinuo();
+      detenerEnNativo();
       setSignalStatus(false, "Sin señal");
       currentChannelTitle.textContent = "";
       wmMain.textContent = "";
@@ -920,17 +461,6 @@ https://..."
     function applyVolume(val) {
       volumeVal = Math.max(0, Math.min(1, val));
       const pct = Math.round(volumeVal * 100);
-      try { tvVideo.volume = volumeVal; tvVideo.muted = volumeVal === 0; } catch (_e) {}
-      if (currentEngine === "youtube" && ytPlayerFrame.contentWindow) {
-        try {
-          if (volumeVal === 0) {
-            ytPlayerFrame.contentWindow.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
-          } else {
-            ytPlayerFrame.contentWindow.postMessage(JSON.stringify({ event: "command", func: "unMute", args: [] }), "*");
-            ytPlayerFrame.contentWindow.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [pct] }), "*");
-          }
-        } catch (_ytVolErr) {}
-      }
       volumeFill.style.height = `${pct}%`;
       volumeThumb.style.bottom = `calc(${pct}% - 6px)`;
     }
@@ -944,16 +474,8 @@ https://..."
         savePrefs();
       };
       let dragging = false;
-      const onPointerDown = (e) => {
-        e.stopPropagation(); dragging = true;
-        const y = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
-        updateFromClientY(y);
-      };
-      const onPointerMove = (e) => {
-        if (!dragging) return;
-        const y = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
-        updateFromClientY(y);
-      };
+      const onPointerDown = (e) => { e.stopPropagation(); dragging = true; updateFromClientY((e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY)); };
+      const onPointerMove = (e) => { if (!dragging) return; updateFromClientY((e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY)); };
       const onPointerUp = () => { dragging = false; };
       trackEl.addEventListener("mousedown", onPointerDown);
       window.addEventListener("mousemove", onPointerMove);
@@ -977,122 +499,25 @@ https://..."
       wmMain.textContent = (ch.logoText || nombrePropio.slice(0, 3)).toLowerCase();
       wmSub.textContent = (cat.name || "").toLowerCase();
       channelWatermark.classList.toggle("hidden-wm", !(nombrePropio || ch.logoText));
-
-      const favKey = `${cat.name}|${ch.num}`;
-      iconCorazon.setAttribute("fill", favoritesSet.has(favKey) ? "#ffffff" : "none");
+      iconCorazon.setAttribute("fill", favoritesSet.has(`${cat.name}|${ch.num}`) ? "#ffffff" : "none");
 
       renderCategoriesAndChannels();
       savePrefs();
 
-      destruirReproductoresActivos();
-      mostrarLoaderContinuo();
-      setSignalStatus(false, "Cargando...");
-
       const rawFuente = String(ch.url || ch.video || ch.stream || ch.link || ch.yt || ch.youtube || ch.videoId || "").trim();
-      const formato = String(ch.format || "auto").toLowerCase().trim();
+      if (!rawFuente) { detenerEnNativo(); setSignalStatus(false, "Sin señal"); return; }
 
-      if (!rawFuente) {
-        setSignalStatus(false, "Sin señal");
-        return;
-      }
-
-      const ytId = extraerIdYouTube(rawFuente);
-      if (formato === "youtube" || ytId) {
-        const finalYtId = ytId || rawFuente;
-        currentEngine = "youtube";
-        ytTopTitleMask.classList.add("active");
-        ytTouchShield.classList.add("active");
-        ytPlayerFrame.onload = () => {
-          currentChannelTitle.textContent = nombrePropio;
-          setTimeout(() => {
-            if (currentEngine === "youtube") {
-              ocultarLoader();
-              applyVolume(volumeVal);
-              setSignalStatus(true, "Reproduciendo");
-            }
-          }, 900);
-        };
-        ytPlayerFrame.onerror = () => setSignalStatus(false, "Sin señal");
-        ytPlayerFrame.src = construirUrlEmbedYouTube(finalYtId);
-        ytPlayerFrame.classList.add("active");
-        return;
-      }
-
-      const okEmbedUrl = extraerIdOkRu(rawFuente);
-      if (formato === "okru" || okEmbedUrl) {
-        currentEngine = "youtube";
-        ytTopTitleMask.classList.add("active");
-        ytTouchShield.classList.add("active");
-        ytPlayerFrame.onload = () => {
-          currentChannelTitle.textContent = nombrePropio;
-          setTimeout(() => {
-            if (currentEngine === "youtube") {
-              ocultarLoader();
-              setSignalStatus(true, "Reproduciendo");
-            }
-          }, 800);
-        };
-        ytPlayerFrame.onerror = () => setSignalStatus(false, "Sin señal");
-        ytPlayerFrame.src = okEmbedUrl || rawFuente;
-        ytPlayerFrame.classList.add("active");
-        return;
-      }
-
-      const isHls = formato === "m3u8" || /\.m3u8(\?|#|$)/i.test(rawFuente) || /\/hls\/|playlist\.m3u8|chunklist/i.test(rawFuente);
-      if (isHls && window.Hls && Hls.isSupported()) {
-        currentEngine = "hls";
-        hlsPlayer = new Hls({ enableWorker: true, lowLatencyMode: true });
-        hlsPlayer.loadSource(rawFuente);
-        hlsPlayer.attachMedia(tvVideo);
-        hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
-          tvVideo.play().then(() => { ocultarLoader(); setSignalStatus(true, "Reproduciendo"); }).catch(() => setSignalStatus(false, "Sin señal"));
-        });
-        hlsPlayer.on(Hls.Events.ERROR, (_ev, data) => {
-          if (data && data.fatal) { mostrarLoaderContinuo(); setSignalStatus(false, "Sin señal"); }
-        });
-        return;
-      }
-
-      const isMpegTs = formato === "ts" || /\.(ts|m2ts)(\?|#|$)/i.test(rawFuente) || /\/live\/.*\/\d+$/i.test(rawFuente);
-      if (isMpegTs && window.mpegts && mpegts.getFeatureList && mpegts.getFeatureList().mseLivePlayback) {
-        try {
-          currentEngine = "mpegts";
-          mpegtsPlayer = mpegts.createPlayer({ type: "mpegts", isLive: true, url: rawFuente });
-          mpegtsPlayer.attachMediaElement(tvVideo);
-          mpegtsPlayer.load();
-          mpegtsPlayer.play().then(() => { ocultarLoader(); setSignalStatus(true, "Reproduciendo"); }).catch(() => setSignalStatus(false, "Sin señal"));
-          return;
-        } catch (_tsErr) {
-          destruirReproductoresActivos();
-          mostrarLoaderContinuo();
-          setSignalStatus(false, "Sin señal");
-          return;
-        }
-      }
-
-      currentEngine = "html5";
-      tvVideo.src = rawFuente;
-      tvVideo.load();
-      tvVideo.play().then(() => { ocultarLoader(); setSignalStatus(true, "Reproduciendo"); }).catch(() => setSignalStatus(false, "Sin señal"));
+      const enviado = enviarAlNativo({ url: rawFuente, title: nombrePropio || "Canal", category: cat.name || "TV EN VIVO", format: String(ch.format || "auto").toLowerCase().trim() });
+      setSignalStatus(enviado, enviado ? "Enviado a TV" : "Guardado");
     }
-
-    tvVideo.addEventListener("playing", () => {
-      if (currentEngine === "html5" || currentEngine === "hls" || currentEngine === "mpegts") {
-        ocultarLoader();
-        setSignalStatus(true, "Reproduciendo");
-      }
-    });
-
-    tvVideo.addEventListener("waiting", () => { mostrarLoaderContinuo(); });
-    tvVideo.addEventListener("error", () => { mostrarLoaderContinuo(); setSignalStatus(false, "Sin señal"); });
 
     function renderCategoriesAndChannels() {
       categoryListCol.innerHTML = "";
       channelsListCol.innerHTML = "";
 
       if (!tieneCanalesCargados()) {
-        categoryListCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#334155;">Sin categorías</div>`;
-        channelsListCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#334155;">Sin canales</div>`;
+        categoryListCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#cbd5e1;">Sin categorías</div>`;
+        channelsListCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#cbd5e1;">Sin canales</div>`;
         return;
       }
 
@@ -1100,38 +525,23 @@ https://..."
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `category-tab ${cIdx === activeCategoryIndex ? "active" : ""}`;
-        btn.innerHTML = `<span>${cat.name}</span>`;
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          activeCategoryIndex = cIdx;
-          renderCategoriesAndChannels();
-        });
+        btn.textContent = cat.name;
+        btn.addEventListener("click", (e) => { e.stopPropagation(); activeCategoryIndex = cIdx; activeChannelIndex = 0; renderCategoriesAndChannels(); });
         categoryListCol.appendChild(btn);
       });
 
       const currentCat = categoriesData[activeCategoryIndex] || { name: "", channels: [] };
       currentCat.channels.forEach((ch, idx) => {
-        const isCurrent = idx === activeChannelIndex;
         const row = document.createElement("button");
         row.type = "button";
-        row.className = `channel-row ${isCurrent ? "active" : ""}`;
-
+        row.className = `channel-row ${idx === activeChannelIndex ? "active" : ""}`;
+        const safeName = escapeHtml(ch.name);
+        const safeLogoText = escapeHtml(ch.logoText || "TV");
         const badgeContent = ch.logoUrl
-          ? `<img src="${ch.logoUrl}" alt="${ch.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" /><span style="display:none;font-size:9px;font-weight:800;color:#fff;">${ch.logoText || "TV"}</span>`
-          : `<span style="font-size:9px;font-weight:800;color:#fff;letter-spacing:-0.02em;">${ch.logoText || "TV"}</span>`;
-
-        row.innerHTML = `
-          <div class="channel-logo-box">${badgeContent}</div>
-          <span class="channel-num">${ch.num}</span>
-          <span class="channel-name">${ch.name}</span>
-        `;
-
-        row.addEventListener("click", (e) => {
-          e.stopPropagation();
-          playChannel(activeCategoryIndex, idx);
-          closeCategoryDrawer();
-        });
-
+          ? `<img src="${escapeHtml(ch.logoUrl)}" alt="${safeName}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" /><span style="display:none;font-size:9px;font-weight:800;color:#fff;">${safeLogoText}</span>`
+          : `<span style="font-size:9px;font-weight:800;color:#fff;">${safeLogoText}</span>`;
+        row.innerHTML = `<div class="channel-logo-box">${badgeContent}</div><span class="channel-num">${escapeHtml(ch.num)}</span><span class="channel-name">${safeName}</span>`;
+        row.addEventListener("click", (e) => { e.stopPropagation(); playChannel(activeCategoryIndex, idx); closeCategoryDrawer(); });
         channelsListCol.appendChild(row);
       });
     }
@@ -1139,61 +549,34 @@ https://..."
     function renderSearchResults() {
       const q = String(inputBuscarCanal.value || "").trim().toLowerCase();
       searchResultsList.innerHTML = "";
-      if (!tieneCanalesCargados()) {
-        searchResultsList.innerHTML = `<div class="p-3 text-xs text-slate-700">Sin canales cargados.</div>`;
-        return;
-      }
-
+      if (!tieneCanalesCargados()) { searchResultsList.innerHTML = `<div class="p-3 text-xs text-slate-700">Sin canales cargados.</div>`; return; }
       const matches = [];
-      categoriesData.forEach((cat, cIdx) => {
-        (cat.channels || []).forEach((ch, chIdx) => {
-          const hay = `${ch.name || ""} ${cat.name || ""} ${ch.num || ""}`.toLowerCase();
-          if (!q || hay.includes(q)) matches.push({ cat, cIdx, ch, chIdx });
-        });
-      });
-
-      if (!matches.length) {
-        searchResultsList.innerHTML = `<div class="p-3 text-xs text-slate-700">No se encontraron canales.</div>`;
-        return;
-      }
-
+      categoriesData.forEach((cat, cIdx) => (cat.channels || []).forEach((ch, chIdx) => {
+        if (!q || `${ch.name || ""} ${cat.name || ""} ${ch.num || ""}`.toLowerCase().includes(q)) matches.push({ cat, cIdx, ch, chIdx });
+      }));
+      if (!matches.length) { searchResultsList.innerHTML = `<div class="p-3 text-xs text-slate-700">No se encontraron canales.</div>`; return; }
       matches.slice(0, 80).forEach(({ cat, cIdx, ch, chIdx }) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs text-slate-900 hover:bg-slate-900/10";
-        btn.innerHTML = `<span class="truncate font-bold">${ch.num} · ${ch.name}</span><span class="shrink-0 rounded bg-slate-900/10 px-2 py-0.5 text-[10px] font-semibold">${cat.name}</span>`;
-        btn.addEventListener("click", () => {
-          playChannel(cIdx, chIdx);
-          searchModalBackdrop.classList.remove("open");
-        });
+        btn.innerHTML = `<span class="truncate font-bold">${escapeHtml(ch.num)} · ${escapeHtml(ch.name)}</span><span class="shrink-0 rounded bg-slate-900/10 px-2 py-0.5 text-[10px] font-semibold">${escapeHtml(cat.name)}</span>`;
+        btn.addEventListener("click", () => { playChannel(cIdx, chIdx); searchModalBackdrop.classList.remove("open"); });
         searchResultsList.appendChild(btn);
       });
     }
 
-    function openCategoryDrawer() {
-      if (isLocked) return;
-      setHudVisible(true);
-      renderCategoriesAndChannels();
-      categoryDrawerBackdrop.classList.add("open");
-    }
-
+    function openCategoryDrawer() { if (!isLocked) { setHudVisible(true); renderCategoriesAndChannels(); categoryDrawerBackdrop.classList.add("open"); } }
     function closeCategoryDrawer() { categoryDrawerBackdrop.classList.remove("open"); }
 
     function setLockedState(locked) {
       isLocked = Boolean(locked);
-      if (isLocked) {
-        closeCategoryDrawer();
-        searchModalBackdrop.classList.remove("open");
-        qualityModalBackdrop.classList.remove("open");
-        listModalBackdrop.classList.remove("open");
-        isHudVisible = false;
-        hudLayer.classList.add("hud-hidden");
-        btnDesbloquearFijar.classList.add("visible");
-      } else {
-        isHudVisible = true;
-        hudLayer.classList.remove("hud-hidden");
-        btnDesbloquearFijar.classList.remove("visible");
-      }
+      closeCategoryDrawer();
+      searchModalBackdrop.classList.remove("open");
+      qualityModalBackdrop.classList.remove("open");
+      listModalBackdrop.classList.remove("open");
+      isHudVisible = !isLocked;
+      hudLayer.classList.toggle("hud-hidden", isLocked);
+      btnDesbloquearFijar.classList.toggle("visible", isLocked);
     }
 
     function normalizarArregloPlanoEnCategorias(arrItems, categoriaForzada = "") {
@@ -1208,12 +591,7 @@ https://..."
         const list = mapCats.get(gName);
         const nextNum = String(item.num || String(list.length + 1).padStart(3, "0"));
         const cName = rawTitle || `Canal ${nextNum}`;
-        list.push({
-          num: nextNum, name: cName,
-          logoText: String(item.logoText || cName.slice(0, 4)).toUpperCase(),
-          logoUrl: String(item.logoUrl || item.logo || item.img || item.poster || "").trim(),
-          url: rawUrl, format: String(item.format || "auto")
-        });
+        list.push({ num: nextNum, name: cName, logoText: String(item.logoText || cName.slice(0, 4)).toUpperCase(), logoUrl: String(item.logoUrl || item.logo || item.img || item.poster || "").trim(), url: rawUrl, format: String(item.format || "auto") });
       });
       const out = Array.from(mapCats.entries()).map(([name, channels]) => ({ name, channels }));
       return out.length ? out : null;
@@ -1292,22 +670,29 @@ https://..."
       return null;
     }
 
-    function fusionarConListaActual(entrantesCats, priorizarDirecto = null) {
+    function fusionarConListaActual(entrantesCats, priorizarDirecto = null, options = {}) {
       if (!entrantesCats || !entrantesCats.length) return categoriesData;
       const byCat = new Map();
-      categoriesData.forEach((c) => byCat.set(c.name, [...(c.channels || [])]));
+      categoriesData.forEach((c) => byCat.set(c.name.trim(), [...(c.channels || [])]));
+
       entrantesCats.forEach((c) => {
-        const existing = byCat.get(c.name) || [];
+        const catName = c.name.trim();
+        const existing = options.replaceCategories && options.replaceCategories.has(catName) ? [] : (byCat.get(catName) || []);
         (c.channels || []).forEach((ch) => {
-          const dupIdx = existing.findIndex((x) => x.url && ch.url && x.url === ch.url);
-          if (dupIdx >= 0) existing[dupIdx] = { ...existing[dupIdx], ...ch };
+          const dupIdx = existing.findIndex((x) => (x.url && ch.url && x.url === ch.url) || (!ch.url && x.name === ch.name));
+          if (dupIdx >= 0) existing[dupIdx] = { ...existing[dupIdx], ...ch, num: existing[dupIdx].num };
           else existing.push({ ...ch, num: String(existing.length + 1).padStart(3, "0") });
         });
-        byCat.set(c.name, existing);
+        byCat.set(catName, existing);
       });
-      const merged = Array.from(byCat.entries()).map(([name, channels]) => ({ name, channels }));
+
+      const merged = Array.from(byCat.entries()).map(([name, channels]) => ({
+        name,
+        channels: channels.map((ch, i) => ({ ...ch, num: ch.num || String(i + 1).padStart(3, "0") }))
+      }));
+
       if (priorizarDirecto && priorizarDirecto.url) {
-        const targetCatName = formatearCategoriaPanel(priorizarDirecto.category || "tv");
+        const targetCatName = formatearCategoriaPanel(priorizarDirecto.category || "tv").trim();
         const cIdx = merged.findIndex((m) => m.name === targetCatName);
         if (cIdx >= 0) {
           const chIdx = merged[cIdx].channels.findIndex((x) => x.url === priorizarDirecto.url);
@@ -1317,7 +702,7 @@ https://..."
       return merged;
     }
 
-    function aplicarListaDesdePanel(sourcePayload) {
+    function aplicarListaDesdePanel(sourcePayload, opts = {}) {
       if (!sourcePayload) return false;
       let parsedObj = sourcePayload;
       if (typeof sourcePayload === "string") {
@@ -1325,7 +710,7 @@ https://..."
         if (t.startsWith("{") || t.startsWith("[")) { try { parsedObj = JSON.parse(t); } catch (_e) {} }
       }
       const ts = Number(parsedObj?.timestamp || parsedObj?.updatedAt || 0);
-      if (ts > 0 && ts <= lastSignalTs) return false;
+      if (!opts.force && ts > 0 && ts <= lastSignalTs) return false;
       if (ts > 0) lastSignalTs = ts;
 
       const entrantes = parseCustomList(parsedObj);
@@ -1339,14 +724,19 @@ https://..."
         ? { url: parsedObj?.payload?.video || parsedObj?.payload?.url || parsedObj?.url || "", category: parsedObj?.payload?.cat || parsedObj?.seccion || parsedObj?.category || "tv" }
         : null;
 
-      categoriesData = tieneCanalesCargados() && esEnvioIndividual
-        ? fusionarConListaActual(entrantes, directoInfo)
+      const replaceAll = Boolean(opts.replaceAll || parsedObj?.replaceAll === true);
+      const replaceCategories = Array.isArray(parsedObj?.replaceCategories)
+        ? new Set(parsedObj.replaceCategories.map((x) => formatearCategoriaPanel(x).trim()))
+        : null;
+
+      categoriesData = (!replaceAll && tieneCanalesCargados())
+        ? fusionarConListaActual(entrantes, directoInfo, { replaceCategories })
         : entrantes;
 
       try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(categoriesData)); } catch (_e) {}
-      if (!esEnvioIndividual) { activeCategoryIndex = 0; activeChannelIndex = 0; }
+      if (!esEnvioIndividual && replaceAll) { activeCategoryIndex = 0; activeChannelIndex = 0; }
       setHudVisible(true);
-      playChannel(activeCategoryIndex, activeChannelIndex);
+      renderCategoriesAndChannels();
       return true;
     }
 
@@ -1368,46 +758,33 @@ https://..."
       if (typeof mqtt === "undefined") return;
       MQTT_BROKERS.forEach((brokerUrl) => {
         try {
-          const client = mqtt.connect(brokerUrl, {
-            clientId: "dnplus_tv_app_" + Math.random().toString(16).slice(2, 10),
-            clean: true, connectTimeout: 8000, reconnectPeriod: 4000
-          });
-          client.on("connect", () => { MQTT_TOPICS.forEach((topic) => client.subscribe(topic)); });
-          client.on("message", (_topic, payloadBuf) => {
-            try { aplicarListaDesdePanel(JSON.parse(payloadBuf.toString())); } catch (_e) {}
-          });
+          const client = mqtt.connect(brokerUrl, { clientId: "dnplus_tv_app_" + Math.random().toString(16).slice(2, 10), clean: true, connectTimeout: 8000, reconnectPeriod: 4000 });
+          client.on("connect", () => MQTT_TOPICS.forEach((topic) => client.subscribe(topic)));
+          client.on("message", (_topic, payloadBuf) => { try { aplicarListaDesdePanel(JSON.parse(payloadBuf.toString())); } catch (_e) {} });
           mqttAppClients.push(client);
         } catch (_e) {}
       });
     }
 
     playerStage.addEventListener("click", (e) => {
-      if (isLocked) return;
-      if (e.target.closest("button") || e.target.closest(".vertical-track")) return;
+      if (isLocked || e.target.closest("button") || e.target.closest(".vertical-track")) return;
       setHudVisible(!isHudVisible);
     });
 
-    window.addEventListener("message", (event) => {
-      if (event && event.data) aplicarListaDesdePanel(event.data);
-    });
-
-    if (dnEmisorBroadcast) {
-      dnEmisorBroadcast.onmessage = (ev) => { if (ev && ev.data) aplicarListaDesdePanel(ev.data); };
-    }
-
+    window.addEventListener("message", (event) => { if (event && event.data) aplicarListaDesdePanel(event.data); });
+    if (dnEmisorBroadcast) dnEmisorBroadcast.onmessage = (ev) => { if (ev && ev.data) aplicarListaDesdePanel(ev.data); };
     window.addEventListener("storage", (ev) => {
       if (!ev || !ev.newValue || !PANEL_STORAGE_KEYS.includes(ev.key)) return;
       try { aplicarListaDesdePanel(JSON.parse(ev.newValue)); } catch (_e) { aplicarListaDesdePanel(ev.newValue); }
     });
 
     window.DNPlusTVApp = {
-      setList: (payload) => aplicarListaDesdePanel(payload),
+      setList: (payload, opts = {}) => aplicarListaDesdePanel(payload, opts),
+      mergeList: (payload) => aplicarListaDesdePanel(payload, { force: true, replaceAll: false }),
       play: (catIdx = 0, chIdx = 0) => playChannel(catIdx, chIdx),
-      clear: () => {
-        categoriesData = [];
-        try { localStorage.removeItem(STORAGE_KEY_LIST); } catch (_e) {}
-        limpiarEstadoSinCanales();
-      },
+      enviarAlNativo,
+      detenerEnNativo,
+      clear: () => { categoriesData = []; try { localStorage.removeItem(STORAGE_KEY_LIST); } catch (_e) {} limpiarEstadoSinCanales(); },
       getCategories: () => categoriesData
     };
 
@@ -1416,51 +793,34 @@ https://..."
     categoryDrawerBackdrop.addEventListener("click", (e) => { if (e.target === categoryDrawerBackdrop) closeCategoryDrawer(); });
 
     document.getElementById("btnBuscar").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (isLocked) return;
-      inputBuscarCanal.value = "";
-      renderSearchResults();
-      searchModalBackdrop.classList.add("open");
+      e.stopPropagation(); if (isLocked) return;
+      inputBuscarCanal.value = ""; renderSearchResults(); searchModalBackdrop.classList.add("open");
       setTimeout(() => inputBuscarCanal.focus(), 60);
     });
-
     document.getElementById("btnCerrarBuscar").addEventListener("click", () => searchModalBackdrop.classList.remove("open"));
     searchModalBackdrop.addEventListener("click", (e) => { if (e.target === searchModalBackdrop) searchModalBackdrop.classList.remove("open"); });
     inputBuscarCanal.addEventListener("input", renderSearchResults);
 
     document.getElementById("btnSiguientes").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!tieneCanalesCargados()) return;
+      e.stopPropagation(); if (!tieneCanalesCargados()) return;
       const cat = categoriesData[activeCategoryIndex];
       if (!cat || !cat.channels.length) return;
       playChannel(activeCategoryIndex, (activeChannelIndex + 1) % cat.channels.length);
     });
 
-    document.getElementById("btnCalidad").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!isLocked) qualityModalBackdrop.classList.add("open");
-    });
-
+    document.getElementById("btnCalidad").addEventListener("click", (e) => { e.stopPropagation(); if (!isLocked) qualityModalBackdrop.classList.add("open"); });
     document.getElementById("btnCerrarCalidad").addEventListener("click", () => qualityModalBackdrop.classList.remove("open"));
     qualityModalBackdrop.addEventListener("click", (e) => { if (e.target === qualityModalBackdrop) qualityModalBackdrop.classList.remove("open"); });
-
-    document.querySelectorAll(".q-option").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        currentQuality = btn.getAttribute("data-q") || "480P";
-        badgeCalidad.textContent = currentQuality;
-        savePrefs();
-        qualityModalBackdrop.classList.remove("open");
-      });
-    });
+    document.querySelectorAll(".q-option").forEach((btn) => btn.addEventListener("click", () => {
+      currentQuality = btn.getAttribute("data-q") || "480P"; badgeCalidad.textContent = currentQuality; savePrefs(); qualityModalBackdrop.classList.remove("open");
+    }));
 
     document.getElementById("btnFijar").addEventListener("click", (e) => { e.stopPropagation(); setLockedState(true); });
     btnDesbloquearFijar.addEventListener("click", (e) => { e.stopPropagation(); setLockedState(false); });
 
     document.getElementById("btnFavorito").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!tieneCanalesCargados()) return;
-      const cat = categoriesData[activeCategoryIndex];
-      const ch = cat && cat.channels[activeChannelIndex];
+      e.stopPropagation(); if (!tieneCanalesCargados()) return;
+      const cat = categoriesData[activeCategoryIndex]; const ch = cat && cat.channels[activeChannelIndex];
       if (!cat || !ch) return;
       const key = `${cat.name}|${ch.num}`;
       if (favoritesSet.has(key)) { favoritesSet.delete(key); iconCorazon.setAttribute("fill", "none"); }
@@ -1469,35 +829,25 @@ https://..."
     });
 
     document.getElementById("btnAyudaLista").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (isLocked) return;
-      txtListaPersonalizada.value = tieneCanalesCargados() ? JSON.stringify(categoriesData, null, 2) : "";
+      e.stopPropagation(); if (isLocked) return;
+      txtListaPersonalizada.value = "";
       listModalBackdrop.classList.add("open");
     });
-
     document.getElementById("btnCerrarListaModal").addEventListener("click", () => listModalBackdrop.classList.remove("open"));
     listModalBackdrop.addEventListener("click", (e) => { if (e.target === listModalBackdrop) listModalBackdrop.classList.remove("open"); });
-
     document.getElementById("btnPedirSyncPanel").addEventListener("click", () => solicitarSyncAlPanel());
-
     document.getElementById("btnLimpiarLista").addEventListener("click", () => {
-      categoriesData = [];
-      txtListaPersonalizada.value = "";
+      categoriesData = []; txtListaPersonalizada.value = "";
       try { localStorage.removeItem(STORAGE_KEY_LIST); } catch (_e) {}
-      limpiarEstadoSinCanales();
-      listModalBackdrop.classList.remove("open");
+      limpiarEstadoSinCanales(); listModalBackdrop.classList.remove("open");
     });
-
     document.getElementById("btnAplicarListaPersonalizada").addEventListener("click", () => {
-      try {
-        const parsedCats = parseCustomList(txtListaPersonalizada.value);
-        if (!parsedCats) { limpiarEstadoSinCanales(); listModalBackdrop.classList.remove("open"); return; }
-        categoriesData = parsedCats;
-        try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(categoriesData)); } catch (_e) {}
-        activeCategoryIndex = 0; activeChannelIndex = 0;
-        playChannel(0, 0);
-        listModalBackdrop.classList.remove("open");
-      } catch (_err) {}
+      const parsedCats = parseCustomList(txtListaPersonalizada.value);
+      if (!parsedCats) { listModalBackdrop.classList.remove("open"); return; }
+      categoriesData = tieneCanalesCargados() ? fusionarConListaActual(parsedCats) : parsedCats;
+      try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(categoriesData)); } catch (_e) {}
+      renderCategoriesAndChannels();
+      listModalBackdrop.classList.remove("open");
     });
 
     bindVerticalSlider(brightnessTrack, applyBrightness);
@@ -1509,20 +859,16 @@ https://..."
         const savedList = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || "null");
         if (Array.isArray(savedList) && savedList.length) { categoriesData = savedList; loadedFromStorage = true; }
       } catch (_e) {}
-
       if (!loadedFromStorage) {
         for (const k of PANEL_STORAGE_KEYS) {
           try {
-            const raw = localStorage.getItem(k);
-            if (!raw) continue;
-            let parsed = raw;
-            try { parsed = JSON.parse(raw); } catch (_jsonErr) {}
+            const raw = localStorage.getItem(k); if (!raw) continue;
+            let parsed = raw; try { parsed = JSON.parse(raw); } catch (_j) {}
             const catList = parseCustomList(parsed);
             if (catList && catList.length) { categoriesData = catList; break; }
           } catch (_e) {}
         }
       }
-
       try {
         const prefs = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || "null");
         if (prefs && typeof prefs === "object") {
@@ -1534,17 +880,16 @@ https://..."
           if (Array.isArray(prefs.favorites)) favoritesSet = new Set(prefs.favorites);
         }
       } catch (_e) {}
-
       applyBrightness(brightnessVal);
       applyVolume(volumeVal);
       initAppMqttBridge();
       solicitarSyncAlPanel();
-
       if (!tieneCanalesCargados()) { limpiarEstadoSinCanales(); return; }
-
       const safeCat = Math.min(Math.max(0, activeCategoryIndex), categoriesData.length - 1);
       const safeCh = Math.min(Math.max(0, activeChannelIndex), Math.max(0, (categoriesData[safeCat]?.channels?.length || 1) - 1));
-      playChannel(safeCat, safeCh);
+      activeCategoryIndex = safeCat; activeChannelIndex = safeCh;
+      currentChannelTitle.textContent = categoriesData[safeCat].channels[safeCh]?.name || "";
+      renderCategoriesAndChannels();
     })();
   </script>
 </body>
