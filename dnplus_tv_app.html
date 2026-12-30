@@ -99,7 +99,7 @@
     .lock-floating-btn.visible { display: inline-flex; }
 
     /* =====================================================================
-       3. DRAWER DE CATEGORÍAS (D-PAD FRIENDLY)
+       3. DRAWER DE CATEGORÍAS (D-PAD FRIENDLY + SELECTOR DESLIZANTE)
        ===================================================================== */
     .category-drawer-backdrop { position: fixed; inset: 0; z-index: 35; display: none; background: rgba(0, 0, 0, 0.18); }
     .category-drawer-backdrop.open { display: flex; }
@@ -107,8 +107,21 @@
       width: min(74vw, 370px); height: 100%; display: flex; background: rgba(12, 15, 22, 0.72);
       backdrop-filter: blur(10px); border-right: 1px solid rgba(255, 255, 255, 0.16); overflow: hidden;
     }
-    .category-col { width: 38%; min-width: 104px; max-width: 142px; height: 100%; overflow-y: auto; background: rgba(8, 10, 15, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.14); padding: 6px 0; }
-    .category-tab { width: 100%; padding: 12px 11px; text-align: left; font-size: 13px; font-weight: 500; color: #f1f5f9; background: transparent; border: none; cursor: pointer; outline: none; }
+    .category-col {
+      position: relative; width: 38%; min-width: 104px; max-width: 142px; height: 100%; overflow-y: auto;
+      background: rgba(8, 10, 15, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.14); padding: 6px 0;
+    }
+    .category-hover-selector {
+      position: absolute; left: 4px; right: 4px; top: 0; height: 0;
+      border-radius: 8px; background: rgba(56, 189, 248, 0.24);
+      border: 1px solid rgba(125, 211, 252, 0.55); pointer-events: none;
+      z-index: 1; opacity: 0; transform: translateY(0);
+      transition: transform 0.16s ease, height 0.16s ease, opacity 0.14s ease;
+    }
+    .category-tab {
+      position: relative; z-index: 2; width: 100%; padding: 12px 11px; text-align: left;
+      font-size: 13px; font-weight: 500; color: #f1f5f9; background: transparent; border: none; cursor: pointer; outline: none;
+    }
     .category-tab.active { background: rgba(47, 124, 246, 0.85); color: #fff; font-weight: 700; }
     .category-tab:focus { outline: 2px solid #facc15; outline-offset: -2px; background: rgba(47, 124, 246, 0.95); }
 
@@ -408,28 +421,64 @@
     }
 
     /* =====================================================================
-       D. DRAWER & NAVEGACIÓN D-PAD
+       D. DRAWER & NAVEGACIÓN D-PAD + SELECTOR DESLIZANTE
        ===================================================================== */
+    let catSelectorEl = null;
+    function ensureCategorySelector() {
+      if (!catSelectorEl || !DOM.catCol.contains(catSelectorEl)) {
+        catSelectorEl = document.createElement("div");
+        catSelectorEl.className = "category-hover-selector";
+        catSelectorEl.setAttribute("aria-hidden", "true");
+        DOM.catCol.prepend(catSelectorEl);
+      }
+      return catSelectorEl;
+    }
+    function moveCategorySelector(tab) {
+      const sel = ensureCategorySelector();
+      if (!tab || !DOM.drawerBackdrop.classList.contains("open")) return hideCategorySelector();
+      sel.style.height = `${tab.offsetHeight}px`;
+      sel.style.transform = `translateY(${tab.offsetTop}px)`;
+      sel.style.opacity = "1";
+    }
+    function hideCategorySelector() {
+      if (catSelectorEl) catSelectorEl.style.opacity = "0";
+    }
+    function syncCategorySelector() {
+      const tabs = DOM.catCol.querySelectorAll(".category-tab");
+      const target = DOM.catCol.querySelector(".category-tab:focus") || tabs[State.catIdx] || DOM.catCol.querySelector(".category-tab.active");
+      if (target) moveCategorySelector(target);
+      else hideCategorySelector();
+    }
     function focusDrawerItem() {
       if (!DOM.drawerBackdrop.classList.contains("open")) return;
       const list = State.drawerCol === "categories" ? DOM.catCol.querySelectorAll(".category-tab") : DOM.chCol.querySelectorAll(".channel-row");
       const el = list[State.drawerCol === "categories" ? State.catIdx : State.chIdx];
       if (el) { el.focus(); el.scrollIntoView({ block: "nearest" }); }
+      if (State.drawerCol === "categories") requestAnimationFrame(syncCategorySelector);
     }
     function renderDrawer(keepFocus = true) {
       DOM.catCol.innerHTML = ""; DOM.chCol.innerHTML = "";
+      ensureCategorySelector();
       if (!hasChannels()) {
-        DOM.catCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#cbd5e1;">Sin categorías</div>`;
+        DOM.catCol.insertAdjacentHTML("beforeend", `<div style="padding:14px;font-size:12px;color:#cbd5e1;">Sin categorías</div>`);
         DOM.chCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#cbd5e1;">Sin canales</div>`;
+        hideCategorySelector();
         return;
       }
+      const tabs = [];
       State.categories.forEach((cat, idx) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = `category-tab ${idx === State.catIdx ? "active" : ""}`; b.textContent = cat.name;
-        b.addEventListener("focus", () => { State.drawerCol = "categories"; });
+        b.addEventListener("mouseenter", () => moveCategorySelector(b));
+        b.addEventListener("focus", () => { State.drawerCol = "categories"; moveCategorySelector(b); });
         b.addEventListener("click", (e) => { e.stopPropagation(); State.catIdx = idx; State.chIdx = 0; State.drawerCol = "channels"; renderDrawer(true); });
         DOM.catCol.appendChild(b);
+        tabs.push(b);
       });
+      DOM.catCol.onmouseleave = () => {
+        if (State.drawerCol === "categories") moveCategorySelector(tabs[State.catIdx]);
+        else hideCategorySelector();
+      };
       (State.categories[State.catIdx]?.channels || []).forEach((ch, idx) => {
         const row = document.createElement("button");
         row.type = "button"; row.className = `channel-row ${idx === State.chIdx ? "active" : ""}`;
@@ -440,10 +489,11 @@
         row.addEventListener("click", (e) => { e.stopPropagation(); playChannel(State.catIdx, idx); closeDrawer(); });
         DOM.chCol.appendChild(row);
       });
+      requestAnimationFrame(() => moveCategorySelector(tabs[State.catIdx]));
       if (keepFocus) setTimeout(focusDrawerItem, 10);
     }
     const openDrawer = () => { if (!State.locked) { setHudVisible(true); State.drawerCol = "categories"; DOM.drawerBackdrop.classList.add("open"); renderDrawer(true); } };
-    const closeDrawer = () => DOM.drawerBackdrop.classList.remove("open");
+    const closeDrawer = () => { hideCategorySelector(); DOM.drawerBackdrop.classList.remove("open"); };
 
     document.addEventListener("keydown", (e) => {
       if (!DOM.drawerBackdrop.classList.contains("open")) return;
@@ -465,6 +515,7 @@
         else { playChannel(State.catIdx, State.chIdx); closeDrawer(); }
       }
     });
+    window.addEventListener("resize", () => { if (DOM.drawerBackdrop.classList.contains("open")) syncCategorySelector(); });
 
     /* =====================================================================
        E. PARSER M3U/JSON, FUSIÓN Y SYNC MQTT
