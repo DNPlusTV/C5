@@ -9,9 +9,6 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-    /* =====================================================================
-       1. BASE & ESCENARIO
-       ===================================================================== */
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100vw; height: 100dvh; overflow: hidden;
@@ -23,9 +20,6 @@
       background: transparent !important; filter: brightness(var(--tv-brightness, 1));
     }
 
-    /* =====================================================================
-       2. MARCAS, ESTADO Y HUD
-       ===================================================================== */
     .watermark-logo {
       position: absolute; top: 16px; right: 18px; z-index: 12; text-align: right;
       line-height: 1; pointer-events: none; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
@@ -98,9 +92,6 @@
     }
     .lock-floating-btn.visible { display: inline-flex; }
 
-    /* =====================================================================
-       3. DRAWER DE CATEGORÍAS (D-PAD FRIENDLY + SELECTOR DESLIZANTE)
-       ===================================================================== */
     .category-drawer-backdrop { position: fixed; inset: 0; z-index: 35; display: none; background: rgba(0, 0, 0, 0.18); }
     .category-drawer-backdrop.open { display: flex; }
     .category-drawer {
@@ -135,9 +126,6 @@
     .channel-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .channel-row.active .channel-num, .channel-row.active .channel-name { color: #7dd3fc; font-weight: 700; }
 
-    /* =====================================================================
-       4. MODALES
-       ===================================================================== */
     .glass-modal-backdrop { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.32); }
     .glass-modal-backdrop.open { display: flex; }
     .glass-modal-card { width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; border-radius: 16px; background: rgba(220, 225, 232, 0.86); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.45); color: #0f172a; }
@@ -205,7 +193,6 @@
     </div>
   </div>
 
-  <!-- Drawer Categorías -->
   <div id="categoryDrawerBackdrop" class="category-drawer-backdrop">
     <aside id="categoryDrawer" class="category-drawer">
       <div id="categoryListCol" class="category-col"></div>
@@ -213,7 +200,6 @@
     </aside>
   </div>
 
-  <!-- Modal Buscar -->
   <div id="searchModalBackdrop" class="glass-modal-backdrop">
     <div class="glass-modal-card space-y-3 p-4">
       <div class="flex items-center justify-between border-b border-slate-900/15 pb-2.5">
@@ -225,7 +211,6 @@
     </div>
   </div>
 
-  <!-- Modal Calidad -->
   <div id="qualityModalBackdrop" class="glass-modal-backdrop">
     <div class="glass-modal-card p-4">
       <div class="flex items-center justify-between border-b border-slate-900/15 pb-2.5">
@@ -241,7 +226,6 @@
     </div>
   </div>
 
-  <!-- Modal Listas -->
   <div id="listModalBackdrop" class="glass-modal-backdrop">
     <div class="glass-modal-card space-y-3 p-4">
       <div class="flex items-center justify-between border-b border-slate-900/15 pb-2.5">
@@ -263,11 +247,9 @@
   </div>
 
   <script>
-    /* =====================================================================
-       A. CONSTANTES & REFERENCIAS DOM
-       ===================================================================== */
     const STORAGE_KEY_LIST = "DNPLUS_APK_STYLE_CHANNELS_V2";
     const STORAGE_KEY_PREFS = "DNPLUS_APK_STYLE_PREFS_V2";
+    const STORAGE_KEY_CLEARED_AT = "DNPLUS_TV_CLEARED_AT_V2";
     const STREAM_TOKEN_PREFIX = "dnplus://ref/";
     const STREAM_TOKEN_SECRET = "DNPLUS_TV_2026_KEY";
     const streamVault = new Map();
@@ -303,12 +285,9 @@
     const State = {
       categories: [], catIdx: 0, chIdx: 0, drawerCol: "categories",
       favorites: new Set(), quality: "480P", brightness: 0.68, volume: 0.65,
-      locked: false, hudVisible: true, lastTs: 0, mqttClients: []
+      locked: false, hudVisible: true, lastTs: 0, clearedAt: 0, mqttClients: []
     };
 
-    /* =====================================================================
-       B. VAULT (OCULTAR URLs EN MEMORIA) & PUENTE NATIVO
-       ===================================================================== */
     function fnv1aHash(str) {
       let h = 0x811c9dc5;
       for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
@@ -355,9 +334,6 @@
       try { window.AndroidVideoView?.stopVideo?.(); } catch (_e) {}
     }
 
-    /* =====================================================================
-       C. UI, SLIDERS Y REPRODUCCIÓN
-       ===================================================================== */
     const hasChannels = () => State.categories.some((c) => Array.isArray(c.channels) && c.channels.length > 0);
     const setSignalStatus = (playing, label) => {
       DOM.chip.classList.toggle("playing", Boolean(playing));
@@ -399,7 +375,7 @@
       track.addEventListener("touchstart", down, { passive: true }); window.addEventListener("touchmove", move, { passive: true }); window.addEventListener("touchend", up);
     }
     function limpiarEstadoSinCanales() {
-      detenerEnNativo(); setSignalStatus(false, "Sin señal");
+      detenerEnNativo(); setSignalStatus(false, "Lista vacía");
       DOM.title.textContent = ""; DOM.wmMain.textContent = ""; DOM.wmSub.textContent = "";
       DOM.wm.classList.add("hidden-wm"); DOM.heartIcon.setAttribute("fill", "none");
       renderDrawer(false);
@@ -420,9 +396,6 @@
       setSignalStatus(sent, sent ? "Enviado a TV" : "Guardado");
     }
 
-    /* =====================================================================
-       D. DRAWER & NAVEGACIÓN D-PAD + SELECTOR DESLIZANTE
-       ===================================================================== */
     let catSelectorEl = null;
     function ensureCategorySelector() {
       if (!catSelectorEl || !DOM.catCol.contains(catSelectorEl)) {
@@ -517,9 +490,6 @@
     });
     window.addEventListener("resize", () => { if (DOM.drawerBackdrop.classList.contains("open")) syncCategorySelector(); });
 
-    /* =====================================================================
-       E. PARSER M3U/JSON, FUSIÓN Y SYNC MQTT
-       ===================================================================== */
     const fmtCat = (k) => PANEL_CAT_LABELS[String(k || "").trim().toLowerCase()] || String(k || "TV en Vivo").trim();
     function parseList(raw) {
       if (!raw) return null;
@@ -586,28 +556,73 @@
       });
       return Array.from(byCat, ([name, channels]) => ({ name, channels }));
     }
+    function clearAllSavedChannels({ notifyPanel = true } = {}) {
+      const now = Date.now();
+      State.clearedAt = now;
+      State.lastTs = now;
+      State.categories = [];
+      State.catIdx = 0;
+      State.chIdx = 0;
+      streamVault.clear();
+
+      try {
+        localStorage.removeItem(STORAGE_KEY_LIST);
+        localStorage.removeItem("dnplus_last_canal");
+        PANEL_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
+        localStorage.setItem(STORAGE_KEY_CLEARED_AT, String(now));
+      } catch (_e) {}
+
+      savePrefs();
+      limpiarEstadoSinCanales();
+
+      if (notifyPanel) {
+        const clearMsg = { type: "DNPLUS_CLEAR_LIST", clearedAt: now, ts: now };
+        try { dnEmisorBroadcast?.postMessage(clearMsg); } catch (_e) {}
+        State.mqttClients.forEach((c) => {
+          if (c?.connected) {
+            try { c.publish("dnplus/canal5/clear", JSON.stringify(clearMsg), { retain: false }); } catch (_e) {}
+          }
+        });
+      }
+    }
     function applyPanelList(payload, opts = {}) {
       if (!payload) return false;
       let obj = payload;
       if (typeof payload === "string") { try { obj = JSON.parse(payload); } catch (_e) {} }
-      const ts = Number(obj?.timestamp || obj?.updatedAt || 0);
+
+      if (obj?.type === "DNPLUS_CLEAR_LIST" || obj?.clear === true) {
+        clearAllSavedChannels({ notifyPanel: false });
+        return true;
+      }
+
+      const ts = Number(obj?.timestamp || obj?.updatedAt || obj?.ts || 0);
+      if (!opts.manualSync && State.clearedAt > 0 && (!ts || ts <= State.clearedAt)) {
+        return false;
+      }
       if (!opts.force && ts > 0 && ts <= State.lastTs) return false;
       if (ts > 0) State.lastTs = ts;
+
       const parsed = parseList(obj);
       if (!parsed?.length) return false;
+
+      State.clearedAt = 0;
+      try { localStorage.removeItem(STORAGE_KEY_CLEARED_AT); } catch (_e) {}
+
       State.categories = (!opts.replaceAll && hasChannels()) ? mergeLists(parsed) : parsed;
       try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(State.categories)); } catch (_e) {}
-      renderDrawer(false); return true;
+      renderDrawer(false);
+      return true;
     }
-    function requestSync() {
+    function requestSync(manual = false) {
+      if (manual) {
+        State.clearedAt = 0;
+        try { localStorage.removeItem(STORAGE_KEY_CLEARED_AT); } catch (_e) {}
+      }
       const msg = { type: "DNPLUS_REQUEST_SYNC", ts: Date.now() };
       try { dnEmisorBroadcast?.postMessage(msg); } catch (_e) {}
       State.mqttClients.forEach((c) => { if (c?.connected) try { c.publish("dnplus/canal5/sync_request", JSON.stringify(msg)); } catch (_e) {} });
     }
 
-    /* =====================================================================
-       F. EVENTOS & ARRANQUE
-       ===================================================================== */
     DOM.stage.addEventListener("click", (e) => { if (!State.locked && !e.target.closest("button,.vertical-track")) setHudVisible(!State.hudVisible); });
     $("btnAbrirCategoria").addEventListener("click", (e) => { e.stopPropagation(); openDrawer(); });
     $("btnAtras").addEventListener("click", (e) => { e.stopPropagation(); openDrawer(); });
@@ -656,11 +671,20 @@
 
     $("btnAyudaLista").addEventListener("click", (e) => { e.stopPropagation(); if (!State.locked) { DOM.listTextarea.value = ""; DOM.listBackdrop.classList.add("open"); } });
     $("btnCerrarListaModal").addEventListener("click", () => DOM.listBackdrop.classList.remove("open"));
-    $("btnPedirSyncPanel").addEventListener("click", requestSync);
-    $("btnLimpiarLista").addEventListener("click", () => { State.categories = []; try { localStorage.removeItem(STORAGE_KEY_LIST); } catch (_e) {} limpiarEstadoSinCanales(); DOM.listBackdrop.classList.remove("open"); });
+    $("btnPedirSyncPanel").addEventListener("click", () => requestSync(true));
+    $("btnLimpiarLista").addEventListener("click", () => {
+      clearAllSavedChannels({ notifyPanel: true });
+      DOM.listBackdrop.classList.remove("open");
+    });
     $("btnAplicarListaPersonalizada").addEventListener("click", () => {
       const parsed = parseList(DOM.listTextarea.value);
-      if (parsed) { State.categories = hasChannels() ? mergeLists(parsed) : parsed; try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(State.categories)); } catch (_e) {} renderDrawer(false); }
+      if (parsed) {
+        State.clearedAt = 0;
+        try { localStorage.removeItem(STORAGE_KEY_CLEARED_AT); } catch (_e) {}
+        State.categories = hasChannels() ? mergeLists(parsed) : parsed;
+        try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(State.categories)); } catch (_e) {}
+        renderDrawer(false);
+      }
       DOM.listBackdrop.classList.remove("open");
     });
 
@@ -668,14 +692,30 @@
     bindSlider(DOM.volTrack, applyVolume);
     window.addEventListener("message", (e) => { if (e?.data) applyPanelList(e.data); });
     if (dnEmisorBroadcast) dnEmisorBroadcast.onmessage = (e) => { if (e?.data) applyPanelList(e.data); };
-    window.addEventListener("storage", (e) => { if (e?.newValue && PANEL_STORAGE_KEYS.includes(e.key)) applyPanelList(e.newValue); });
-    window.DNPlusTVApp = { setList: applyPanelList, mergeList: (p) => applyPanelList(p, { force: true }), play: playChannel, enviarAlNativo, detenerEnNativo, getCategories: () => State.categories };
+    window.addEventListener("storage", (e) => {
+      if (e?.key === STORAGE_KEY_CLEARED_AT && e.newValue) {
+        clearAllSavedChannels({ notifyPanel: false });
+        return;
+      }
+      if (e?.newValue && PANEL_STORAGE_KEYS.includes(e.key)) applyPanelList(e.newValue);
+    });
+    window.DNPlusTVApp = {
+      setList: (p) => applyPanelList(p, { replaceAll: true, manualSync: true }),
+      mergeList: (p) => applyPanelList(p, { force: true, manualSync: true }),
+      clearList: () => clearAllSavedChannels({ notifyPanel: true }),
+      play: playChannel, enviarAlNativo, detenerEnNativo, getCategories: () => State.categories
+    };
 
     (function init() {
-      try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || "null"); if (Array.isArray(s) && s.length) State.categories = s; } catch (_e) {}
-      if (!hasChannels()) {
-        for (const k of PANEL_STORAGE_KEYS) { const p = parseList(localStorage.getItem(k)); if (p?.length) { State.categories = p; break; } }
+      try { State.clearedAt = Number(localStorage.getItem(STORAGE_KEY_CLEARED_AT) || "0") || 0; } catch (_e) {}
+
+      if (!State.clearedAt) {
+        try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || "null"); if (Array.isArray(s) && s.length) State.categories = s; } catch (_e) {}
+        if (!hasChannels()) {
+          for (const k of PANEL_STORAGE_KEYS) { const p = parseList(localStorage.getItem(k)); if (p?.length) { State.categories = p; break; } }
+        }
       }
+
       try {
         const pr = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || "null");
         if (pr) {
@@ -686,17 +726,28 @@
         }
       } catch (_e) {}
       applyBrightness(State.brightness); applyVolume(State.volume);
+
       if (typeof mqtt !== "undefined") {
         MQTT_BROKERS.forEach((u) => {
           try {
             const c = mqtt.connect(u, { clientId: "dnplus_tv_" + Math.random().toString(16).slice(2, 10), clean: true, reconnectPeriod: 4000 });
-            c.on("connect", () => MQTT_TOPICS.forEach((t) => c.subscribe(t)));
-            c.on("message", (_t, buf) => { try { applyPanelList(JSON.parse(buf.toString())); } catch (_e) {} });
+            c.on("connect", () => {
+              MQTT_TOPICS.forEach((t) => c.subscribe(t));
+              c.subscribe("dnplus/canal5/clear");
+            });
+            c.on("message", (_t, buf) => {
+              try {
+                const data = JSON.parse(buf.toString());
+                if (data?.type === "DNPLUS_CLEAR_LIST") clearAllSavedChannels({ notifyPanel: false });
+                else applyPanelList(data);
+              } catch (_e) {}
+            });
             State.mqttClients.push(c);
           } catch (_e) {}
         });
       }
-      requestSync();
+
+      if (!State.clearedAt) requestSync(false);
       if (!hasChannels()) return limpiarEstadoSinCanales();
       State.catIdx = Math.min(Math.max(0, State.catIdx), State.categories.length - 1);
       const maxCh = Math.max(0, (State.categories[State.catIdx]?.channels?.length || 1) - 1);
