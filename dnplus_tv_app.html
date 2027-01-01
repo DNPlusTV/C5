@@ -9,6 +9,9 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+    /* =====================================================================
+       1. BASE & ESCENARIO
+       ===================================================================== */
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100vw; height: 100dvh; overflow: hidden;
@@ -20,6 +23,9 @@
       background: transparent !important; filter: brightness(var(--tv-brightness, 1));
     }
 
+    /* =====================================================================
+       2. MARCAS, ESTADO Y HUD
+       ===================================================================== */
     .watermark-logo {
       position: absolute; top: 16px; right: 18px; z-index: 12; text-align: right;
       line-height: 1; pointer-events: none; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
@@ -92,27 +98,17 @@
     }
     .lock-floating-btn.visible { display: inline-flex; }
 
+    /* =====================================================================
+       3. DRAWER DE CATEGORÍAS (D-PAD FRIENDLY)
+       ===================================================================== */
     .category-drawer-backdrop { position: fixed; inset: 0; z-index: 35; display: none; background: rgba(0, 0, 0, 0.18); }
     .category-drawer-backdrop.open { display: flex; }
     .category-drawer {
       width: min(74vw, 370px); height: 100%; display: flex; background: rgba(12, 15, 22, 0.72);
       backdrop-filter: blur(10px); border-right: 1px solid rgba(255, 255, 255, 0.16); overflow: hidden;
     }
-    .category-col {
-      position: relative; width: 38%; min-width: 104px; max-width: 142px; height: 100%; overflow-y: auto;
-      background: rgba(8, 10, 15, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.14); padding: 6px 0;
-    }
-    .category-hover-selector {
-      position: absolute; left: 4px; right: 4px; top: 0; height: 0;
-      border-radius: 8px; background: rgba(56, 189, 248, 0.24);
-      border: 1px solid rgba(125, 211, 252, 0.55); pointer-events: none;
-      z-index: 1; opacity: 0; transform: translateY(0);
-      transition: transform 0.16s ease, height 0.16s ease, opacity 0.14s ease;
-    }
-    .category-tab {
-      position: relative; z-index: 2; width: 100%; padding: 12px 11px; text-align: left;
-      font-size: 13px; font-weight: 500; color: #f1f5f9; background: transparent; border: none; cursor: pointer; outline: none;
-    }
+    .category-col { width: 38%; min-width: 104px; max-width: 142px; height: 100%; overflow-y: auto; background: rgba(8, 10, 15, 0.75); border-right: 1px solid rgba(255, 255, 255, 0.14); padding: 6px 0; }
+    .category-tab { width: 100%; padding: 12px 11px; text-align: left; font-size: 13px; font-weight: 500; color: #f1f5f9; background: transparent; border: none; cursor: pointer; outline: none; }
     .category-tab.active { background: rgba(47, 124, 246, 0.85); color: #fff; font-weight: 700; }
     .category-tab:focus { outline: 2px solid #facc15; outline-offset: -2px; background: rgba(47, 124, 246, 0.95); }
 
@@ -126,6 +122,9 @@
     .channel-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .channel-row.active .channel-num, .channel-row.active .channel-name { color: #7dd3fc; font-weight: 700; }
 
+    /* =====================================================================
+       4. MODALES
+       ===================================================================== */
     .glass-modal-backdrop { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.32); }
     .glass-modal-backdrop.open { display: flex; }
     .glass-modal-card { width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; border-radius: 16px; background: rgba(220, 225, 232, 0.86); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.45); color: #0f172a; }
@@ -193,6 +192,7 @@
     </div>
   </div>
 
+  <!-- Drawer Categorías -->
   <div id="categoryDrawerBackdrop" class="category-drawer-backdrop">
     <aside id="categoryDrawer" class="category-drawer">
       <div id="categoryListCol" class="category-col"></div>
@@ -200,6 +200,7 @@
     </aside>
   </div>
 
+  <!-- Modal Buscar -->
   <div id="searchModalBackdrop" class="glass-modal-backdrop">
     <div class="glass-modal-card space-y-3 p-4">
       <div class="flex items-center justify-between border-b border-slate-900/15 pb-2.5">
@@ -211,6 +212,7 @@
     </div>
   </div>
 
+  <!-- Modal Calidad -->
   <div id="qualityModalBackdrop" class="glass-modal-backdrop">
     <div class="glass-modal-card p-4">
       <div class="flex items-center justify-between border-b border-slate-900/15 pb-2.5">
@@ -226,6 +228,7 @@
     </div>
   </div>
 
+  <!-- Modal Listas -->
   <div id="listModalBackdrop" class="glass-modal-backdrop">
     <div class="glass-modal-card space-y-3 p-4">
       <div class="flex items-center justify-between border-b border-slate-900/15 pb-2.5">
@@ -247,9 +250,11 @@
   </div>
 
   <script>
+    /* =====================================================================
+       A. CONSTANTES & REFERENCIAS DOM
+       ===================================================================== */
     const STORAGE_KEY_LIST = "DNPLUS_APK_STYLE_CHANNELS_V2";
     const STORAGE_KEY_PREFS = "DNPLUS_APK_STYLE_PREFS_V2";
-    const STORAGE_KEY_CLEARED_AT = "DNPLUS_TV_CLEARED_AT_V2";
     const STREAM_TOKEN_PREFIX = "dnplus://ref/";
     const STREAM_TOKEN_SECRET = "DNPLUS_TV_2026_KEY";
     const streamVault = new Map();
@@ -285,9 +290,12 @@
     const State = {
       categories: [], catIdx: 0, chIdx: 0, drawerCol: "categories",
       favorites: new Set(), quality: "480P", brightness: 0.68, volume: 0.65,
-      locked: false, hudVisible: true, lastTs: 0, clearedAt: 0, mqttClients: []
+      locked: false, hudVisible: true, lastTs: 0, mqttClients: []
     };
 
+    /* =====================================================================
+       B. VAULT (OCULTAR URLs EN MEMORIA) & PUENTE NATIVO
+       ===================================================================== */
     function fnv1aHash(str) {
       let h = 0x811c9dc5;
       for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
@@ -334,6 +342,9 @@
       try { window.AndroidVideoView?.stopVideo?.(); } catch (_e) {}
     }
 
+    /* =====================================================================
+       C. UI, SLIDERS Y REPRODUCCIÓN
+       ===================================================================== */
     const hasChannels = () => State.categories.some((c) => Array.isArray(c.channels) && c.channels.length > 0);
     const setSignalStatus = (playing, label) => {
       DOM.chip.classList.toggle("playing", Boolean(playing));
@@ -375,7 +386,7 @@
       track.addEventListener("touchstart", down, { passive: true }); window.addEventListener("touchmove", move, { passive: true }); window.addEventListener("touchend", up);
     }
     function limpiarEstadoSinCanales() {
-      detenerEnNativo(); setSignalStatus(false, "Lista vacía");
+      detenerEnNativo(); setSignalStatus(false, "Sin señal");
       DOM.title.textContent = ""; DOM.wmMain.textContent = ""; DOM.wmSub.textContent = "";
       DOM.wm.classList.add("hidden-wm"); DOM.heartIcon.setAttribute("fill", "none");
       renderDrawer(false);
@@ -396,62 +407,29 @@
       setSignalStatus(sent, sent ? "Enviado a TV" : "Guardado");
     }
 
-    let catSelectorEl = null;
-    function ensureCategorySelector() {
-      if (!catSelectorEl || !DOM.catCol.contains(catSelectorEl)) {
-        catSelectorEl = document.createElement("div");
-        catSelectorEl.className = "category-hover-selector";
-        catSelectorEl.setAttribute("aria-hidden", "true");
-        DOM.catCol.prepend(catSelectorEl);
-      }
-      return catSelectorEl;
-    }
-    function moveCategorySelector(tab) {
-      const sel = ensureCategorySelector();
-      if (!tab || !DOM.drawerBackdrop.classList.contains("open")) return hideCategorySelector();
-      sel.style.height = `${tab.offsetHeight}px`;
-      sel.style.transform = `translateY(${tab.offsetTop}px)`;
-      sel.style.opacity = "1";
-    }
-    function hideCategorySelector() {
-      if (catSelectorEl) catSelectorEl.style.opacity = "0";
-    }
-    function syncCategorySelector() {
-      const tabs = DOM.catCol.querySelectorAll(".category-tab");
-      const target = DOM.catCol.querySelector(".category-tab:focus") || tabs[State.catIdx] || DOM.catCol.querySelector(".category-tab.active");
-      if (target) moveCategorySelector(target);
-      else hideCategorySelector();
-    }
+    /* =====================================================================
+       D. DRAWER & NAVEGACIÓN D-PAD
+       ===================================================================== */
     function focusDrawerItem() {
       if (!DOM.drawerBackdrop.classList.contains("open")) return;
       const list = State.drawerCol === "categories" ? DOM.catCol.querySelectorAll(".category-tab") : DOM.chCol.querySelectorAll(".channel-row");
       const el = list[State.drawerCol === "categories" ? State.catIdx : State.chIdx];
       if (el) { el.focus(); el.scrollIntoView({ block: "nearest" }); }
-      if (State.drawerCol === "categories") requestAnimationFrame(syncCategorySelector);
     }
     function renderDrawer(keepFocus = true) {
       DOM.catCol.innerHTML = ""; DOM.chCol.innerHTML = "";
-      ensureCategorySelector();
       if (!hasChannels()) {
-        DOM.catCol.insertAdjacentHTML("beforeend", `<div style="padding:14px;font-size:12px;color:#cbd5e1;">Sin categorías</div>`);
+        DOM.catCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#cbd5e1;">Sin categorías</div>`;
         DOM.chCol.innerHTML = `<div style="padding:14px;font-size:12px;color:#cbd5e1;">Sin canales</div>`;
-        hideCategorySelector();
         return;
       }
-      const tabs = [];
       State.categories.forEach((cat, idx) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = `category-tab ${idx === State.catIdx ? "active" : ""}`; b.textContent = cat.name;
-        b.addEventListener("mouseenter", () => moveCategorySelector(b));
-        b.addEventListener("focus", () => { State.drawerCol = "categories"; moveCategorySelector(b); });
+        b.addEventListener("focus", () => { State.drawerCol = "categories"; });
         b.addEventListener("click", (e) => { e.stopPropagation(); State.catIdx = idx; State.chIdx = 0; State.drawerCol = "channels"; renderDrawer(true); });
         DOM.catCol.appendChild(b);
-        tabs.push(b);
       });
-      DOM.catCol.onmouseleave = () => {
-        if (State.drawerCol === "categories") moveCategorySelector(tabs[State.catIdx]);
-        else hideCategorySelector();
-      };
       (State.categories[State.catIdx]?.channels || []).forEach((ch, idx) => {
         const row = document.createElement("button");
         row.type = "button"; row.className = `channel-row ${idx === State.chIdx ? "active" : ""}`;
@@ -462,11 +440,10 @@
         row.addEventListener("click", (e) => { e.stopPropagation(); playChannel(State.catIdx, idx); closeDrawer(); });
         DOM.chCol.appendChild(row);
       });
-      requestAnimationFrame(() => moveCategorySelector(tabs[State.catIdx]));
       if (keepFocus) setTimeout(focusDrawerItem, 10);
     }
     const openDrawer = () => { if (!State.locked) { setHudVisible(true); State.drawerCol = "categories"; DOM.drawerBackdrop.classList.add("open"); renderDrawer(true); } };
-    const closeDrawer = () => { hideCategorySelector(); DOM.drawerBackdrop.classList.remove("open"); };
+    const closeDrawer = () => DOM.drawerBackdrop.classList.remove("open");
 
     document.addEventListener("keydown", (e) => {
       if (!DOM.drawerBackdrop.classList.contains("open")) return;
@@ -488,8 +465,10 @@
         else { playChannel(State.catIdx, State.chIdx); closeDrawer(); }
       }
     });
-    window.addEventListener("resize", () => { if (DOM.drawerBackdrop.classList.contains("open")) syncCategorySelector(); });
 
+    /* =====================================================================
+       E. PARSER M3U/JSON, FUSIÓN Y SYNC MQTT
+       ===================================================================== */
     const fmtCat = (k) => PANEL_CAT_LABELS[String(k || "").trim().toLowerCase()] || String(k || "TV en Vivo").trim();
     function parseList(raw) {
       if (!raw) return null;
@@ -556,73 +535,28 @@
       });
       return Array.from(byCat, ([name, channels]) => ({ name, channels }));
     }
-    function clearAllSavedChannels({ notifyPanel = true } = {}) {
-      const now = Date.now();
-      State.clearedAt = now;
-      State.lastTs = now;
-      State.categories = [];
-      State.catIdx = 0;
-      State.chIdx = 0;
-      streamVault.clear();
-
-      try {
-        localStorage.removeItem(STORAGE_KEY_LIST);
-        localStorage.removeItem("dnplus_last_canal");
-        PANEL_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
-        localStorage.setItem(STORAGE_KEY_CLEARED_AT, String(now));
-      } catch (_e) {}
-
-      savePrefs();
-      limpiarEstadoSinCanales();
-
-      if (notifyPanel) {
-        const clearMsg = { type: "DNPLUS_CLEAR_LIST", clearedAt: now, ts: now };
-        try { dnEmisorBroadcast?.postMessage(clearMsg); } catch (_e) {}
-        State.mqttClients.forEach((c) => {
-          if (c?.connected) {
-            try { c.publish("dnplus/canal5/clear", JSON.stringify(clearMsg), { retain: false }); } catch (_e) {}
-          }
-        });
-      }
-    }
     function applyPanelList(payload, opts = {}) {
       if (!payload) return false;
       let obj = payload;
       if (typeof payload === "string") { try { obj = JSON.parse(payload); } catch (_e) {} }
-
-      if (obj?.type === "DNPLUS_CLEAR_LIST" || obj?.clear === true) {
-        clearAllSavedChannels({ notifyPanel: false });
-        return true;
-      }
-
-      const ts = Number(obj?.timestamp || obj?.updatedAt || obj?.ts || 0);
-      if (!opts.manualSync && State.clearedAt > 0 && (!ts || ts <= State.clearedAt)) {
-        return false;
-      }
+      const ts = Number(obj?.timestamp || obj?.updatedAt || 0);
       if (!opts.force && ts > 0 && ts <= State.lastTs) return false;
       if (ts > 0) State.lastTs = ts;
-
       const parsed = parseList(obj);
       if (!parsed?.length) return false;
-
-      State.clearedAt = 0;
-      try { localStorage.removeItem(STORAGE_KEY_CLEARED_AT); } catch (_e) {}
-
       State.categories = (!opts.replaceAll && hasChannels()) ? mergeLists(parsed) : parsed;
       try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(State.categories)); } catch (_e) {}
-      renderDrawer(false);
-      return true;
+      renderDrawer(false); return true;
     }
-    function requestSync(manual = false) {
-      if (manual) {
-        State.clearedAt = 0;
-        try { localStorage.removeItem(STORAGE_KEY_CLEARED_AT); } catch (_e) {}
-      }
+    function requestSync() {
       const msg = { type: "DNPLUS_REQUEST_SYNC", ts: Date.now() };
       try { dnEmisorBroadcast?.postMessage(msg); } catch (_e) {}
       State.mqttClients.forEach((c) => { if (c?.connected) try { c.publish("dnplus/canal5/sync_request", JSON.stringify(msg)); } catch (_e) {} });
     }
 
+    /* =====================================================================
+       F. EVENTOS & ARRANQUE
+       ===================================================================== */
     DOM.stage.addEventListener("click", (e) => { if (!State.locked && !e.target.closest("button,.vertical-track")) setHudVisible(!State.hudVisible); });
     $("btnAbrirCategoria").addEventListener("click", (e) => { e.stopPropagation(); openDrawer(); });
     $("btnAtras").addEventListener("click", (e) => { e.stopPropagation(); openDrawer(); });
@@ -671,20 +605,11 @@
 
     $("btnAyudaLista").addEventListener("click", (e) => { e.stopPropagation(); if (!State.locked) { DOM.listTextarea.value = ""; DOM.listBackdrop.classList.add("open"); } });
     $("btnCerrarListaModal").addEventListener("click", () => DOM.listBackdrop.classList.remove("open"));
-    $("btnPedirSyncPanel").addEventListener("click", () => requestSync(true));
-    $("btnLimpiarLista").addEventListener("click", () => {
-      clearAllSavedChannels({ notifyPanel: true });
-      DOM.listBackdrop.classList.remove("open");
-    });
+    $("btnPedirSyncPanel").addEventListener("click", requestSync);
+    $("btnLimpiarLista").addEventListener("click", () => { State.categories = []; try { localStorage.removeItem(STORAGE_KEY_LIST); } catch (_e) {} limpiarEstadoSinCanales(); DOM.listBackdrop.classList.remove("open"); });
     $("btnAplicarListaPersonalizada").addEventListener("click", () => {
       const parsed = parseList(DOM.listTextarea.value);
-      if (parsed) {
-        State.clearedAt = 0;
-        try { localStorage.removeItem(STORAGE_KEY_CLEARED_AT); } catch (_e) {}
-        State.categories = hasChannels() ? mergeLists(parsed) : parsed;
-        try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(State.categories)); } catch (_e) {}
-        renderDrawer(false);
-      }
+      if (parsed) { State.categories = hasChannels() ? mergeLists(parsed) : parsed; try { localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(State.categories)); } catch (_e) {} renderDrawer(false); }
       DOM.listBackdrop.classList.remove("open");
     });
 
@@ -692,30 +617,14 @@
     bindSlider(DOM.volTrack, applyVolume);
     window.addEventListener("message", (e) => { if (e?.data) applyPanelList(e.data); });
     if (dnEmisorBroadcast) dnEmisorBroadcast.onmessage = (e) => { if (e?.data) applyPanelList(e.data); };
-    window.addEventListener("storage", (e) => {
-      if (e?.key === STORAGE_KEY_CLEARED_AT && e.newValue) {
-        clearAllSavedChannels({ notifyPanel: false });
-        return;
-      }
-      if (e?.newValue && PANEL_STORAGE_KEYS.includes(e.key)) applyPanelList(e.newValue);
-    });
-    window.DNPlusTVApp = {
-      setList: (p) => applyPanelList(p, { replaceAll: true, manualSync: true }),
-      mergeList: (p) => applyPanelList(p, { force: true, manualSync: true }),
-      clearList: () => clearAllSavedChannels({ notifyPanel: true }),
-      play: playChannel, enviarAlNativo, detenerEnNativo, getCategories: () => State.categories
-    };
+    window.addEventListener("storage", (e) => { if (e?.newValue && PANEL_STORAGE_KEYS.includes(e.key)) applyPanelList(e.newValue); });
+    window.DNPlusTVApp = { setList: applyPanelList, mergeList: (p) => applyPanelList(p, { force: true }), play: playChannel, enviarAlNativo, detenerEnNativo, getCategories: () => State.categories };
 
     (function init() {
-      try { State.clearedAt = Number(localStorage.getItem(STORAGE_KEY_CLEARED_AT) || "0") || 0; } catch (_e) {}
-
-      if (!State.clearedAt) {
-        try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || "null"); if (Array.isArray(s) && s.length) State.categories = s; } catch (_e) {}
-        if (!hasChannels()) {
-          for (const k of PANEL_STORAGE_KEYS) { const p = parseList(localStorage.getItem(k)); if (p?.length) { State.categories = p; break; } }
-        }
+      try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || "null"); if (Array.isArray(s) && s.length) State.categories = s; } catch (_e) {}
+      if (!hasChannels()) {
+        for (const k of PANEL_STORAGE_KEYS) { const p = parseList(localStorage.getItem(k)); if (p?.length) { State.categories = p; break; } }
       }
-
       try {
         const pr = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || "null");
         if (pr) {
@@ -726,28 +635,17 @@
         }
       } catch (_e) {}
       applyBrightness(State.brightness); applyVolume(State.volume);
-
       if (typeof mqtt !== "undefined") {
         MQTT_BROKERS.forEach((u) => {
           try {
             const c = mqtt.connect(u, { clientId: "dnplus_tv_" + Math.random().toString(16).slice(2, 10), clean: true, reconnectPeriod: 4000 });
-            c.on("connect", () => {
-              MQTT_TOPICS.forEach((t) => c.subscribe(t));
-              c.subscribe("dnplus/canal5/clear");
-            });
-            c.on("message", (_t, buf) => {
-              try {
-                const data = JSON.parse(buf.toString());
-                if (data?.type === "DNPLUS_CLEAR_LIST") clearAllSavedChannels({ notifyPanel: false });
-                else applyPanelList(data);
-              } catch (_e) {}
-            });
+            c.on("connect", () => MQTT_TOPICS.forEach((t) => c.subscribe(t)));
+            c.on("message", (_t, buf) => { try { applyPanelList(JSON.parse(buf.toString())); } catch (_e) {} });
             State.mqttClients.push(c);
           } catch (_e) {}
         });
       }
-
-      if (!State.clearedAt) requestSync(false);
+      requestSync();
       if (!hasChannels()) return limpiarEstadoSinCanales();
       State.catIdx = Math.min(Math.max(0, State.catIdx), State.categories.length - 1);
       const maxCh = Math.max(0, (State.categories[State.catIdx]?.channels?.length || 1) - 1);
